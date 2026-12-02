@@ -70,7 +70,7 @@ export async function sendWelcomeEmail(to: string, name?: string): Promise<void>
             <li>Smart Q&amp;A + summaries</li>
           </ul>
         </div>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app"}/dashboard"
+        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in"}/dashboard"
            style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-weight:700;font-size:14px;padding:13px 26px;border-radius:12px;text-decoration:none;">
           Open your dashboard →
         </a>
@@ -114,7 +114,7 @@ export async function sendPaymentSuccessEmail(
             <li>Current period ends: <strong style="color:#f0f0f8;">${expDate}</strong></li>
           </ul>
         </div>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app"}/dashboard"
+        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in"}/dashboard"
            style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-weight:700;font-size:14px;padding:13px 26px;border-radius:12px;text-decoration:none;">
           Go to dashboard →
         </a>
@@ -141,7 +141,7 @@ export async function sendExpiryWarningEmail(
       <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#09090f;color:#f0f0f8;border-radius:16px;">
         <h1 style="font-size:20px;font-weight:800;margin:0 0 12px;color:#f0f0f8;">Your Pro plan expires on ${expDate}</h1>
         <p style="color:#a0a0b8;line-height:1.7;margin:0 0 20px;">After that, your account will revert to the free plan (5 PDFs, 10 questions). Your existing uploads are safe.</p>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app"}/dashboard?view=billing"
+        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in"}/dashboard?view=billing"
            style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-weight:700;font-size:14px;padding:13px 26px;border-radius:12px;text-decoration:none;">
           Renew Pro →
         </a>
@@ -151,7 +151,7 @@ export async function sendExpiryWarningEmail(
   });
 }
 
-const APP = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+const APP = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
 
 // Shared header/footer blocks for consistent styling
 function emailHeader() {

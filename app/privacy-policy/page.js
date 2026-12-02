@@ -32,11 +32,11 @@ export default function PrivacyPolicy() {
 
       <div style={S.body}>
         <h1 style={S.h1}>Privacy Policy</h1>
-        <p style={S.meta}>Last updated: April 2026 &nbsp;·&nbsp; Effective immediately</p>
+        <p style={S.meta}>Last updated: December 2026 &nbsp;·&nbsp; Effective immediately</p>
 
         <p style={S.p}>
           Intellixy ("we", "our", or "us") operates the website{" "}
-          <a href="https://intellixy.vercel.app" style={S.a}>intellixy.vercel.app</a>.
+          <a href="https://intellixy.originutech.in" style={S.a}>intellixy.originutech.in</a>.
           This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our service.
         </p>
 
@@ -115,7 +115,7 @@ export default function PrivacyPolicy() {
         <p style={S.p}>
           For privacy-related questions, contact us at:<br />
           📧 <a href="mailto:support@originutech.in" style={S.a}>support@originutech.in</a><br />
-          🌐 <a href="https://intellixy.vercel.app" style={S.a}>intellixy.vercel.app</a>
+          🌐 <a href="https://intellixy.originutech.in" style={S.a}>intellixy.originutech.in</a>
         </p>
       </div>
     </div>

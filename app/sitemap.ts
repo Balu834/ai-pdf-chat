@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://intellixy.vercel.app";
+const BASE_URL = "https://intellixy.originutech.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

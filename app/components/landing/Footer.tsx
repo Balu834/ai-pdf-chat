@@ -13,9 +13,9 @@ const COLS = [
   {
     head: "Legal",
     links: [
-      { label: "Privacy policy",   href: "/privacy"  },
+      { label: "Privacy policy",   href: "/privacy-policy" },
       { label: "Terms of service", href: "/terms"    },
-      { label: "Refund policy",    href: "/refunds"  },
+      { label: "Refund policy",    href: "/refund-policy" },
     ],
   },
   {
@@ -57,7 +57,7 @@ export default function Footer() {
       <div className="lp-footer-bottom">
         <span suppressHydrationWarning>© {new Date().getFullYear()} Intellixy. All rights reserved.</span>
         <span>
-          <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@originutech.in">Contact</a>
+          <a href="/privacy-policy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:support@originutech.in">Contact</a>
         </span>
       </div>
     </footer>

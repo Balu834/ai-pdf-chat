@@ -69,7 +69,7 @@ async function sendWhatsApp({ phone, message }: WhatsAppTextPayload): Promise<vo
 
 // ─── Retention message templates ─────────────────────────────────────────────
 
-const APP = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+const APP = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
 
 export async function sendWAOnboardingReminder(phone: string, name?: string): Promise<void> {
   const n = name || "there";

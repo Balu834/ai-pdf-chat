@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/dashboard/", "/admin/", "/auth/"],
       },
     ],
-    sitemap: "https://intellixy.vercel.app/sitemap.xml",
+    sitemap: "https://intellixy.originutech.in/sitemap.xml",
   };
 }

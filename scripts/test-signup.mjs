@@ -154,7 +154,7 @@ async function run() {
   // ── 3. Verify provision endpoint ───────────────────────────────────────────
   console.log("\n3. Testing /api/auth/provision endpoint …");
   try {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
     const res = await fetch(`${appUrl}/api/auth/provision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

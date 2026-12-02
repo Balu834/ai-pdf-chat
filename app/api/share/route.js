@@ -13,7 +13,7 @@ export async function GET(request) {
     const sessionId  = searchParams.get("sessionId");
     if (!documentId) return NextResponse.json({}, { status: 400 });
 
-    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
 
     let query = supabase.from("shared_chats").select("id, is_public").eq("document_id", documentId).eq("user_id", user.id);
     if (sessionId) query = query.eq("chat_session_id", sessionId);
@@ -51,7 +51,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Document not found" }, { status: 404 });
     }
 
-    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
 
     // Check for existing share for same doc+session combo
     let query = supabase.from("shared_chats").select("id, is_public").eq("document_id", documentId).eq("user_id", user.id);

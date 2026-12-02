@@ -35,7 +35,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
 
 const FB_PIXEL_ID = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID?.trim();
 

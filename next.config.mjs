@@ -29,6 +29,15 @@ const nextConfig = {
     }
     return config;
   },
+  // Short/legacy URLs that people (and the old footer) link to.
+  async redirects() {
+    return [
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
+      { source: "/refunds", destination: "/refund-policy", permanent: true },
+      { source: "/refund", destination: "/refund-policy", permanent: true },
+      { source: "/pricing", destination: "/#pricing", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

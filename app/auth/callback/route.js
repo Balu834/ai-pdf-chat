@@ -11,7 +11,7 @@ export async function GET(request) {
   const error            = searchParams.get("error");
   const errorDescription = searchParams.get("error_description");
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
   const ctx     = reqCtx(request);
 
   let adminClient;

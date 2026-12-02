@@ -31,7 +31,7 @@ export async function POST(req) {
     // Always use the canonical production domain — prevents preview-URL mismatches
     const siteUrl =
       process.env.NEXT_PUBLIC_APP_URL ||
-      "https://intellixy.vercel.app";
+      "https://intellixy.originutech.in";
 
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${siteUrl}/reset-password`,

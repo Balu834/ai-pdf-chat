@@ -57,7 +57,7 @@ export async function POST(req, { params }) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.vercel.app";
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
     const inviteUrl = `${appUrl}/invite/${invite.token}`;
 
     // Send email non-blocking

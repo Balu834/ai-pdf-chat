@@ -20,7 +20,7 @@ import { resolveTierFromPlanId } from "@/lib/razorpay-plans";
  *   subscription.completed  → subscription ended; downgrade to free
  *
  * Register at: Razorpay Dashboard → Webhooks
- * URL: https://intellixy.vercel.app/api/razorpay/webhook
+ * URL: https://intellixy.originutech.in/api/razorpay/webhook
  * Env: RAZORPAY_WEBHOOK_SECRET
  */
 export async function POST(request) {
