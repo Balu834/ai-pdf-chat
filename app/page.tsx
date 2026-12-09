@@ -29,7 +29,7 @@ export default function Page() {
               <p className="lp-section-eyebrow">Demo</p>
               <h2 className="lp-section-title">Upload, ask, get a cited answer</h2>
               <p className="lp-section-sub">
-                40 seconds: upload a PDF, ask a question, and see the answer with the page it came from.
+                30 seconds: upload a PDF, ask a question, and see the answer with the page it came from.
               </p>
             </div>
             <video
