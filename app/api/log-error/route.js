@@ -19,6 +19,10 @@ import { getAdminClient } from "@/lib/admin-client";
 
 const ALLOWED = new Set(["info", "warning", "error", "critical"]);
 
+// Email link scanners (e.g. Outlook Safe Links) open our pages in a headless
+// browser that throws this on every visit. It is not an Intellixy error.
+const BOT_NOISE = /^Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+$/;
+
 // Simple in-memory IP rate limit: max 20 reports per IP per minute
 const _ipCounts = new Map();
 setInterval(() => _ipCounts.clear(), 60_000);
@@ -56,6 +60,9 @@ export async function POST(req) {
 
   const msg = message ?? error;
   if (!msg) return NextResponse.json({ error: "missing_message" }, { status: 400 });
+  if (typeof msg === "string" && BOT_NOISE.test(msg)) {
+    return NextResponse.json({ ok: true, ignored: true });
+  }
 
   const sev = ALLOWED.has(severity) ? severity : "error";
   const ctx = reqCtx(req);
