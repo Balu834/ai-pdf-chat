@@ -5,28 +5,24 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const FAQS = [
   {
+    q: "What are the file limits?",
+    a: "The Free plan lets you upload 3 PDFs of up to 100 pages each and ask 5 questions in total. Pro (₹299/month) has no limit on PDFs or questions and accepts PDFs of up to 500 pages each.",
+  },
+  {
     q: "Is my data private?",
-    a: "Yes. Your documents are encrypted in transit and at rest, and we never use them to train AI models. To have your documents removed from our servers, email support@originutech.in.",
+    a: "Yes. Your documents are private to your account and encrypted in transit and at rest. To answer your questions, the relevant text is sent to OpenAI's API; we never use your documents to train AI models. See our privacy policy for details.",
   },
   {
-    q: "How accurate are the citations?",
-    a: "Every answer is drawn from your document and shows the page it came from, so you can check it in seconds. Like any AI tool, Intellixy can occasionally misread a passage — which is exactly why every answer links back to its source.",
-  },
-  {
-    q: "What document types do you support?",
-    a: "Currently PDF only. DOCX, XLSX, and other formats are on the roadmap. If you have a specific format you need, email us — it helps us prioritise.",
-  },
-  {
-    q: "Is there a document size limit?",
-    a: "Free plan supports PDFs up to 100 pages. Pro plan supports up to 500 pages per PDF. Very large documents (500+ pages) are on the Pro roadmap — contact us if you need to process them today.",
+    q: "What file formats are supported?",
+    a: "PDF only, for now. The PDF needs selectable text: scanned, image-only PDFs aren't supported yet. DOCX, XLSX and other formats are on the roadmap.",
   },
   {
     q: "Can I cancel anytime?",
-    a: "Yes. Cancel from your account settings at any moment. Your Pro access continues until the end of the billing period. No cancellation fees, no dark patterns, no angry retention calls.",
+    a: "Yes. Cancel Pro from your dashboard whenever you like. You keep Pro until the end of the period you've paid for, and you won't be charged again. No cancellation fees.",
   },
   {
-    q: "Do you work offline?",
-    a: "Not currently — Intellixy requires an internet connection to process documents and run AI inference. Offline mode is on our roadmap.",
+    q: "How do I delete my data?",
+    a: "You can delete any document from your dashboard at any time. To delete your account and everything in it, email support@originutech.in; all your data is permanently removed within 30 days.",
   },
 ];
 

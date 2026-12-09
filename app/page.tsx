@@ -2,19 +2,16 @@ import type { Metadata } from "next";
 import "./landing.css";
 import Nav             from "@/app/components/landing/Nav";
 import Hero            from "@/app/components/landing/Hero";
-import LogoStrip       from "@/app/components/landing/LogoStrip";
-import HowItWorks      from "@/app/components/landing/HowItWorks";
-import Features        from "@/app/components/landing/Features";
-import Testimonials    from "@/app/components/landing/Testimonials";
-import InteractiveDemo from "@/app/components/landing/InteractiveDemo";
+import UseCases        from "@/app/components/landing/UseCases";
+import Trust           from "@/app/components/landing/Trust";
 import PricingSection  from "@/app/components/landing/PricingSection";
-import FinalCTA        from "@/app/components/landing/FinalCTA";
+import FaqAccordion    from "@/app/components/landing/FaqAccordion";
 import Footer          from "@/app/components/landing/Footer";
 
 export const metadata: Metadata = {
-  title: { absolute: "Intellixy – Chat with your PDFs, get cited answers instantly" },
+  title: { absolute: "Intellixy – Stop reading PDFs. Get cited answers in seconds." },
   description:
-    "Upload a PDF and ask questions in plain English. Every answer includes exact page citations you can verify. For legal and finance work, and for students revising from their notes. Free to start.",
+    "Upload any PDF. Ask a question. Get an instant answer with the exact page it came from. For students, researchers, professionals and teams. Free to start.",
 };
 
 export default function Page() {
@@ -22,40 +19,54 @@ export default function Page() {
     <div className="lp-page">
       <Nav />
       <main>
-        {/* 1. Hero — copy + preview */}
+        {/* 1–3. Headline, subheadline, primary CTA */}
         <Hero />
 
-        {/* 2. Social proof — logo strip */}
-        <LogoStrip />
-
-        {/* 3. How it works — 3-step process */}
-        <HowItWorks />
-
-        {/* 4. Features — conversation card demos */}
-        <Features />
-
-        {/* 5. Testimonials — user quotes */}
-        <Testimonials />
-
-        {/* 6. Live interactive demo */}
+        {/* 4. Demo — upload → question → cited answer */}
         <section className="lp-demo-section" id="demo">
           <div className="lp-demo-inner">
             <div className="lp-section-head">
-              <p className="lp-section-eyebrow">Sample demo</p>
-              <h2 className="lp-section-title">See how answers look</h2>
+              <p className="lp-section-eyebrow">Demo</p>
+              <h2 className="lp-section-title">Upload, ask, get a cited answer</h2>
               <p className="lp-section-sub">
-                A made-up sample report with pre-written answers, so you can see the format. Sign up free to ask anything about your own PDF.
+                40 seconds: upload a PDF, ask a question, and see the answer with the page it came from.
               </p>
             </div>
-            <InteractiveDemo />
+            <video
+              src="/intellixy-demo.mp4"
+              poster="/intellixy-demo-poster.jpg"
+              controls
+              playsInline
+              preload="none"
+              aria-label="Intellixy demo: upload a PDF, ask a question, get a cited answer"
+              style={{
+                display: "block", width: "100%", maxWidth: 960, margin: "0 auto",
+                aspectRatio: "16 / 9", borderRadius: 18, background: "#F5F1E8",
+                boxShadow: "0 20px 60px rgba(0,0,0,0.12)",
+              }}
+            />
           </div>
         </section>
+
+        {/* 5. Use cases */}
+        <UseCases />
+
+        {/* 6. Trust */}
+        <Trust />
 
         {/* 7. Pricing */}
         <PricingSection />
 
-        {/* 9. Final CTA */}
-        <FinalCTA />
+        {/* 8. FAQ */}
+        <section className="lp-testimonials-section" id="faq">
+          <div className="lp-testimonials-inner" style={{ maxWidth: 760 }}>
+            <div className="lp-section-head">
+              <p className="lp-section-eyebrow">FAQ</p>
+              <h2 className="lp-section-title">Questions, answered</h2>
+            </div>
+            <FaqAccordion />
+          </div>
+        </section>
       </main>
       <Footer />
     </div>

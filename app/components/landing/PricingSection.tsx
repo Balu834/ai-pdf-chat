@@ -10,12 +10,12 @@ const PLANS = [
     priceNote: "forever free",
     desc: "Try Intellixy on your own documents. No credit card required.",
     feats: [
-      "3 PDFs per month",
+      "3 PDFs",
+      "5 questions",
       "Up to 100 pages per PDF",
-      "Basic AI chat",
-      "Basic citation links",
+      "Page citations on answers",
     ],
-    cta: { label: "Get started free", href: "/login", style: "outline" },
+    cta: { label: "Try Intellixy Free", href: "/login", style: "outline" },
   },
   {
     name: "Pro",
@@ -28,25 +28,10 @@ const PLANS = [
       "Unlimited PDFs",
       "Up to 500 pages per PDF",
       "Unlimited AI questions",
-      "Citations + exact page references",
-      "Faster AI responses",
+      "Page citations on answers",
       "Priority support",
     ],
     cta: { label: "Start with Pro", href: "/login", style: "filled" },
-  },
-  {
-    name: "Team",
-    price: "999",
-    priceNote: "per month · coming soon",
-    desc: "For teams that read, research, and collaborate on documents together. Not available yet.",
-    feats: [
-      "Everything in Pro",
-      "Team workspaces",
-      "Shared chats & history",
-      "Admin controls",
-      "Audit logs",
-    ],
-    cta: { label: "Join the waitlist", href: "mailto:support@originutech.in?subject=Intellixy%20Team%20waitlist", style: "outline" },
   },
 ];
 
