@@ -92,6 +92,7 @@ const nextConfig = {
                 " https://analytics.google.com" +
                 " https://www.googletagmanager.com" +
                 " https://region1.google-analytics.com" +
+                " https://*.g.doubleclick.net" + // GA4 Google signals (stats.g.doubleclick.net)
                 " https://vercel.live wss://vercel.live https://*.vercel-scripts.com" +
                 " https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com" +
                 " https://slack.com https://api.slack.com" +

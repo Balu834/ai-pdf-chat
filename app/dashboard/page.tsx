@@ -196,8 +196,8 @@ function TabContent({
         <div className="ix-stats-row">
           {[
             { label: "Documents", val: String(docs.length || 0).padStart(2,"0"), sub: "Total uploaded" },
-            { label: "Questions", val: String(usage.questions).padStart(2,"0"), sub: "Asked this month" },
-            { label: "Remaining", val: Math.max(0, (usage.maxQuestions||5) - usage.questions) === Infinity ? "∞" : String(Math.max(0,(usage.maxQuestions||5)-usage.questions)).padStart(2,"0"), sub: "Questions left" },
+            { label: "Questions", val: String(usage.questions).padStart(2,"0"), sub: "Asked so far" },
+            { label: "Remaining", val: Math.max(0, (usage.maxQuestions||50) - usage.questions) === Infinity ? "∞" : String(Math.max(0,(usage.maxQuestions||50)-usage.questions)).padStart(2,"0"), sub: "Questions left" },
             { label: "Plan",      val: planTier === "team" ? "Team" : planTier === "pro" ? "Pro" : "Free", sub: usage.maxPdfs === Infinity ? "Unlimited" : `${usage.maxPdfs} PDF limit` },
           ].map(s => (
             <div key={s.label} className="ix-stat-card">
@@ -243,7 +243,7 @@ function TabContent({
                   ? planTier === "team"
                     ? "Team workspace + unlimited PDFs and questions for your whole team."
                     : "You have unlimited documents and questions."
-                  : `${usage.pdfs}/${usage.maxPdfs} PDFs used · ${usage.questions}/${usage.maxQuestions} questions used this month.`}
+                  : `${usage.pdfs}/${usage.maxPdfs} PDFs used · ${usage.questions}/${usage.maxQuestions} questions used.`}
               </div>
             </div>
           </div>
@@ -707,7 +707,7 @@ function SettingsPanel({ user, plan, planTier, subscriptionCancelled, onUpgrade,
               {subscriptionCancelled && <span style={{ marginLeft: 8, fontSize: 11, color: "var(--text-tertiary)", fontWeight: 400 }}>(cancels at period end)</span>}
             </p>
             <p style={{ fontSize: 12, color: "var(--text-tertiary)", margin: "3px 0 0" }}>
-              {planTier === "team" ? "Team workspace — unlimited everything." : planTier === "pro" ? "Unlimited documents and questions." : "3 PDFs · 5 questions per month."}
+              {planTier === "team" ? "Team workspace — unlimited everything." : planTier === "pro" ? "Unlimited documents and questions." : "10 PDFs · 50 questions, free for life."}
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -737,7 +737,7 @@ function SettingsPanel({ user, plan, planTier, subscriptionCancelled, onUpgrade,
 
       {/* ── Usage ─────────────────────────────────────────────── */}
       <div style={section}>
-        <div style={sectionTitle}><BarChart2 size={15} color="var(--accent)" /> Usage this month</div>
+        <div style={sectionTitle}><BarChart2 size={15} color="var(--accent)" /> Usage</div>
         <hr style={divider} />
         {usage.loading ? (
           <p style={{ fontSize: 13, color: "var(--text-tertiary)", margin: 0 }}>Loading…</p>
@@ -856,7 +856,7 @@ export default function DashboardPage() {
   const [subscriptionSource,    setSubscriptionSource]   = useState<string | null>(null);
   const [subscriptionCancelled, setSubscriptionCancelled]= useState(false);
   const [usage,                 setUsage]                = useState<Usage>({
-    pdfs: 0, questions: 0, maxPdfs: 3, maxQuestions: 5, loading: true,
+    pdfs: 0, questions: 0, maxPdfs: 10, maxQuestions: 50, loading: true,
   });
 
   /* ── UI state ───────────────────────────────────────────────────────────── */
@@ -892,9 +892,9 @@ export default function DashboardPage() {
   /* ── Derived ────────────────────────────────────────────────────────────── */
   const userName     = user?.user_metadata?.full_name?.split(" ")[0] || user?.email?.split("@")[0] || "Scholar";
   const avatarLetter = userName[0]?.toUpperCase() ?? "S";
-  const pdfPct       = Math.min(100, Math.round((usage.pdfs / (usage.maxPdfs || 3)) * 100));
-  const qPct         = Math.min(100, Math.round((usage.questions / (usage.maxQuestions || 5)) * 100));
-  const qLeft        = Math.max(0, (usage.maxQuestions || 5) - usage.questions);
+  const pdfPct       = Math.min(100, Math.round((usage.pdfs / (usage.maxPdfs || 10)) * 100));
+  const qPct         = Math.min(100, Math.round((usage.questions / (usage.maxQuestions || 50)) * 100));
+  const qLeft        = Math.max(0, (usage.maxQuestions || 50) - usage.questions);
 
   // Only ever the user's real documents. This used to fall back to three
   // invented files (and copied their page/Q&A counts onto real ones), so a new
@@ -1006,7 +1006,7 @@ export default function DashboardPage() {
             setUsage(p => ({ ...p, maxPdfs: Infinity, maxQuestions: Infinity }));
             if (row.razorpay_subscription_id) setSubscriptionSource("razorpay");
           } else {
-            setUsage(p => ({ ...p, maxPdfs: 3, maxQuestions: 5 }));
+            setUsage(p => ({ ...p, maxPdfs: 10, maxQuestions: 50 }));
             setSubscriptionSource(null);
           }
         })
@@ -1103,8 +1103,8 @@ export default function DashboardPage() {
       setUsage({
         pdfs:         data.pdfs?.used      ?? 0,
         questions:    data.questions?.used ?? 0,
-        maxPdfs:      data.pdfs?.max       ?? 3,
-        maxQuestions: data.questions?.max  ?? 5,
+        maxPdfs:      data.pdfs?.max       ?? 10,
+        maxQuestions: data.questions?.max  ?? 50,
         credits:      data.credits         ?? undefined,
         loading:      false,
       });
@@ -1625,9 +1625,9 @@ export default function DashboardPage() {
                       ? <>Upload your first PDF to start asking questions.{" "}</>
                       : <>Your library has <strong>{docs.length} document{docs.length !== 1 ? "s" : ""}</strong> ready for inspection.{" "}</>}
                   {qLeft === 0 ? (
-                    <>No questions left this month — <button className="ix-hero-upgrade-link" onClick={() => handleUpgrade("pro")}>upgrade to continue →</button></>
+                    <>No free questions left — <button className="ix-hero-upgrade-link" onClick={() => handleUpgrade("pro")}>upgrade to continue →</button></>
                   ) : (
-                    <>You have <strong>{qLeft === Infinity ? "unlimited" : qLeft} question{qLeft !== 1 ? "s" : ""}</strong> remaining this month.</>
+                    <>You have <strong>{qLeft === Infinity ? "unlimited" : qLeft} question{qLeft !== 1 ? "s" : ""}</strong> left on the Free plan.</>
                   )}
                 </p>
                 <div className="ix-hero-btns">
@@ -1682,7 +1682,7 @@ export default function DashboardPage() {
                   {qLeft === Infinity ? "∞" : <CountUp value={qLeft} />} <span>left</span>
                 </div>
                 <div className="ix-stat-label">Questions</div>
-                <div className="ix-stat-sub">{usage.maxQuestions === Infinity ? "Unlimited plan" : `${usage.questions} of ${usage.maxQuestions} used this month`}</div>
+                <div className="ix-stat-sub">{usage.maxQuestions === Infinity ? "Unlimited plan" : `${usage.questions} of ${usage.maxQuestions} used`}</div>
                 {usage.maxQuestions !== Infinity && <FillBar pct={qPct} delay={0.35} />}
               </motion.div>
 

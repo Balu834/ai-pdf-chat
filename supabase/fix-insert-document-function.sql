@@ -79,7 +79,7 @@ begin
   );
 
   -- Determine limit
-  v_limit := case when v_is_pro then 2147483647 else 3 end;
+  v_limit := case when v_is_pro then 2147483647 else 10 end;
 
   -- Count existing documents
   select count(*) into v_count

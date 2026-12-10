@@ -10,8 +10,8 @@ const PLANS = [
     priceNote: "forever free",
     desc: "Try Intellixy on your own documents. No credit card required.",
     feats: [
-      "3 PDFs",
-      "5 questions",
+      "10 PDFs",
+      "50 questions",
       "Up to 100 pages per PDF",
       "Page citations on answers",
     ],

@@ -677,7 +677,7 @@ begin
     or (v_grace   is not null and v_grace   > now())
   );
 
-  v_limit := case when v_is_pro then 100000 else 3 end;
+  v_limit := case when v_is_pro then 100000 else 10 end;
 
   raise notice '[upload_gate] user=% plan=% is_pro=% limit=%',
     p_user_id, v_plan, v_is_pro, v_limit;
