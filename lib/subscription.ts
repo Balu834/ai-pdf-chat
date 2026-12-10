@@ -48,8 +48,8 @@ export interface QuestionLimitCheck {
 
 export const LIMITS = {
   free: {
-    pdfs:        3,    // lifetime — matches insert_document_if_under_limit DB function
-    questions:   5,    // lifetime
+    pdfs:        10,   // lifetime — matches insert_document_if_under_limit DB function
+    questions:   50,   // lifetime
     pagesPerPdf: 100,  // matches pricing page ("Up to 100 pages per PDF")
   },
   pro: {

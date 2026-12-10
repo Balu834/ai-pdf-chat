@@ -32,7 +32,7 @@ export default function Terms() {
 
       <div style={S.body}>
         <h1 style={S.h1}>Terms of Service</h1>
-        <p style={S.meta}>Last updated: April 2026 &nbsp;·&nbsp; Effective immediately</p>
+        <p style={S.meta}>Last updated: December 2026 &nbsp;·&nbsp; Effective immediately</p>
 
         <p style={S.p}>
           Please read these Terms of Service carefully before using Intellixy. By accessing or using our service, you agree to be bound by these terms.
@@ -59,7 +59,7 @@ export default function Terms() {
         </ul>
 
         <h2 style={S.h2}>4. Free and Pro Plans</h2>
-        <p style={S.p}><strong style={{ color: "white" }}>Free Plan:</strong> Includes 5 PDF uploads and 20 AI questions per day. Free forever.</p>
+        <p style={S.p}><strong style={{ color: "white" }}>Free Plan:</strong> Includes 10 PDF uploads and 50 AI questions in total. Free forever.</p>
         <p style={S.p}><strong style={{ color: "white" }}>Pro Plan:</strong> ₹299/month. Includes unlimited PDFs, unlimited questions, PDF comparison, and priority support. Billed monthly. Cancel anytime.</p>
 
         <h2 style={S.h2}>5. Payments and Billing</h2>

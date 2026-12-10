@@ -86,8 +86,8 @@ export default function Sidebar({
                     || user?.email?.split("@")[0]
                     || "Scholar";
   const avatarLetter = userName[0]?.toUpperCase() ?? "S";
-  const pdfPct       = usage.maxPdfs === Infinity ? 0 : Math.min(100, Math.round((usage.pdfs / (usage.maxPdfs || 3)) * 100));
-  const qPct         = usage.maxQuestions === Infinity ? 0 : Math.min(100, Math.round((usage.questions / (usage.maxQuestions || 5)) * 100));
+  const pdfPct       = usage.maxPdfs === Infinity ? 0 : Math.min(100, Math.round((usage.pdfs / (usage.maxPdfs || 10)) * 100));
+  const qPct         = usage.maxQuestions === Infinity ? 0 : Math.min(100, Math.round((usage.questions / (usage.maxQuestions || 50)) * 100));
 
   // Close menu on outside click
   useEffect(() => {

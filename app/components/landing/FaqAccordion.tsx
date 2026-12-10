@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const FAQS = [
   {
     q: "What are the file limits?",
-    a: "The Free plan lets you upload 3 PDFs of up to 100 pages each and ask 5 questions in total. Pro (₹299/month) has no limit on PDFs or questions and accepts PDFs of up to 500 pages each.",
+    a: "The Free plan lets you upload 10 PDFs of up to 100 pages each and ask 50 questions in total. Pro (₹299/month) has no limit on PDFs or questions and accepts PDFs of up to 500 pages each.",
   },
   {
     q: "Is my data private?",
