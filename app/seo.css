@@ -1,0 +1,44 @@
+/* Search landing pages (/chat-with-pdf and friends). Builds on landing.css. */
+
+.tp-main { max-width: 960px; margin: 0 auto; padding: 120px 24px 80px; }
+
+.tp-hero { text-align: center; margin-bottom: 72px; }
+.tp-h1 {
+  font-size: clamp(32px, 5vw, 52px); line-height: 1.1; font-weight: 800;
+  letter-spacing: -0.02em; margin: 0 auto 20px; max-width: 820px;
+}
+.tp-sub { font-size: 19px; line-height: 1.6; color: #4B5563; max-width: 680px; margin: 0 auto 32px; }
+.tp-note { font-size: 14px; color: #6B7280; margin-top: 14px; }
+
+.tp-section { margin-bottom: 64px; }
+.tp-h2 { font-size: clamp(24px, 3.2vw, 32px); font-weight: 800; letter-spacing: -0.01em; margin: 0 0 24px; }
+.tp-h3 { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.tp-section p { color: #4B5563; line-height: 1.6; margin: 0; }
+
+.tp-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.tp-step, .tp-card { border: 1px solid #E5E7EB; border-radius: 16px; padding: 24px; background: #FFFFFF; }
+.tp-step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%; margin-bottom: 14px;
+  font-weight: 800; color: #0A0A0A; background: linear-gradient(135deg, #F59E0B, #F97316);
+}
+
+.tp-list { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
+.tp-list li { color: #374151; line-height: 1.6; font-size: 17px; }
+
+.tp-cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+.tp-faq { display: grid; gap: 24px; }
+.tp-faq-item { border-bottom: 1px solid #E5E7EB; padding-bottom: 20px; }
+
+.tp-final { text-align: center; }
+.tp-related { margin-top: 28px !important; font-size: 15px; }
+.tp-related a { color: #0A0A0A; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Dark mode (toggled from the nav) */
+.lp-page.dark .tp-sub, .lp-page.dark .tp-note, .lp-page.dark .tp-section p { color: rgba(255,255,255,0.62); }
+.lp-page.dark .tp-list li { color: rgba(255,255,255,0.80); }
+.lp-page.dark .tp-step, .lp-page.dark .tp-card { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.10); }
+.lp-page.dark .tp-faq-item { border-color: rgba(255,255,255,0.10); }
+.lp-page.dark .tp-related a { color: #F1F5F9; }
+.lp-page.dark .tp-hero .lp-section-eyebrow { -webkit-text-fill-color: rgba(255,255,255,0.62); }
