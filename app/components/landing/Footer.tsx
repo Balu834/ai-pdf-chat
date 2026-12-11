@@ -5,9 +5,18 @@ const COLS = [
   {
     head: "Product",
     links: [
-      { label: "Demo",      href: "#demo"      },
-      { label: "Use cases", href: "#use-cases" },
-      { label: "Pricing",   href: "#pricing"  },
+      { label: "Demo",      href: "/#demo"      },
+      { label: "Use cases", href: "/#use-cases" },
+      { label: "Pricing",   href: "/#pricing"  },
+    ],
+  },
+  {
+    head: "Tools",
+    links: [
+      { label: "Chat with PDF",     href: "/chat-with-pdf"     },
+      { label: "PDF summarizer",    href: "/pdf-summarizer"    },
+      { label: "PDF to quiz",       href: "/pdf-to-quiz"       },
+      { label: "PDF to flashcards", href: "/pdf-to-flashcards" },
     ],
   },
   {
