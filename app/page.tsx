@@ -6,7 +6,7 @@ import Nav from "@/app/components/landing/Nav";
 import Footer from "@/app/components/landing/Footer";
 import AppMockup from "@/app/components/landing/lx/AppMockup";
 import Faq, { FAQS } from "@/app/components/landing/lx/Faq";
-import { UploadArt, AskArt, CheckArt, ClassroomArt } from "@/app/components/landing/lx/Art";
+import { UploadArt, AskArt, CheckArt, ClassroomArt, MindMapArt } from "@/app/components/landing/lx/Art";
 
 export const metadata: Metadata = {
   title: { absolute: "Intellixy – Doubts answered from your own notes, with the page number" },
@@ -197,6 +197,14 @@ export default function Page() {
                   <p>• Inertia grows with mass.</p>
                   <p>• Momentum p = mv, unit kg m/s.</p>
                 </div>
+              </article>
+
+              <article className="lx-feat lx-feat-full">
+                <div className="lx-feat-copy">
+                  <h3>Mind maps, formula sheets and likely exam questions</h3>
+                  <p>Turn any chapter into a mind map with the page for each idea, a one-page formula sheet, or the questions exams usually ask, with model answers. In English, Telugu or Hindi.</p>
+                </div>
+                <div className="lx-mock lx-mindmap" aria-hidden><MindMapArt /></div>
               </article>
 
               <article className="lx-feat lx-feat-full">

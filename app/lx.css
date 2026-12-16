@@ -378,3 +378,5 @@
   .lx-feat, .lx-btn { transition: none; }
   .lx-thinking span, .lx-caret, .lx-think span { animation: none; }
 }
+.lx-mindmap { padding: 8px; }
+.lx-mindmap svg { display: block; max-width: 420px; margin: 0 auto; }

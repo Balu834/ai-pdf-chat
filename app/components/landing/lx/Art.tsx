@@ -110,3 +110,27 @@ export function ClassroomArt() {
     </svg>
   );
 }
+
+export function MindMapArt() {
+  const nodes: [number, number, string, string][] = [
+    [70, 34, "First law", "#F97316"], [250, 34, "Momentum", "#3B82F6"],
+    [40, 96, "Friction", "#EAB308"], [280, 96, "Second law", "#8B5CF6"],
+    [70, 158, "Third law", "#EC4899"], [250, 158, "Impulse", "#10B981"],
+  ];
+  return (
+    <svg viewBox="0 0 340 190" width="100%" aria-hidden className="lx-art">
+      {nodes.map(([x, y, , c], i) => (
+        <path key={`l${i}`} d={`M170 96 Q ${(170 + x) / 2} ${(96 + y) / 2 - 10} ${x} ${y}`} stroke={c} strokeWidth="2.5" fill="none" opacity=".55" />
+      ))}
+      <circle cx="170" cy="96" r="34" fill="#111827" />
+      <text x="170" y="92" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">Laws of</text>
+      <text x="170" y="106" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">Motion</text>
+      {nodes.map(([x, y, t, c], i) => (
+        <g key={`n${i}`}>
+          <rect x={x - 38} y={y - 12} width="76" height="24" rx="12" fill="#fff" stroke={c} strokeWidth="1.6" />
+          <text x={x} y={y + 4} textAnchor="middle" fontSize="10" fontWeight="600" fill="#111827" fontFamily="Inter, sans-serif">{t}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}

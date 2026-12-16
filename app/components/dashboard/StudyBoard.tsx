@@ -317,6 +317,19 @@ export default function StudyBoard({ docs, onOpenDoc }: { docs: Doc[]; onOpenDoc
           {repErr && <p className="sb-err">{repErr}</p>}
         </div>
 
+        {/* ── Answer language ───────────────────────── */}
+        <div className="sb-card sb-lang">
+          <div className="sb-card-title">Answer language</div>
+          <p className="sb-muted">Ask in any language. Answers, the tutor and your quiz come in the one you pick.</p>
+          <div className="sb-lang-row" role="radiogroup" aria-label="Answer language">
+            {LANGS.map(l => (
+              <button key={l.code} role="radio" aria-checked={lang === l.code} className={`sb-lang-btn${lang === l.code ? " on" : ""}`} onClick={() => pickLang(l.code)}>
+                {l.label}
+              </button>
+            ))}
+          </div>
+          <div className="sb-small">{LANGS.find(l => l.code === lang)?.note}. Formulas and key terms stay in English.</div>
+        </div>
         {/* ── 12-week heatmap + mastery rings ───────── */}
         <div className="sb-card sb-full sb-graphs">
           <div className="sb-heat-wrap">
@@ -341,20 +354,6 @@ export default function StudyBoard({ docs, onOpenDoc }: { docs: Doc[]; onOpenDoc
                 </div>
               )}
           </div>
-        </div>
-
-        {/* ── Answer language ───────────────────────── */}
-        <div className="sb-card sb-lang">
-          <div className="sb-card-title">Answer language</div>
-          <p className="sb-muted">Ask in any language. Answers, the tutor and your quiz come in the one you pick.</p>
-          <div className="sb-lang-row" role="radiogroup" aria-label="Answer language">
-            {LANGS.map(l => (
-              <button key={l.code} role="radio" aria-checked={lang === l.code} className={`sb-lang-btn${lang === l.code ? " on" : ""}`} onClick={() => pickLang(l.code)}>
-                {l.label}
-              </button>
-            ))}
-          </div>
-          <div className="sb-small">{LANGS.find(l => l.code === lang)?.note}. Formulas and key terms stay in English.</div>
         </div>
       </div>
     </section>
