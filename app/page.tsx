@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 // Institute section settings. Left empty until they are confirmed:
 // no price or phone number is shown while these are null.
-const INSTITUTE_PRICE: string | null = null; // e.g. "₹__ per student per month"
+const INSTITUTE_PRICE: string | null = "₹1,999"; // per batch, per month — chosen by Balu, 16 Dec 2026
 const WHATSAPP_NUMBER: string | null = "919505141818"; // confirmed by Balu, 16 Dec 2026
 const INSTITUTE_MAIL =
   "mailto:support@originutech.in?subject=" +
@@ -250,8 +250,11 @@ export default function Page() {
             </div>
             <div className="ix-inst-card">
               <p className="ix-inst-card-k">Batch plan</p>
-              <p className={`ix-inst-price${INSTITUTE_PRICE ? "" : " sm"}`}>{INSTITUTE_PRICE ?? "Priced for your batch"}</p>
-              <p className="ix-inst-card-p">Tell us your institute, city and number of students, and we&apos;ll reply with a plan.</p>
+              <p className={`ix-inst-price${INSTITUTE_PRICE ? "" : " sm"}`}>
+                {INSTITUTE_PRICE ?? "Priced for your batch"}
+                {INSTITUTE_PRICE && <span className="ix-inst-per"> per batch / month</span>}
+              </p>
+              <p className="ix-inst-card-p">Tell us your institute, city and number of students, and we&apos;ll help you get your batch started.</p>
               <div className="ix-inst-btns">
                 {WHATSAPP_NUMBER && (
                   <a
@@ -264,7 +267,7 @@ export default function Page() {
                   </a>
                 )}
                 <a className={`ix-btn ${WHATSAPP_NUMBER ? "ix-btn-ghost-dark" : "ix-btn-primary"}`} href={INSTITUTE_MAIL}>
-                  Ask us for batch pricing
+                  Email us
                 </a>
               </div>
               <p className="ix-inst-mail">or write to support@originutech.in</p>
@@ -323,9 +326,9 @@ export default function Page() {
               </div>
               <div className="ix-plan">
                 <p className="ix-plan-name">Institutes</p>
-                <p className="ix-plan-price sm">{INSTITUTE_PRICE ?? "Batch pricing"}</p>
-                <p className="ix-plan-per">for your students</p>
-                <p className="ix-plan-text">Tell us your batch size and we&apos;ll share a plan for your institute.</p>
+                <p className={`ix-plan-price${INSTITUTE_PRICE ? "" : " sm"}`}>{INSTITUTE_PRICE ?? "Batch pricing"}</p>
+                <p className="ix-plan-per">{INSTITUTE_PRICE ? "per batch, per month" : "for your students"}</p>
+                <p className="ix-plan-text">One price for a whole batch of students. Message us on WhatsApp to get started.</p>
                 <a href="#institutes" className="ix-btn ix-btn-ghost ix-btn-block">Talk to us</a>
               </div>
             </div>
