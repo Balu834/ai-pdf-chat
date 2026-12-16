@@ -64,9 +64,9 @@ export const metadata: Metadata = {
     "Intellixy",
   ],
   openGraph: {
-    title: "Intellixy – Chat with PDFs using AI",
+    title: "Intellixy – Every doubt, answered from your own notes",
     description:
-      "Upload any PDF and ask questions using AI. Get answers, summaries, and insights from your documents.",
+      "Upload class notes and textbooks as PDFs, ask any doubt and get the answer with the page it came from. Quizzes and flashcards from the same notes. Free to start.",
     url: APP_URL,
     siteName: "Intellixy",
     type: "website",
@@ -75,15 +75,16 @@ export const metadata: Metadata = {
         url: `${APP_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "Intellixy – AI PDF Chat",
+        type: "image/png",
+        alt: "Intellixy: every doubt answered from your own notes, with the page number",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Intellixy – Chat with PDFs using AI",
+    title: "Intellixy – Every doubt, answered from your own notes",
     description:
-      "Upload any PDF and ask questions using AI. Get answers, summaries, and insights from your documents.",
+      "Upload class notes and textbooks as PDFs, ask any doubt and get the answer with the page it came from. Free to start.",
     images: [`${APP_URL}/og-image.png`],
   },
   manifest: "/manifest.json",
