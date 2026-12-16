@@ -312,8 +312,8 @@
   .ix-section { padding: 64px 0; }
   .ix-head { margin-bottom: 32px; }
   .ix-demo-stage { height: auto; display: flex; flex-direction: column; }
-  .ix-page { position: relative; width: 88%; top: 0; max-height: 250px; }
-  .ix-chat { position: relative; width: 94%; top: auto; margin: -90px 0 0 auto; min-height: 0; }
+  .ix-page { position: relative; width: 90%; top: 0; max-height: 290px; }
+  .ix-chat { position: relative; width: 92%; top: auto; margin: -46px 0 0 auto; min-height: 0; }
   .ix-chat-msgs { min-height: 220px; }
   .ix-steps, .ix-feat-grid, .ix-trust { grid-template-columns: 1fr; }
   .ix-feat-wide, .ix-feat-full { grid-column: auto; flex-direction: column; align-items: stretch; }

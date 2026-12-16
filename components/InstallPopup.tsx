@@ -33,15 +33,16 @@ export default function InstallPopup() {
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ y: 120, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 120, opacity: 0 }}
+          // x: "-50%" lives in the animation: a CSS transform here would be
+          // overwritten by framer-motion's y animation and push the card off-centre.
+          initial={{ x: "-50%", y: 120, opacity: 0 }}
+          animate={{ x: "-50%", y: 0, opacity: 1 }}
+          exit={{ x: "-50%", y: 120, opacity: 0 }}
           transition={{ type: "spring", stiffness: 340, damping: 30 }}
           style={{
             position: "fixed",
             bottom: 20,
             left: "50%",
-            transform: "translateX(-50%)",
             width: "calc(100% - 32px)",
             maxWidth: 420,
             zIndex: 9999,
