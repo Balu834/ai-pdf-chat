@@ -1,0 +1,51 @@
+// FAQ as native <details> so every answer is in the page HTML (readable by
+// search engines and screen readers) while still opening and closing on tap.
+
+export const IX_FAQS = [
+  {
+    q: "Who is Intellixy for?",
+    a: "Students in Classes 9 to 12, junior colleges, degree colleges and coaching institutes who study from PDFs: class notes, textbooks, study material and previous year papers. Anyone else who reads PDFs can use it too.",
+  },
+  {
+    q: "What does the Free plan include?",
+    a: "10 PDFs of up to 100 pages each and 50 questions in total, with page numbers on every answer. No credit card is needed. Pro costs ₹299 a month and has no limit on PDFs or questions, with PDFs of up to 500 pages each.",
+  },
+  {
+    q: "Can it explain in Hindi or Telugu?",
+    a: "The doubt tutor has a Hinglish mode that explains in a mix of Hindi and English, plus Simple, Explain like I'm 5 and Exam modes. Telugu isn't available yet.",
+  },
+  {
+    q: "What kind of PDFs work?",
+    a: "Any PDF with selectable text, such as typed notes, e-books and exported study material. Scanned, image-only PDFs aren't supported yet.",
+  },
+  {
+    q: "Does it work on a phone?",
+    a: "Yes. Intellixy runs in your phone's browser, and you can add it to your home screen like an app.",
+  },
+  {
+    q: "Can our institute use it for a whole batch?",
+    a: "Yes. Write to us with your batch size and we'll share batch pricing.",
+  },
+  {
+    q: "Is my data private?",
+    a: "Your documents are private to your account and encrypted in transit and at rest. To answer your questions, the relevant text is sent to OpenAI's API; we never use your documents to train AI models. Email support@originutech.in to have your data deleted.",
+  },
+];
+
+export default function IxFaq() {
+  return (
+    <div className="ix-faq">
+      {IX_FAQS.map(f => (
+        <details key={f.q} className="ix-faq-item">
+          <summary>
+            <span>{f.q}</span>
+            <svg className="ix-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
