@@ -195,7 +195,7 @@ export default function Page() {
                 </div>
               </article>
 
-              <article className="ix-feat">
+              <article className="ix-feat ix-feat-full">
                 <div className="ix-feat-copy">
                   <h3>A study plan to the exam date</h3>
                   <p>Enter subjects, the exam date and hours a day, and get a day-by-day plan to tick off.</p>
@@ -204,6 +204,7 @@ export default function Page() {
                   <span className="done">Mon · Physics, Ch 5</span>
                   <span className="done">Tue · Chemistry, Ch 3</span>
                   <span>Wed · Maths, Ch 7</span>
+                  <span>Thu · Biology, Ch 2</span>
                 </div>
               </article>
             </div>
