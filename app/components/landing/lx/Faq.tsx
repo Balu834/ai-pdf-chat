@@ -12,7 +12,7 @@ export const FAQS = [
   },
   {
     q: "Can it explain in Hindi or Telugu?",
-    a: "The doubt tutor has a Hinglish mode that explains in a mix of Hindi and English, plus Simple, Explain like I'm 5 and Exam modes. Telugu isn't available yet.",
+    a: "Yes. Pick English, Telugu or Hindi above the chat box or on your dashboard, and answers, the tutor and the daily quiz come in that language. Formulas and key terms stay in English. The tutor also has a Hinglish mode.",
   },
   {
     q: "What kind of PDFs work?",
