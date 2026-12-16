@@ -1,7 +1,7 @@
 // FAQ as native <details> so every answer is in the page HTML (readable by
 // search engines and screen readers) while still opening and closing on tap.
 
-export const IX_FAQS = [
+export const FAQS = [
   {
     q: "Who is Intellixy for?",
     a: "Students in Classes 9 to 12, junior colleges, degree colleges and coaching institutes who study from PDFs: class notes, textbooks, study material and previous year papers. Anyone else who reads PDFs can use it too.",
@@ -32,14 +32,14 @@ export const IX_FAQS = [
   },
 ];
 
-export default function IxFaq() {
+export default function Faq() {
   return (
-    <div className="ix-faq">
-      {IX_FAQS.map(f => (
-        <details key={f.q} className="ix-faq-item">
+    <div className="lx-faq">
+      {FAQS.map(f => (
+        <details key={f.q} className="lx-faq-item">
           <summary>
             <span>{f.q}</span>
-            <svg className="ix-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <svg className="lx-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </summary>
