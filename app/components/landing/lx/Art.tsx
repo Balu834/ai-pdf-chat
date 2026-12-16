@@ -32,7 +32,7 @@ export function BusDiagram() {
       <g color="#2563EB" stroke="#2563EB" strokeWidth="2">
         <line x1="196" y1="40" x2="262" y2="40" markerEnd="url(#lxArr)" />
       </g>
-      <text x="246" y="30" fontSize="10" fill="#2563EB" fontFamily="Inter, sans-serif">body keeps moving</text>
+      <text x="316" y="30" textAnchor="end" fontSize="10" fill="#2563EB" fontFamily="Inter, sans-serif">body keeps moving</text>
       <text x="14" y="146" fontSize="9.5" fill="#6B7280" fontFamily="Georgia, serif">Fig. 5.2 Inertia of motion in a braking bus</text>
     </svg>
   );
