@@ -21,6 +21,7 @@ import ErrorBoundary from "@/app/components/ErrorBoundary";
 import Sidebar, { type DashTab } from "@/app/components/dashboard/Sidebar";
 import WorkspaceTab from "@/app/components/dashboard/WorkspaceTab";
 import { CountUp, FillBar, DocCover } from "@/app/components/dashboard/StatAnim";
+import StudyBoard from "@/app/components/dashboard/StudyBoard";
 import { Events } from "@/lib/analytics";
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
@@ -1721,6 +1722,9 @@ export default function DashboardPage() {
                 </div>
               </motion.div>
             </motion.div>
+
+            {/* ── 2b. STUDY TOOLS: streak, daily quiz, weekly report, answer language ── */}
+            <StudyBoard docs={docs} onOpenDoc={(d) => router.push(`/viewer?url=${encodeURIComponent(d.file_url)}`)} />
 
             {/* ── 3. RECENT DOCUMENTS ───────────────────────────────── */}
             <div>

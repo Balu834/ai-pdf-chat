@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
 import { checkQuestionLimit, recordQuestion, FREE_PLAN } from "@/lib/limits";
 import { chatLimiter } from "@/lib/rate-limit";
+import { languageInstruction, normaliseLang } from "@/lib/study-ai";
 import { logUsage } from "@/lib/credits";
 import { withErrorHandler } from "@/lib/with-error-handler";
 
@@ -144,12 +145,12 @@ Always structure your response using these emoji section headers. Include only t
 };
 
 async function streamOpenAI(context, message, {
-  supabase, userId, documentId, sessionId, previousMessages = [], memory = null, sourcePages = [],
+  supabase, userId, documentId, sessionId, previousMessages = [], memory = null, sourcePages = [], lang = "en",
 } = {}) {
   const lower = message.toLowerCase();
   const intent = classifyIntent(message);
 
-  const systemContent = STRUCTURED_SYSTEM(context, intent, memory);
+  const systemContent = STRUCTURED_SYSTEM(context, intent, memory) + languageInstruction(normaliseLang(lang));
 
   const needsConversion = lower.includes("in number") || lower.includes("convert") || lower.includes("amount");
   const userContent = message + (needsConversion ? "\n\nNote: Convert any written amounts to numeric form." : "");
@@ -159,7 +160,7 @@ async function streamOpenAI(context, message, {
     stream: true,
     stream_options: { include_usage: true },
     temperature: 0.2,
-    max_tokens: 1024,
+    max_tokens: normaliseLang(lang) === "en" ? 1024 : 1800,
     messages: [
       { role: "system", content: systemContent },
       ...previousMessages,
@@ -270,7 +271,7 @@ export async function POST(req) {
       );
     }
 
-    const { message, fileUrl, sessionId } = await req.json();
+    const { message, fileUrl, sessionId, lang } = await req.json();
 
     if (!fileUrl)         return NextResponse.json({ error: "fileUrl is required" }, { status: 400 });
     if (!message?.trim()) return NextResponse.json({ error: "message is required" }, { status: 400 });
@@ -370,7 +371,7 @@ export async function POST(req) {
     if (ragContext) {
       if (isExtractionRequest(message)) return extractStructured(ragContext, message);
       return streamOpenAI(ragContext, message, {
-        supabase, userId: user.id, documentId: ragDocId, sessionId, previousMessages, memory, sourcePages: ragSourcePages,
+        supabase, userId: user.id, documentId: ragDocId, sessionId, previousMessages, memory, sourcePages: ragSourcePages, lang,
       });
     }
 
@@ -441,7 +442,7 @@ export async function POST(req) {
 
     if (isExtractionRequest(message)) return extractStructured(pdfText, message);
     return streamOpenAI(pdfText, message, {
-      supabase, userId: user.id, documentId: ragDocId, sessionId, previousMessages, memory,
+      supabase, userId: user.id, documentId: ragDocId, sessionId, previousMessages, memory, lang,
     });
 
   } catch (err) {
