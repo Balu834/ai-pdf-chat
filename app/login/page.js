@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
 import { Events } from "@/lib/analytics";
 import { reportClientAuthError } from "@/lib/auth-logger";
+import InAppBrowserNotice, { detectInAppBrowser, chromeIntentUrl } from "@/app/components/InAppBrowserNotice";
 
 /* ─── Feature highlights shown in left panel ─────────────────────────────── */
 const FEATURES = [
@@ -82,6 +83,13 @@ export default function LoginPage() {
   }, [router]);
 
   const handleGoogleLogin = async () => {
+    // Google refuses sign-in inside Instagram/Facebook's in-app browsers.
+    // On Android, hand the page to Chrome instead of starting a sign-in that will fail.
+    const inApp = detectInAppBrowser();
+    if (inApp?.android) {
+      window.location.href = chromeIntentUrl(window.location.href);
+      return;
+    }
     Events.loginStart();
     setLoading(true);
     setStatus(null);
@@ -390,6 +398,7 @@ export default function LoginPage() {
               {/* Google OAuth */}
               {!isForgot && (
                 <>
+                  <InAppBrowserNotice />
                   <button
                     onClick={handleGoogleLogin}
                     disabled={loading}
