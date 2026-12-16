@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
+import { languageInstruction, normaliseLang } from "@/lib/study-ai";
 
 export const maxDuration = 30;
 
@@ -36,10 +37,11 @@ export async function POST(req) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { message, fileUrl, documentId, history = [], mode = "normal" } = await req.json();
+    const { message, fileUrl, documentId, history = [], mode = "normal", lang } = await req.json();
     if (!message?.trim()) return NextResponse.json({ error: "message required" }, { status: 400 });
 
-    const systemPrompt = SYSTEM_PROMPTS[mode] ?? SYSTEM_PROMPTS.normal;
+    const systemPrompt = (SYSTEM_PROMPTS[mode] ?? SYSTEM_PROMPTS.normal) +
+      (mode === "hinglish" ? "" : languageInstruction(normaliseLang(lang)).replace(" Keep any section headers and emoji exactly as instructed above.", ""));
 
     // Build document context via RAG
     let context = "";
@@ -74,7 +76,7 @@ export async function POST(req) {
     const completion = await getOpenAI().chat.completions.create({
       model: "gpt-4o-mini",
       temperature: 0.6,
-      max_tokens: 300,
+      max_tokens: normaliseLang(lang) === "en" ? 300 : 600,
       messages,
     });
 

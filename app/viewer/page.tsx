@@ -250,6 +250,17 @@ function ViewerContent() {
   const [tutorMsgs,    setTutorMsgs]    = useState<TutorMsg[]>([]);
   const [tutorInput,   setTutorInput]   = useState("");
   const [tutorMode,    setTutorMode]    = useState<TutorMode>("normal");
+  const [answerLang,   setAnswerLang]   = useState<"en" | "te" | "hi">("en");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ix_answer_lang");
+      if (saved === "te" || saved === "hi" || saved === "en") setAnswerLang(saved);
+    } catch {}
+  }, []);
+  const pickAnswerLang = (l: "en" | "te" | "hi") => {
+    setAnswerLang(l);
+    try { localStorage.setItem("ix_answer_lang", l); } catch {}
+  };
   const [tutorLoading, setTutorLoading] = useState(false);
   const [tutorAutoTTS, setTutorAutoTTS] = useState(true);
   const tutorEndRef = useRef<HTMLDivElement>(null);
@@ -519,7 +530,7 @@ function ViewerContent() {
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: msg, fileUrl: rawUrl, documentId: currentDoc?.id, history, mode: tutorMode }),
+        body: JSON.stringify({ message: msg, fileUrl: rawUrl, documentId: currentDoc?.id, history, mode: tutorMode, lang: answerLang }),
         credentials: "include",
       });
       const data = await res.json() as { text?: string; error?: string };
@@ -547,7 +558,7 @@ function ViewerContent() {
     } finally {
       setTutorLoading(false);
     }
-  }, [tutorInput, tutorLoading, tutorMsgs, rawUrl, currentDoc, tutorMode, tutorAutoTTS]);
+  }, [tutorInput, tutorLoading, tutorMsgs, rawUrl, currentDoc, tutorMode, tutorAutoTTS, answerLang]);
 
   /* Auto-scroll tutor chat */
   useEffect(() => {
@@ -723,7 +734,7 @@ function ViewerContent() {
         body: JSON.stringify(
           isMulti
             ? { message: q, documentIds: selectedDocIds }
-            : { message: q, fileUrl: rawUrl }
+            : { message: q, fileUrl: rawUrl, lang: answerLang }
         ),
         credentials: "include",
         signal: abortRef.current.signal,
@@ -817,7 +828,7 @@ function ViewerContent() {
     } finally {
       setStreaming(false);
     }
-  }, [input, streaming, rawUrl, multiMode, selectedDocIds, showPreview]);
+  }, [input, streaming, rawUrl, multiMode, selectedDocIds, showPreview, answerLang]);
 
   const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
@@ -1513,6 +1524,23 @@ function ViewerContent() {
                 </button>
               ))}
             </div>
+
+            {!multiMode && (
+              <div className="ch-explain-row" aria-label="Answer language">
+                <span className="ch-explain-label">Answer in:</span>
+                {([["en", "English"], ["te", "తెలుగు"], ["hi", "हिंदी"]] as const).map(([code, label]) => (
+                  <button
+                    key={code}
+                    className="ch-explain-btn"
+                    onClick={() => pickAnswerLang(code)}
+                    aria-pressed={answerLang === code}
+                    style={answerLang === code ? { background: "var(--accent, #1e5bd6)", color: "#fff", borderColor: "transparent" } : undefined}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="ch-input-area">
               <div className="ch-input-row">
