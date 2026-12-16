@@ -6,6 +6,10 @@ import { getOpenAI } from "@/lib/openai-client";
 import { checkUploadLimit, LIMITS } from "@/lib/subscription";
 import { uploadLimiter } from "@/lib/rate-limit";
 import { logger, reqCtx } from "@/lib/logger";
+import { looksScanned, ocrAvailable, ocrPdf } from "@/lib/gemini-ocr";
+
+// Scanned PDFs are read with Gemini, which can take a while for long files.
+export const maxDuration = 60;
 
 const CHUNK_SIZE = 800;
 const CHUNK_OVERLAP = 100;
@@ -212,8 +216,16 @@ export async function POST(req) {
         // pdfData + buffer already parsed above — reuse, no second read
         console.log("[UPLOAD] Extracted text length:", pdfData.text.length, "pages:", pdfData.numpages);
 
-        if (pdfData.text.trim()) {
-          const pageChunks = chunkByPage(pdfData);
+        // Scanned / image-only PDFs have little or no stored text: read them with Gemini.
+        let sourceText = pdfData.text;
+        if (looksScanned(sourceText, pdfData.numpages) && ocrAvailable()) {
+          console.log("[UPLOAD] Little text found, reading the PDF with Gemini OCR");
+          const ocrText = await ocrPdf(buffer, pdfData.numpages);
+          if (ocrText) sourceText = ocrText;
+        }
+
+        if (sourceText.trim()) {
+          const pageChunks = chunkByPage({ text: sourceText });
           console.log("[UPLOAD] Chunks created:", pageChunks.length, "across", pdfData.numpages, "pages");
           const allEmbeddings = [];
           for (let i = 0; i < pageChunks.length; i += 100) {
