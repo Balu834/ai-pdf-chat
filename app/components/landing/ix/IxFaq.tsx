@@ -24,7 +24,7 @@ export const IX_FAQS = [
   },
   {
     q: "Can our institute use it for a whole batch?",
-    a: "Yes. A batch plan costs ₹1,999 a month per batch. Message us on WhatsApp or write to support@originutech.in to get your batch started.",
+    a: "Yes. A batch plan costs ₹1,999 a month for a batch of up to 50 students, and your first batch gets a free 2-week trial. Message us on WhatsApp or write to support@originutech.in to get started.",
   },
   {
     q: "Is my data private?",

@@ -254,6 +254,12 @@ export default function Page() {
                 {INSTITUTE_PRICE ?? "Priced for your batch"}
                 {INSTITUTE_PRICE && <span className="ix-inst-per"> per batch / month</span>}
               </p>
+              {INSTITUTE_PRICE && (
+                <ul className="ix-inst-terms">
+                  <li><Tick /> Up to 50 students per batch</li>
+                  <li><Tick /> Free 2-week trial for one batch</li>
+                </ul>
+              )}
               <p className="ix-inst-card-p">Tell us your institute, city and number of students, and we&apos;ll help you get your batch started.</p>
               <div className="ix-inst-btns">
                 {WHATSAPP_NUMBER && (
@@ -328,7 +334,11 @@ export default function Page() {
                 <p className="ix-plan-name">Institutes</p>
                 <p className={`ix-plan-price${INSTITUTE_PRICE ? "" : " sm"}`}>{INSTITUTE_PRICE ?? "Batch pricing"}</p>
                 <p className="ix-plan-per">{INSTITUTE_PRICE ? "per batch, per month" : "for your students"}</p>
-                <p className="ix-plan-text">One price for a whole batch of students. Message us on WhatsApp to get started.</p>
+                <ul>
+                  <li><Tick /> Up to 50 students per batch</li>
+                  <li><Tick /> Free 2-week trial for one batch</li>
+                  <li><Tick /> Message us on WhatsApp to get started</li>
+                </ul>
                 <a href="#institutes" className="ix-btn ix-btn-ghost ix-btn-block">Talk to us</a>
               </div>
             </div>

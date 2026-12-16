@@ -237,6 +237,9 @@
 .ix-inst-price { font-size: 34px; font-weight: 800; letter-spacing: -1px; color: #fff; margin: 0 0 10px; }
 .ix-inst-price.sm { font-size: 26px; }
 .ix-inst-per { font-size: 16px; font-weight: 600; color: #CBD5E1; letter-spacing: 0; }
+.ix-inst-terms { list-style: none; padding: 0; margin: 4px 0 16px; display: grid; gap: 8px; }
+.ix-inst-terms li { display: flex; gap: 9px; align-items: center; font-size: 15px; color: #E2E8F0; font-weight: 550; }
+.ix-inst-terms .ix-tick { color: #4ADE80; }
 .ix-inst-card-p { font-size: 15px; line-height: 1.6; color: #CBD5E1; margin: 0 0 22px; }
 .ix-inst-btns { display: flex; flex-direction: column; gap: 10px; }
 .ix-inst-btns .ix-btn { width: 100%; }
