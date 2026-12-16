@@ -1,0 +1,80 @@
+/* Chapter tools (ChapterTools.tsx). Prefix: ct- */
+.ct-wrap { margin-top: 4px; }
+.ct-card {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
+}
+.ds-dash.dark .ct-card { background: #0D0D10; border-color: rgba(255,255,255,0.09); }
+.ct-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.ct-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ct-tab {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border-strong);
+  background: var(--bg); color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.ct-tab.on { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.ds-dash.dark .ct-tab.on { background: #F1F5F9; color: #0D0D10; }
+.ct-ico { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ct-ico-mindmap { background: #F97316; } .ct-ico-formulas { background: #3B82F6; } .ct-ico-questions { background: #8B5CF6; }
+.ct-select {
+  max-width: 280px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border-strong);
+  background: var(--bg); color: var(--text); font-size: 13px;
+}
+.ct-muted { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0; }
+.ct-err { font-size: 12.5px; color: var(--red); margin: 6px 0 0; }
+.ct-link { background: none; border: none; padding: 0; color: var(--blue); font-weight: 600; font-size: 12.5px; cursor: pointer; }
+.ct-link:disabled { opacity: .6; cursor: default; }
+.ct-page { font-size: 11px; font-weight: 700; color: var(--blue); margin-left: 6px; }
+
+.ct-empty { display: flex; gap: 20px; align-items: center; padding: 6px 0; }
+.ct-empty > div:last-child { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ct-empty-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.ct-hero-art { flex: none; width: 132px; height: 96px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.ct-art-mindmap { background: rgba(249,115,22,.10); color: #F97316; }
+.ct-art-formulas { background: rgba(59,130,246,.10); color: #3B82F6; }
+.ct-art-questions { background: rgba(139,92,246,.10); color: #8B5CF6; }
+
+/* Mind map */
+.ct-map-svg { width: 100%; height: auto; display: block; }
+.ct-map-center { fill: var(--accent); }
+.ds-dash.dark .ct-map-center { fill: #F1F5F9; }
+.ct-map-center-text { fill: var(--accent-fg); font-size: 16px; font-weight: 800; font-family: inherit; }
+.ds-dash.dark .ct-map-center-text { fill: #0D0D10; }
+.ct-map-node { fill: var(--bg); stroke-width: 1.5; }
+.ct-map-title { fill: var(--text); font-size: 14px; font-weight: 700; font-family: inherit; }
+.ct-map-kid { fill: var(--text-secondary); font-size: 12.5px; font-family: inherit; }
+.ct-map-page { fill: var(--blue); font-size: 11px; font-weight: 700; font-family: inherit; }
+.ct-map-list { display: none; }
+@media (max-width: 640px) {
+  .ct-map-svg { display: none; }
+  .ct-map-list { display: flex; flex-direction: column; gap: 10px; }
+  .ct-map-list-center { font-weight: 800; font-size: 15px; color: var(--text); }
+  .ct-map-list-branch { border-left: 4px solid; padding: 6px 0 6px 12px; }
+  .ct-map-list-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+  .ct-map-list-title span { color: var(--blue); font-size: 11.5px; }
+  .ct-map-list ul { margin: 4px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--text-secondary); }
+  .ct-empty { flex-direction: column; align-items: flex-start; }
+}
+
+/* Formula sheet */
+.ct-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ct-sheet-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.ct-sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.ct-formula { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid; border-radius: 10px; padding: 11px 13px; }
+.ct-formula-name { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
+.ct-formula-eq { font-family: Georgia, "Times New Roman", serif; font-size: 19px; color: var(--text); margin: 6px 0 4px; word-break: break-word; }
+.ct-formula-meaning { font-size: 12px; color: var(--text-tertiary); line-height: 1.45; }
+
+/* Questions */
+.ct-qs { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; }
+.ct-q { color: var(--text); }
+.ct-q-row { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+.ct-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+.ct-badge-short { background: var(--blue-pale); color: var(--blue); }
+.ct-badge-long { background: var(--purple-pale); color: var(--purple); }
+.ct-badge-numerical { background: var(--orange-pale); color: var(--orange); }
+.ct-marks { font-size: 11.5px; color: var(--text-tertiary); }
+.ct-q-text { font-size: 13.5px; font-weight: 600; line-height: 1.5; margin-bottom: 4px; }
+.ct-answer { font-size: 13px; color: var(--text-secondary); line-height: 1.55; background: var(--bg-hover); border-radius: 10px; padding: 9px 12px; white-space: pre-wrap; }
+
+.ct-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; }

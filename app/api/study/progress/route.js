@@ -61,7 +61,12 @@ export async function GET(req) {
       });
     }
 
+    // 12 weeks for the activity heatmap, oldest first, ending today.
+    const last84 = [];
+    for (let i = 83; i >= 0; i--) last84.push(perDay.get(keyFor(i)) || 0);
+
     return NextResponse.json({
+      last84,
       streak,
       best: Math.max(best, streak),
       studiedToday: perDay.has(keyFor(0)),

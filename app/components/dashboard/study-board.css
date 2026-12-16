@@ -90,3 +90,24 @@
 @media (max-width: 860px) {
   .sb-grid { grid-template-columns: 1fr; }
 }
+
+/* 12-week heatmap and quiz rings */
+.sb-full { grid-column: 1 / -1; }
+.sb-graphs { flex-direction: row; gap: 28px; flex-wrap: wrap; }
+.sb-heat-wrap { flex: 1 1 300px; display: flex; flex-direction: column; gap: 10px; }
+.sb-heat { width: 100%; max-width: 420px; height: auto; }
+.sb-heat-l0 { fill: var(--bg-hover); }
+.sb-heat-l1 { fill: rgba(59,130,246,.30); }
+.sb-heat-l2 { fill: rgba(59,130,246,.55); }
+.sb-heat-l3 { fill: rgba(59,130,246,.80); }
+.sb-heat-l4 { fill: #2563EB; }
+.sb-heat-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-tertiary); }
+.sb-heat-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.sb-heat-legend i.sb-heat-l0 { background: var(--bg-hover); } .sb-heat-legend i.sb-heat-l1 { background: rgba(59,130,246,.30); }
+.sb-heat-legend i.sb-heat-l2 { background: rgba(59,130,246,.55); } .sb-heat-legend i.sb-heat-l3 { background: rgba(59,130,246,.80); }
+.sb-heat-legend i.sb-heat-l4 { background: #2563EB; }
+.sb-mastery { flex: 1 1 300px; display: flex; flex-direction: column; gap: 10px; }
+.sb-rings { display: flex; gap: 18px; flex-wrap: wrap; }
+.sb-ring { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 96px; text-align: center; }
+.sb-ring-pct { fill: var(--text); font-size: 16px; font-weight: 800; font-family: inherit; }
+.sb-ring-label { font-size: 12px; font-weight: 600; color: var(--text); max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

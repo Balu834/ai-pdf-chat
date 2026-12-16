@@ -11,7 +11,7 @@ import "./study-board.css";
 
 interface Doc { id: string; file_name: string; file_url: string; created_at: string }
 interface Day { date: string; label: string; count: number }
-interface Progress { streak: number; best: number; studiedToday: boolean; last7: Day[]; questionsThisWeek: number; docsThisWeek: number }
+interface Progress { last84?: number[]; streak: number; best: number; studiedToday: boolean; last7: Day[]; questionsThisWeek: number; docsThisWeek: number }
 interface QuizQ { question: string; options: string[]; answer_index: number; explanation: string; page: number | null }
 interface DailyQuiz { day: string; documentId: string; docName: string; questions: QuizQ[]; picks: (number | null)[] }
 interface Topic { name: string; count: number; examples: string[]; tip: string }
@@ -29,6 +29,38 @@ const todayKey = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const shortName = (n: string) => n.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+
+function Heatmap({ days }: { days: number[] }) {
+  const cells = days.length === 84 ? days : Array(84).fill(0);
+  const max = Math.max(1, ...cells);
+  const level = (c: number) => (c === 0 ? 0 : c <= max * 0.25 ? 1 : c <= max * 0.5 ? 2 : c <= max * 0.75 ? 3 : 4);
+  const total = cells.reduce((a, b) => a + b, 0);
+  return (
+    <svg viewBox="0 0 252 128" className="sb-heat" role="img" aria-label={`${total} questions in the last 12 weeks`}>
+      {cells.map((c, i) => {
+        const col = Math.floor(i / 7), row = i % 7;
+        return <rect key={i} x={col * 21} y={row * 18} width="17" height="14" rx="3.5" className={`sb-heat-l${level(c)}`}><title>{c} question{c === 1 ? "" : "s"}</title></rect>;
+      })}
+    </svg>
+  );
+}
+
+function Ring({ pct, label, sub }: { pct: number; label: string; sub: string }) {
+  const r = 30, c = 2 * Math.PI * r;
+  const color = pct >= 80 ? "var(--green)" : pct >= 50 ? "var(--orange)" : "var(--red)";
+  return (
+    <div className="sb-ring">
+      <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+        <circle cx="40" cy="40" r={r} fill="none" stroke="var(--bg-hover)" strokeWidth="8" />
+        <circle cx="40" cy="40" r={r} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round"
+          strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 40 40)" />
+        <text x="40" y="45" textAnchor="middle" className="sb-ring-pct">{pct}%</text>
+      </svg>
+      <div className="sb-ring-label" title={label}>{label}</div>
+      <div className="sb-small">{sub}</div>
+    </div>
+  );
+}
 
 export default function StudyBoard({ docs, onOpenDoc }: { docs: Doc[]; onOpenDoc: (doc: Doc) => void }) {
   /* ── Progress ─────────────────────────────────────────────── */
@@ -52,6 +84,10 @@ export default function StudyBoard({ docs, onOpenDoc }: { docs: Doc[]; onOpenDoc
   const [quizBusy, setQuizBusy] = useState(false);
   const [quizErr, setQuizErr] = useState<string | null>(null);
   const [qIdx, setQIdx] = useState(0);
+  const [history, setHistory] = useState<Record<string, { name: string; scores: { day: string; score: number; total: number }[] }>>({});
+  useEffect(() => {
+    try { const raw = localStorage.getItem("ix_quiz_history"); if (raw) setHistory(JSON.parse(raw)); } catch {}
+  }, []);
 
   useEffect(() => {
     try {
@@ -91,6 +127,15 @@ export default function StudyBoard({ docs, onOpenDoc }: { docs: Doc[]; onOpenDoc
     if (!quiz || quiz.picks[qIdx] !== null) return;
     const picks = [...quiz.picks]; picks[qIdx] = i;
     saveQuiz({ ...quiz, picks });
+    if (picks.every(p => p !== null)) {
+      const right = picks.filter((p, k) => p === quiz.questions[k].answer_index).length;
+      const next = { ...history };
+      const list = (next[quiz.documentId]?.scores ?? []).filter(x => x.day !== quiz.day);
+      list.push({ day: quiz.day, score: right, total: quiz.questions.length });
+      next[quiz.documentId] = { name: quiz.docName, scores: list.slice(-30) };
+      setHistory(next);
+      try { localStorage.setItem("ix_quiz_history", JSON.stringify(next)); } catch {}
+    }
   };
   const score = quiz ? quiz.picks.filter((p, i) => p === quiz.questions[i].answer_index).length : 0;
   const quizDone = !!quiz && qIdx >= quiz.questions.length;
@@ -270,6 +315,32 @@ export default function StudyBoard({ docs, onOpenDoc }: { docs: Doc[]; onOpenDoc
             </>
           )}
           {repErr && <p className="sb-err">{repErr}</p>}
+        </div>
+
+        {/* ── 12-week heatmap + mastery rings ───────── */}
+        <div className="sb-card sb-full sb-graphs">
+          <div className="sb-heat-wrap">
+            <div className="sb-card-title">Last 12 weeks</div>
+            <Heatmap days={progress?.last84 ?? []} />
+            <div className="sb-heat-legend">
+              <span>Less</span>{[0, 1, 2, 3, 4].map(l => <i key={l} className={`sb-heat-l${l}`} />)}<span>More</span>
+            </div>
+          </div>
+          <div className="sb-mastery">
+            <div className="sb-card-title">Quiz scores by chapter</div>
+            {Object.keys(history).length === 0
+              ? <p className="sb-muted">Finish today&apos;s quiz and your score for that chapter shows up here as a ring.</p>
+              : (
+                <div className="sb-rings">
+                  {Object.entries(history).slice(-4).map(([id, h]) => {
+                    const done = h.scores.reduce((a, x) => a + x.total, 0);
+                    const right = h.scores.reduce((a, x) => a + x.score, 0);
+                    const pct = done ? Math.round((right / done) * 100) : 0;
+                    return <Ring key={id} pct={pct} label={shortName(h.name)} sub={`${h.scores.length} quiz${h.scores.length === 1 ? "" : "zes"}`} />;
+                  })}
+                </div>
+              )}
+          </div>
         </div>
 
         {/* ── Answer language ───────────────────────── */}

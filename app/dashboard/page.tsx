@@ -22,6 +22,7 @@ import Sidebar, { type DashTab } from "@/app/components/dashboard/Sidebar";
 import WorkspaceTab from "@/app/components/dashboard/WorkspaceTab";
 import { CountUp, FillBar, DocCover } from "@/app/components/dashboard/StatAnim";
 import StudyBoard from "@/app/components/dashboard/StudyBoard";
+import ChapterTools from "@/app/components/dashboard/ChapterTools";
 import { Events } from "@/lib/analytics";
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
@@ -869,7 +870,7 @@ export default function DashboardPage() {
   const [glowPos,      setGlowPos]      = useState({ x: 100, y: 100 });
   const [toastShow,    setToastShow]    = useState(false);
   const [toastIn,      setToastIn]      = useState(false);
-  const [toastMsg,     setToastMsg]     = useState("sample.pdf processed · 12 pages indexed");
+  const [toastMsg,     setToastMsg]     = useState("");
   const [toastVariant, setToastVariant] = useState<"ok"|"err">("ok");
   const [inviteCopied, setInviteCopied] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -1015,11 +1016,8 @@ export default function DashboardPage() {
     return () => { supabase.removeChannel(channel); };
   }, [user]);
 
-  useEffect(() => {
-    const t1 = setTimeout(() => { setToastShow(true); setTimeout(() => setToastIn(true), 30); }, 1400);
-    const t2 = setTimeout(() => { setToastIn(false);  setTimeout(() => setToastShow(false), 350); }, 7000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
+  // (Removed a timed demo toast that told every visitor "sample.pdf processed".
+  //  Toasts now only appear for real events through showToast.)
 
 
   useEffect(() => {
@@ -1148,7 +1146,7 @@ export default function DashboardPage() {
 
   function handleCopyInvite() {
     const refCode = user?.id?.slice(0, 8) ?? "share";
-    navigator.clipboard.writeText(`https://intellixy.com?ref=${refCode}`).catch(() => {});
+    navigator.clipboard.writeText(`${window.location.origin}/?ref=${refCode}`).catch(() => {});
     setInviteCopied(true);
     setTimeout(() => setInviteCopied(false), 2000);
   }
@@ -1725,6 +1723,7 @@ export default function DashboardPage() {
 
             {/* ── 2b. STUDY TOOLS: streak, daily quiz, weekly report, answer language ── */}
             <StudyBoard docs={docs} onOpenDoc={(d) => router.push(`/viewer?url=${encodeURIComponent(d.file_url)}`)} />
+            <ChapterTools docs={docs} />
 
             {/* ── 3. RECENT DOCUMENTS ───────────────────────────────── */}
             <div>
