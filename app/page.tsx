@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 // Institute section settings. Left empty until they are confirmed:
 // no price or phone number is shown while these are null.
 const INSTITUTE_PRICE: string | null = null; // e.g. "₹__ per student per month"
-const WHATSAPP_NUMBER: string | null = null; // digits with country code, e.g. "91XXXXXXXXXX"
+const WHATSAPP_NUMBER: string | null = "919505141818"; // confirmed by Balu, 16 Dec 2026
 const INSTITUTE_MAIL =
   "mailto:support@originutech.in?subject=" +
   encodeURIComponent("Intellixy for our institute") +

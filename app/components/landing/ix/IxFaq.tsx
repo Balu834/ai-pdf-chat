@@ -24,7 +24,7 @@ export const IX_FAQS = [
   },
   {
     q: "Can our institute use it for a whole batch?",
-    a: "Yes. Write to us with your batch size and we'll share batch pricing.",
+    a: "Yes. Message us on WhatsApp or write to support@originutech.in with your batch size, and we'll share batch pricing.",
   },
   {
     q: "Is my data private?",
