@@ -1,26 +1,33 @@
 "use client";
 
 // Chapter tools on the dashboard: pick a document and get a mind map,
-// a formula sheet or likely exam questions. Results are kept in the browser,
+// a formula sheet, likely exam questions or a CBSE-style competency set. Results are kept in the browser,
 // so opening a tool again for the same document costs nothing on the server.
 
 import { useEffect, useMemo, useState } from "react";
 import "./chapter-tools.css";
 
 interface Doc { id: string; file_name: string; file_url: string; created_at: string }
-type Kind = "mindmap" | "formulas" | "questions";
+type Kind = "mindmap" | "formulas" | "questions" | "competency";
 interface Branch { label: string; page: number | null; children: string[] }
 interface MindMap { center: string; branches: Branch[] }
 interface Formula { name: string; formula: string; meaning: string; page: number | null }
 interface Sheet { title: string; items: Formula[] }
 interface Q { q: string; type: "short" | "long" | "numerical"; marks: number | null; answer: string; page: number | null }
 interface Questions { questions: Q[] }
-type Result = MindMap | Sheet | Questions;
+interface Mcq { q: string; options: string[]; answer: number; why: string; page: number | null }
+interface Ar { assertion: string; reason: string; answer: "A" | "B" | "C" | "D"; why: string; page: number | null }
+interface CasePart { q: string; marks: number; answer: string }
+interface Case { title: string; passage: string; page: number | null; parts: CasePart[] }
+interface Explain { q: string; marks: number; points: string[]; page: number | null }
+interface Competency { title: string; mcq: Mcq[]; ar: Ar[]; cases: Case[]; explain: Explain[] }
+type Result = MindMap | Sheet | Questions | Competency;
 
 const TABS: { kind: Kind; label: string; blurb: string; cta: string }[] = [
   { kind: "mindmap",   label: "Mind map",        blurb: "The whole chapter on one screen, with the page for each idea.", cta: "Draw the mind map" },
   { kind: "formulas",  label: "Formula sheet",   blurb: "Every formula, law and definition in one place for last-minute revision.", cta: "Make the formula sheet" },
   { kind: "questions", label: "Likely exam questions", blurb: "Questions the way board and entrance exams ask them, with model answers.", cta: "Find likely questions" },
+  { kind: "competency", label: "Competency questions", blurb: "A CBSE-style practice set: real-life MCQs, assertion and reason, case-based and think-and-explain questions, with an answer key and marking points.", cta: "Make the practice set" },
 ];
 const COLORS = ["#F97316", "#3B82F6", "#8B5CF6", "#10B981", "#EC4899", "#EAB308"];
 
@@ -119,6 +126,221 @@ function MindMapList({ map }: { map: MindMap }) {
   );
 }
 
+/* ── Competency set ──────────────────────────────────────── */
+const AR_KEY = [
+  ["A", "Both A and R are true, and R is the correct explanation of A."],
+  ["B", "Both A and R are true, but R is not the correct explanation of A."],
+  ["C", "A is true, but R is false."],
+  ["D", "A is false, but R is true."],
+] as const;
+const LETTERS = ["a", "b", "c", "d"];
+
+function compTotals(c: Competency) {
+  const caseMarks = c.cases.reduce((s, k) => s + k.parts.reduce((t, p) => t + p.marks, 0), 0);
+  const explainMarks = c.explain.reduce((s, e) => s + e.marks, 0);
+  const total = c.mcq.length + c.ar.length + caseMarks + explainMarks;
+  // About 2 minutes a mark, rounded to 5 minutes, like a CBSE paper.
+  const minutes = Math.max(10, Math.round((total * 1.8) / 5) * 5);
+  return { caseMarks, explainMarks, total, minutes };
+}
+
+function sectionLabels(c: Competency) {
+  const { caseMarks, explainMarks } = compTotals(c);
+  const out: { key: string; title: string }[] = [];
+  const letter = () => String.fromCharCode(65 + out.length);
+  if (c.mcq.length) out.push({ key: "mcq", title: `Section ${letter()} · Real-life MCQs · ${c.mcq.length} × 1 = ${c.mcq.length} marks` });
+  if (c.ar.length) out.push({ key: "ar", title: `Section ${letter()} · Assertion and reason · ${c.ar.length} × 1 = ${c.ar.length} marks` });
+  if (c.cases.length) out.push({ key: "cases", title: `Section ${letter()} · Case-based questions · ${caseMarks} marks` });
+  if (c.explain.length) out.push({ key: "explain", title: `Section ${letter()} · Think and explain · ${explainMarks} marks` });
+  return out;
+}
+
+function numbering(c: Competency) {
+  let n = 0;
+  return {
+    mcq: c.mcq.map(() => ++n),
+    ar: c.ar.map(() => ++n),
+    cases: c.cases.map(() => ++n),
+    explain: c.explain.map(() => ++n),
+  };
+}
+
+const esc = (t: string) => t.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]!));
+
+// A clean printable page (question paper, then the answer key on a new page).
+// The student's browser turns it into a PDF with "Save as PDF", so the server does no work.
+function printHtml(c: Competency, docName: string) {
+  const { total, minutes } = compTotals(c);
+  const num = numbering(c);
+  const secs = Object.fromEntries(sectionLabels(c).map(s => [s.key, s.title]));
+  const pg = (p: number | null) => (p ? ` <span class="pg">p.${p}</span>` : "");
+  const m = (k: number) => ` <span class="mk">[${k}]</span>`;
+  const paper: string[] = [];
+  const key: string[] = [];
+  if (c.mcq.length) {
+    paper.push(`<h2>${esc(secs.mcq)}</h2>`);
+    key.push(`<h3>${esc(secs.mcq.split(" · ")[0])}</h3>`);
+    c.mcq.forEach((q, i) => {
+      paper.push(`<div class="q"><p><b>${num.mcq[i]}.</b> ${esc(q.q)}${m(1)}</p><ol class="opts">${q.options.map((o, j) => `<li>(${LETTERS[j]}) ${esc(o)}</li>`).join("")}</ol></div>`);
+      key.push(`<p><b>${num.mcq[i]}. (${LETTERS[q.answer]}) ${esc(q.options[q.answer])}</b>${pg(q.page)}<br>${esc(q.why)}</p>`);
+    });
+  }
+  if (c.ar.length) {
+    paper.push(`<h2>${esc(secs.ar)}</h2><p class="note">For these, choose: ${AR_KEY.map(([l, t]) => `(${l}) ${esc(t)}`).join(" ")}</p>`);
+    key.push(`<h3>${esc(secs.ar.split(" · ")[0])}</h3>`);
+    c.ar.forEach((a, i) => {
+      paper.push(`<div class="q"><p><b>${num.ar[i]}.</b> <b>Assertion (A):</b> ${esc(a.assertion)}</p><p class="ind"><b>Reason (R):</b> ${esc(a.reason)}${m(1)}</p></div>`);
+      key.push(`<p><b>${num.ar[i]}. (${a.answer})</b>${pg(a.page)}<br>${esc(a.why)}</p>`);
+    });
+  }
+  if (c.cases.length) {
+    paper.push(`<h2>${esc(secs.cases)}</h2>`);
+    key.push(`<h3>${esc(secs.cases.split(" · ")[0])}</h3>`);
+    c.cases.forEach((k, i) => {
+      paper.push(`<div class="q"><p><b>${num.cases[i]}. ${esc(k.title)}</b></p><p class="case">${esc(k.passage)}</p>${k.parts.map((p, j) => `<p class="ind">(${"i".repeat(j + 1).replace("iiii", "iv")}) ${esc(p.q)}${m(p.marks)}</p>`).join("")}</div>`);
+      key.push(`<p><b>${num.cases[i]}. ${esc(k.title)}</b>${pg(k.page)}</p>${k.parts.map((p, j) => `<p class="ind">(${"i".repeat(j + 1).replace("iiii", "iv")}) ${esc(p.answer)}${m(p.marks)}</p>`).join("")}`);
+    });
+  }
+  if (c.explain.length) {
+    paper.push(`<h2>${esc(secs.explain)}</h2>`);
+    key.push(`<h3>${esc(secs.explain.split(" · ")[0])}</h3>`);
+    c.explain.forEach((e, i) => {
+      paper.push(`<div class="q"><p><b>${num.explain[i]}.</b> ${esc(e.q)}${m(e.marks)}</p></div>`);
+      key.push(`<p><b>${num.explain[i]}.</b>${pg(e.page)}</p><ul>${e.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`);
+    });
+  }
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(c.title)} · Competency-based questions</title>
+<style>
+@page { size: A4; margin: 16mm 15mm; }
+body { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; color: #111827; font-size: 12.5px; line-height: 1.5; margin: 0; }
+.top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #F97316; padding-bottom: 6px; margin-bottom: 14px; font-size: 11px; color: #6B7280; }
+.top b { color: #111827; font-size: 13px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.meta { color: #4B5563; margin: 0 0 6px; }
+h2 { font-size: 13px; background: #FFF7ED; color: #9A3412; padding: 6px 10px; border-radius: 6px; margin: 18px 0 8px; }
+h3 { font-size: 13px; margin: 14px 0 4px; color: #9A3412; }
+p { margin: 3px 0; } .ind { margin-left: 16px; } .note { color: #4B5563; font-size: 11.5px; }
+.q { margin: 8px 0 10px; break-inside: avoid; }
+.opts { list-style: none; margin: 3px 0 0 16px; padding: 0; }
+.case { margin: 4px 0 6px 16px; padding: 6px 10px; border-left: 3px solid #FDBA74; background: #FAFAFA; }
+.mk { color: #6B7280; white-space: nowrap; } .pg { color: #2563EB; font-size: 11px; }
+.key { break-before: page; } ul { margin: 2px 0 6px 18px; padding-left: 14px; }
+.foot { margin-top: 18px; border-top: 1px solid #E5E7EB; padding-top: 6px; font-size: 10.5px; color: #6B7280; }
+</style></head><body>
+<div class="top"><b>Intellixy</b><span>Competency-based questions</span></div>
+<h1>${esc(c.title)}: Competency-based questions</h1>
+<p class="meta">From ${esc(docName)} · Total ${total} marks · ${minutes} minutes</p>
+<p class="note">These questions test whether you can use what you learnt in new situations, in the CBSE pattern.</p>
+${paper.join("\n")}
+<p><b>Total: ${total} marks.</b> Answer key and marking points on the next page.</p>
+<div class="key"><h1>Answer key and marking points</h1><p class="note">Marks shown in brackets. Accept answers in the student's own words if the idea is right.</p>
+${key.join("\n")}</div>
+<div class="foot">Made with Intellixy · intellixy.originutech.in</div>
+</body></html>`;
+}
+
+function printCompetency(c: Competency, docName: string) {
+  const html = printHtml(c, docName);
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(frame);
+  const w = frame.contentWindow;
+  if (!w) { frame.remove(); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  const go = () => {
+    try { w.focus(); w.print(); } catch {}
+    setTimeout(() => frame.remove(), 60_000);
+  };
+  // Give the fonts a moment before the print dialog opens.
+  setTimeout(go, 350);
+}
+
+function CompetencySet({ c, showKey }: { c: Competency; showKey: boolean }) {
+  const { total, minutes } = compTotals(c);
+  const num = numbering(c);
+  const secs = Object.fromEntries(sectionLabels(c).map(s => [s.key, s.title]));
+  const Pg = ({ p }: { p: number | null }) => (p ? <span className="ct-page">p.{p}</span> : null);
+  const Mk = ({ m }: { m: number }) => <span className="ct-marks">[{m}]</span>;
+  const roman = (j: number) => ["i", "ii", "iii", "iv"][j] || String(j + 1);
+  return (
+    <div className="ct-comp">
+      <div className="ct-comp-head">
+        <div className="ct-sheet-title">{c.title}</div>
+        <div className="ct-comp-meta">Total {total} marks · about {minutes} minutes</div>
+      </div>
+
+      {c.mcq.length > 0 && (
+        <div className="ct-comp-sec">
+          <div className="ct-comp-sec-title">{secs.mcq}</div>
+          {c.mcq.map((q, i) => (
+            <div key={i} className="ct-comp-q">
+              <div className="ct-q-text"><b>{num.mcq[i]}.</b> {q.q} <Mk m={1} /></div>
+              <ol className="ct-opts">
+                {q.options.map((o, j) => (
+                  <li key={j} className={showKey && j === q.answer ? "right" : ""}>({LETTERS[j]}) {o}</li>
+                ))}
+              </ol>
+              {showKey && <div className="ct-answer">({LETTERS[q.answer]}) {q.why} <Pg p={q.page} /></div>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {c.ar.length > 0 && (
+        <div className="ct-comp-sec">
+          <div className="ct-comp-sec-title">{secs.ar}</div>
+          <ul className="ct-ar-key">
+            {AR_KEY.map(([l, t]) => <li key={l}><b>({l})</b> {t}</li>)}
+          </ul>
+          {c.ar.map((a, i) => (
+            <div key={i} className="ct-comp-q">
+              <div className="ct-q-text"><b>{num.ar[i]}.</b> <span className="ct-ar-tag">A</span> {a.assertion}</div>
+              <div className="ct-q-text ct-ind"><span className="ct-ar-tag r">R</span> {a.reason} <Mk m={1} /></div>
+              {showKey && <div className="ct-answer"><b>({a.answer})</b> {a.why} <Pg p={a.page} /></div>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {c.cases.length > 0 && (
+        <div className="ct-comp-sec">
+          <div className="ct-comp-sec-title">{secs.cases}</div>
+          {c.cases.map((k, i) => (
+            <div key={i} className="ct-comp-q">
+              <div className="ct-q-text"><b>{num.cases[i]}. {k.title}</b> <Pg p={k.page} /></div>
+              <div className="ct-case">{k.passage}</div>
+              {k.parts.map((p, j) => (
+                <div key={j} className="ct-ind">
+                  <div className="ct-q-text">({roman(j)}) {p.q} <Mk m={p.marks} /></div>
+                  {showKey && <div className="ct-answer">{p.answer}</div>}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {c.explain.length > 0 && (
+        <div className="ct-comp-sec">
+          <div className="ct-comp-sec-title">{secs.explain}</div>
+          {c.explain.map((e, i) => (
+            <div key={i} className="ct-comp-q">
+              <div className="ct-q-text"><b>{num.explain[i]}.</b> {e.q} <Mk m={e.marks} /> <Pg p={e.page} /></div>
+              {showKey && (
+                <div className="ct-answer">
+                  <div className="ct-points-title">Marking points</div>
+                  <ul className="ct-points">{e.points.map((p, j) => <li key={j}>{p}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── Main component ──────────────────────────────────────── */
 export default function ChapterTools({ docs }: { docs: Doc[] }) {
   const [docId, setDocId] = useState("");
@@ -129,6 +351,7 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const [copied, setCopied] = useState(false);
+  const [showKey, setShowKey] = useState(false);
 
   useEffect(() => { if (!docId && docs[0]) setDocId(docs[0].id); }, [docs, docId]);
   useEffect(() => {
@@ -137,7 +360,7 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
 
   // Show a saved result for this document and tool, if there is one.
   useEffect(() => {
-    setErr(null); setOpen({});
+    setErr(null); setOpen({}); setShowKey(false);
     if (!docId) { setResult(null); return; }
     try {
       const raw = localStorage.getItem(cacheKey(docId, kind, lang));
@@ -190,7 +413,7 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
           )}
         </div>
 
-        {docs.length === 0 && <p className="ct-muted">Upload a PDF to make mind maps, formula sheets and likely exam questions from it.</p>}
+        {docs.length === 0 && <p className="ct-muted">Upload a PDF to make mind maps, formula sheets, likely exam questions and competency questions from it.</p>}
 
         {docs.length > 0 && !result && (
           <div className="ct-empty">
@@ -205,6 +428,14 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
                   <rect x="22" y="8" width="76" height="64" rx="8" fill="var(--bg, #fff)" stroke="currentColor" strokeWidth="2" />
                   <text x="60" y="34" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor" fontFamily="Georgia, serif">F = ma</text>
                   <text x="60" y="56" textAnchor="middle" fontSize="12" fill="currentColor" opacity=".7" fontFamily="Georgia, serif">p = mv</text>
+                </>)}
+                {kind === "competency" && (<>
+                  <rect x="22" y="8" width="76" height="64" rx="8" fill="var(--bg, #fff)" stroke="currentColor" strokeWidth="2" />
+                  <rect x="30" y="16" width="60" height="16" rx="4" fill="currentColor" opacity=".15" />
+                  <text x="36" y="28" fontSize="10" fontWeight="700" fill="currentColor">A / R</text>
+                  {[42, 54].map((y, i) => <g key={i}><circle cx="34" cy={y} r="4" fill="none" stroke="currentColor" strokeWidth="1.6" /><rect x="44" y={y - 3} width="44" height="6" rx="3" fill="currentColor" opacity=".35" /></g>)}
+                  <path d="M31 54 l2.5 2.5 l4.5 -5" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                  <circle cx="96" cy="66" r="9" fill="currentColor" /><text x="96" y="70" textAnchor="middle" fontSize="9" fill="#fff" fontWeight="700">✓</text>
                 </>)}
                 {kind === "questions" && (<>
                   <rect x="18" y="10" width="84" height="20" rx="6" fill="var(--bg, #fff)" stroke="currentColor" strokeWidth="2" />
@@ -265,6 +496,16 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
               </li>
             ))}
           </ol>
+        )}
+
+        {result && kind === "competency" && "mcq" in result && (
+          <>
+            <div className="ct-comp-actions">
+              <button className="ix-btn-primary" onClick={() => setShowKey(k => !k)}>{showKey ? "Hide answer key" : "Show answer key"}</button>
+              <button className="ct-link" onClick={() => printCompetency(result, shortName(docs.find(d => d.id === docId)?.file_name || "your document"))}>Print or save as PDF</button>
+            </div>
+            <CompetencySet c={result} showKey={showKey} />
+          </>
         )}
 
         {result && (

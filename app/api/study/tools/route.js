@@ -10,6 +10,8 @@ export const maxDuration = 60;
 //   mindmap   – the chapter's ideas as a tree, drawn as a mind map in the browser
 //   formulas  – a one-page formula and definition sheet
 //   questions – likely exam questions with short model answers
+//   competency – a CBSE-style competency-based set (real-life MCQs, assertion
+//                and reason, case-based, think and explain) with an answer key
 // One AI call each (Gemini first). The browser caches results, so opening the
 // same tool again costs nothing on the server.
 
@@ -29,6 +31,16 @@ const PROMPTS = {
     '{"questions":[{"q":"the question","type":"short","marks":2,"answer":"a model answer in 1 to 4 sentences, or the worked steps for a numerical","page":12}]}\n' +
     "Write 8 questions: a mix of short (1-2 marks), long (3-5 marks) and numerical where the material has numbers. " +
     "type is one of short, long, numerical. Answers must come only from the material. page is from the [Page n] tag, or null.",
+  competency:
+    "Write a CBSE-style competency-based question set on this study material, the kind that tests whether a student can use the ideas in new, real-life situations rather than recall them. Return ONLY JSON:\n" +
+    '{"title":"chapter or topic name","mcq":[{"q":"a question set in a real-life situation","options":["a","b","c","d"],"answer":1,"why":"one line on why that option is right","page":12}],' +
+    '"ar":[{"assertion":"a statement","reason":"a statement","answer":"A","why":"one line","page":12}],' +
+    '"cases":[{"title":"short case title","passage":"a 3 to 5 sentence real-life or experimental situation","page":12,"parts":[{"q":"sub-question","marks":1,"answer":"the expected answer"}]}],' +
+    '"explain":[{"q":"a question that asks the student to explain, justify or apply an idea","marks":3,"points":["marking point 1","marking point 2","marking point 3"],"page":12}]}\n' +
+    "Write exactly 5 mcq (1 mark each, 4 options, answer is the 0-based index of the right option), 3 ar, 2 cases with 3 parts each (marks 1, 1 and 2) and 2 explain questions (3 marks, one marking point per mark). " +
+    "For ar, answer is A if both are true and R explains A, B if both are true but R does not explain A, C if A is true and R is false, D if A is false and R is true. Use at least two different letters, and keep these letters in English. " +
+    "Situations should be everyday Indian ones (home, farm, market, school, travel) or simple experiments, and every answer must come only from the material. " +
+    "page is from the [Page n] tag, or null.",
 };
 
 function pickContext(chunks, maxChars) {
@@ -73,6 +85,7 @@ function clean(kind, r) {
     if (!items.length) return null;
     return { title: clip(r.title, 60) || "Revision sheet", items };
   }
+  if (kind === "competency") return cleanCompetency(r);
   const questions = (Array.isArray(r.questions) ? r.questions : [])
     .filter(q => q && typeof q.q === "string" && typeof q.answer === "string")
     .slice(0, 10)
@@ -85,6 +98,41 @@ function clean(kind, r) {
     }));
   if (questions.length < 3) return null;
   return { questions };
+}
+
+const arr = (x) => (Array.isArray(x) ? x : []);
+
+function cleanCompetency(r) {
+  const mcq = arr(r.mcq)
+    .filter(m => m && typeof m.q === "string" && arr(m.options).filter(o => typeof o === "string").length === 4 && Number.isInteger(m.answer) && m.answer >= 0 && m.answer <= 3)
+    .slice(0, 6)
+    .map(m => ({ q: clip(m.q, 400), options: m.options.map(o => clip(o, 160)), answer: m.answer, why: clip(m.why, 300), page: pageOf(m.page) }));
+  const ar = arr(r.ar)
+    .filter(a => a && typeof a.assertion === "string" && typeof a.reason === "string" && ["A", "B", "C", "D"].includes(String(a.answer).trim().toUpperCase()))
+    .slice(0, 4)
+    .map(a => ({ assertion: clip(a.assertion, 300), reason: clip(a.reason, 300), answer: String(a.answer).trim().toUpperCase(), why: clip(a.why, 300), page: pageOf(a.page) }));
+  const marksOf = (m, d) => (Number.isFinite(m) ? Math.min(5, Math.max(1, Math.round(m))) : d);
+  const cases = arr(r.cases)
+    .filter(c => c && typeof c.passage === "string")
+    .slice(0, 3)
+    .map(c => ({
+      title: clip(c.title, 80),
+      passage: clip(c.passage, 900),
+      page: pageOf(c.page),
+      parts: arr(c.parts).filter(p => p && typeof p.q === "string" && typeof p.answer === "string").slice(0, 4)
+        .map(p => ({ q: clip(p.q, 300), marks: marksOf(p.marks, 1), answer: clip(p.answer, 500) })),
+    }))
+    .filter(c => c.parts.length >= 2);
+  const explain = arr(r.explain)
+    .filter(e => e && typeof e.q === "string")
+    .slice(0, 3)
+    .map(e => {
+      const points = arr(e.points).filter(p => typeof p === "string").slice(0, 5).map(p => clip(p, 240));
+      return { q: clip(e.q, 400), marks: marksOf(e.marks, Math.max(1, points.length)), points, page: pageOf(e.page) };
+    })
+    .filter(e => e.points.length);
+  if (mcq.length + ar.length + cases.length + explain.length < 6 || !mcq.length) return null;
+  return { title: clip(r.title, 80) || "Competency-based questions", mcq, ar, cases, explain };
 }
 
 export async function POST(req) {
@@ -108,7 +156,7 @@ export async function POST(req) {
 
     const system = PROMPTS[kind] +
       languageInstruction(normaliseLang(lang)).replace("Keep any section headers and emoji exactly as instructed above.", "Keep the JSON keys in English.");
-    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: 3000 });
+    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: kind === "competency" ? 5000 : 3000 });
     const result = clean(kind, raw);
     if (!result) return NextResponse.json({ error: "Couldn't make this from the document. Try another one." }, { status: 502 });
 
