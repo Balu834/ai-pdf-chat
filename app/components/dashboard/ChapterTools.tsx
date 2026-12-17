@@ -295,8 +295,8 @@ function CompetencySet({ c, showKey }: { c: Competency; showKey: boolean }) {
           </ul>
           {c.ar.map((a, i) => (
             <div key={i} className="ct-comp-q">
-              <div className="ct-q-text"><b>{num.ar[i]}.</b> <span className="ct-ar-tag">A</span> {a.assertion}</div>
-              <div className="ct-q-text ct-ind"><span className="ct-ar-tag r">R</span> {a.reason} <Mk m={1} /></div>
+              <div className="ct-q-text"><b>{num.ar[i]}.</b> <span className="ct-ar-tag">Assertion (A):</span> {a.assertion}</div>
+              <div className="ct-q-text ct-ar-r"><span className="ct-ar-tag r">Reason (R):</span> {a.reason} <Mk m={1} /></div>
               {showKey && <div className="ct-answer"><b>({a.answer})</b> {a.why} <Pg p={a.page} /></div>}
             </div>
           ))}
