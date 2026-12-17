@@ -3,7 +3,7 @@
 // Lives only on a demo branch; never merged.
 import "../dashboard.css";
 import StudyBoard from "@/app/components/dashboard/StudyBoard";
-import ChapterTools from "@/app/components/dashboard/ChapterTools";
+import ChapterTools, { printHtml, type Competency } from "@/app/components/dashboard/ChapterTools";
 import { useState } from "react";
 
 const tools = {
@@ -123,6 +123,9 @@ export default function Page() {
         <StudyBoard docs={docs} onOpenDoc={() => {}} />
         <div style={{ height: 20 }} />
         <ChapterTools docs={docs} />
+        <div style={{ height: 24 }} />
+        <p style={{ fontSize: 13, fontWeight: 700 }}>What &quot;Print or save as PDF&quot; produces (A4 pages):</p>
+        <iframe title="Printable practice set" srcDoc={printHtml(tools.competency as unknown as Competency, "Physics Class11 Ch5 Laws of Motion")} style={{ width: "100%", maxWidth: 820, height: 1400, border: "1px solid #ddd", background: "#fff", display: "block" }} />
       </div>
     </div>
   );
