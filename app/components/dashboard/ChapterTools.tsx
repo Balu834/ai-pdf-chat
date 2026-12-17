@@ -20,7 +20,7 @@ interface Ar { assertion: string; reason: string; answer: "A" | "B" | "C" | "D";
 interface CasePart { q: string; marks: number; answer: string }
 interface Case { title: string; passage: string; page: number | null; parts: CasePart[] }
 interface Explain { q: string; marks: number; points: string[]; page: number | null }
-interface Competency { title: string; mcq: Mcq[]; ar: Ar[]; cases: Case[]; explain: Explain[] }
+export interface Competency { title: string; mcq: Mcq[]; ar: Ar[]; cases: Case[]; explain: Explain[] }
 type Result = MindMap | Sheet | Questions | Competency;
 
 const TABS: { kind: Kind; label: string; blurb: string; cta: string }[] = [
@@ -169,7 +169,7 @@ const esc = (t: string) => t.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&l
 
 // A clean printable page (question paper, then the answer key on a new page).
 // The student's browser turns it into a PDF with "Save as PDF", so the server does no work.
-function printHtml(c: Competency, docName: string) {
+export function printHtml(c: Competency, docName: string) {
   const { total, minutes } = compTotals(c);
   const num = numbering(c);
   const secs = Object.fromEntries(sectionLabels(c).map(s => [s.key, s.title]));
