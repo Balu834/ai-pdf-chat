@@ -1,0 +1,175 @@
+I
+
+Intellixy
+
+Free practice set
+Competency-based questions
+
+Heredity: Competency-Based Questions
+
+CBSE Class 10 Science · Chapter 8, Heredity (current NCERT book) · Total 22 marks · 40 minutes
+These questions test whether students can use what they learnt in new situations, in the CBSE pattern: real-life
+MCQs, assertion and reason, case-based questions and short “think and explain” answers.
+
+Section A · Real-life MCQs · 5 × 1 = 5 marks
+1. A farmer crosses a pure tall pea plant (TT) with a pure short pea plant (tt) and gets 400 plants in the
+F1 generation. How many of these F1 plants will be short? [1]
+(a) 0
+(b) 100
+(c) 200
+(d) 400
+2. The farmer lets the F1 plants self-pollinate and grows 800 F2 plants. About how many F2 plants will
+be short? [1]
+(a) 0
+(b) 200
+(c) 400
+(d) 600
+3. A couple already has two daughters. What is the chance that their next child will be a son? [1]
+(a) 0%
+(b) 25%
+(c) 50%
+(d) 100%
+4. In a plant, a change in a gene makes the enzyme that controls growth hormone work less efficiently.
+What is most likely to happen? [1]
+(a) The plant makes more hormone and grows taller
+(b) The plant makes less hormone and grows shorter
+(c) The plant’s height does not change
+(d) The plant’s seeds turn green
+5. Mendel crossed a pea plant with round, yellow seeds (RRYY) with one having wrinkled, green seeds
+(rryy). What will the F1 seeds look like? [1]
+(a) All wrinkled and green
+(b) All round and yellow
+(c) Half round, half wrinkled
+(d) All round and green
+
+Section B · Assertion and Reason · 3 × 1 = 3 marks
+For questions 6 to 8, choose: (A) Both A and R are true, and R is the correct explanation of A. (B) Both A and R are
+true, but R is not the correct explanation of A. (C) A is true, but R is false. (D) A is false, but R is true.
+
+Made with Intellixy · intellixy.originutech.in · WhatsApp 9505141818
+
+Page 1
+
+I
+
+Intellixy
+
+Free practice set
+Competency-based questions
+
+6. Assertion (A): In humans, the sex of the child is decided by the chromosome it gets from the father.
+Reason (R): The mother always gives an X chromosome, while the father can give either an X or a Y
+chromosome. [1]
+7. Assertion (A): When a pure tall pea plant is crossed with a pure short one, no short plants appear in
+the F1 generation.
+Reason (R): The trait for shortness is lost forever after the F1 generation. [1]
+8. Assertion (A): Variations in a population can help some individuals survive when the environment
+changes.
+Reason (R): Sexual reproduction produces more variation than asexual reproduction. [1]
+
+Section C · Case-based questions · 2 × 4 = 8 marks
+9. Mendel’s two-trait experiment
+Mendel crossed pea plants with round, yellow seeds with plants that had wrinkled, green seeds. All the
+F1 seeds were round and yellow. When the F1 plants were self-pollinated, the F2 generation had four
+kinds of seeds: round-yellow, round-green, wrinkled-yellow and wrinkled-green, in the ratio 9 : 3 : 3 : 1.
+
+(i) Which two traits are dominant in this experiment? [1]
+(ii) Round-green and wrinkled-yellow seeds were not in either parent. What does their appearance
+in F2 show? [1]
+(iii) Out of 1,600 F2 seeds, how many would you expect to be wrinkled and green? Show your
+working. [2]
+10. Boy or girl: who decides?
+In some reptiles, the temperature at which the fertilised egg is kept decides whether the young one will
+be male or female. In some animals, like snails, an individual can change sex. In humans, the sex of a
+child is decided by genes, carried on a special pair of chromosomes called the sex chromosomes.
+
+(i) Write the sex chromosomes of a human female and a human male. [1]
+(ii) A family blames the mother for having only daughters. Is this fair? Give one reason. [1]
+(iii) Explain with a simple cross how a child can be a girl or a boy, and give the chance of each. [2]
+
+Section D · Think and explain · 2 × 3 = 6 marks
+11. Aman says, “If a pea plant is tall, it must have two genes for tallness.” Do you agree? Explain using
+the symbols T and t. [3]
+12. Using the example of plant height, explain how a gene controls a trait. [3]
+Total: 22 marks. Answer key and marking points on the next pages.
+
+Made with Intellixy · intellixy.originutech.in · WhatsApp 9505141818
+
+Page 2
+
+I
+
+Intellixy
+
+Free practice set
+Competency-based questions
+
+Answer key and marking points
+
+Marks shown in brackets. Accept answers in the student’s own words if the idea is right.
+
+Section A
+1. (a) 0
+All F1 plants are Tt. T (tall) is dominant, so all 400 are tall and none are short.
+2. (b) 200
+In F2, the ratio is 3 tall : 1 short. One quarter of 800 = 200 short plants (tt).
+3. (c) 50%
+Each child is a separate event. The father gives X or Y with equal chance, so it is 50% every time.
+4. (b) The plant makes less hormone and grows shorter
+Less efficient enzyme > less growth hormone > shorter plant. This is how the NCERT book explains genes
+controlling height.
+5. (b) All round and yellow
+Round and yellow are dominant, so every F1 seed (RrYy) is round and yellow.
+
+Section B
+6. (A)
+Both are true, and R explains A: since the mother always gives X, the father’s X or Y decides girl (XX) or boy
+(XY).
+7. (C)
+A is true. R is false: short plants (tt) appear again in F2, so the trait was hidden, not lost.
+8. (B)
+Both are true, but R only says where variation comes from. It does not explain why variation helps survival.
+
+Section C
+9. Mendel’s two-trait experiment
+(i) Round seed shape and yellow seed colour. [1]
+(ii) Seed shape and seed colour are inherited independently of each other (new combinations of traits can
+form). [1]
+(iii) Wrinkled-green is 1 part out of 9 + 3 + 3 + 1 = 16 parts [1]. 1/16 × 1,600 = 100 seeds [1]. [2]
+10. Boy or girl: who decides?
+(i) Female: XX. Male: XY. [1]
+(ii) No. The mother always gives an X; the child’s sex depends on whether the father gives X or Y. [1]
+(iii) Mother XX × Father XY. Egg always X; sperm X or Y [1]. X + X = girl (XX), X + Y = boy (XY), so a 50% chance
+of each [1]. [2]
+
+Made with Intellixy · intellixy.originutech.in · WhatsApp 9505141818
+
+Page 3
+
+I
+
+Intellixy
+
+Free practice set
+Competency-based questions
+
+Section D
+11.
+• No, Aman is not fully right [1].
+• A tall plant can be TT or Tt, because T (tall) is dominant and one copy is enough [1].
+• Only tt plants are short, since short is recessive and shows only with two copies [1].
+12.
+• A gene is a section of DNA that gives the information for making one protein [1].
+• For height, this protein is an enzyme that controls how much growth hormone the plant makes [1].
+• Efficient enzyme > more hormone > tall plant; less efficient enzyme > less hormone > short plant [1].
+
+Want sets like this for every chapter?
+With Intellixy, students upload their notes or textbook PDF and get flashcards, quizzes, summaries
+and answers to their doubts, with the page each answer came from.
+intellixy.originutech.in · WhatsApp 9505141818
+
+Made with Intellixy · intellixy.originutech.in · WhatsApp 9505141818
+
+Page 4
+
+

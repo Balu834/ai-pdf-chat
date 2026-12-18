@@ -33,7 +33,7 @@ export default function SolvePreview() {
         ))}
       </div>
       <div><button className="vw-topbar-btn vw-solve-btn" onClick={() => setOpen(true)}>Solve this paper</button></div>
-      <SolvePaper key={paper.id} open={open} onClose={() => setOpen(false)} documentId={`demo8-${paper.id}`} docName={paper.file} lang={lang} endpoint={`/api/demo/solve-paper?paper=${paper.id}`} />
+      <SolvePaper key={paper.id} open={open} onClose={() => setOpen(false)} documentId={`demo9-${paper.id}`} docName={paper.file} lang={lang} endpoint={`/api/demo/solve-paper?paper=${paper.id}`} />
     </div>
   );
 }

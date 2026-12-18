@@ -18,8 +18,8 @@ async function solveShipped(req, paper, body) {
   const res = await fetch(`${req.nextUrl.origin}/demo-papers/${FILES[paper]}`);
   if (!res.ok) return NextResponse.json({ error: "Test paper missing" }, { status: 404 });
   const pdfBuffer = Buffer.from(await res.arrayBuffer());
-  const pdfParse = (await import("pdf-parse")).default;
-  const text = (await pdfParse(pdfBuffer)).text;
+  // The real app reads this text at upload time; here it ships next to the PDF.
+  const text = await (await fetch(`${req.nextUrl.origin}/demo-papers/${FILES[paper].replace(/\.pdf$/, ".txt")}`)).text();
   const sections = detectSections(text);
   if (!body.section) return NextResponse.json({ sections, docName: FILES[paper] });
   const section = String(body.section).toUpperCase();
