@@ -1,6 +1,6 @@
 /* Solve this paper — sheet over the viewer. Uses the viewer's colour variables. */
 .sp-overlay {
-  position: fixed; inset: 0; z-index: 900;
+  position: fixed; inset: 0; z-index: 10000;
   background: rgba(10, 10, 12, 0.45);
   display: flex; align-items: center; justify-content: center;
   padding: 24px;
