@@ -5,7 +5,7 @@ import { getAdminClient } from "@/lib/admin-client";
 import { rateLimit } from "@/lib/rate-limit";
 import { handleSolve } from "@/lib/solve-paper-server";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 const DEMO_DOC = "e50db4c6-6223-4716-9401-91af2884ea8e";
 const limiter = rateLimit({ windowMs: 3_600_000, max: 40 });
 const cache = new Map();
