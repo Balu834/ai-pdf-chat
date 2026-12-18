@@ -4,7 +4,8 @@ import { getAdminClient } from "@/lib/admin-client";
 import { solveLimiter } from "@/lib/rate-limit";
 import { handleSolve } from "@/lib/solve-paper-server";
 
-export const maxDuration = 60;
+// Gemini can take over a minute on a busy day; waiting costs almost no CPU.
+export const maxDuration = 120;
 
 // POST { documentId, section, after, lang }
 //   section: "A".."F" or "ALL"; omit on the first call to get the section list only.
