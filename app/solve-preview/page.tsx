@@ -18,7 +18,7 @@ export default function SolvePreview() {
         ))}
       </div>
       <div><button className="vw-topbar-btn vw-solve-btn" onClick={() => setOpen(true)}>Solve this paper</button></div>
-      <SolvePaper open={open} onClose={() => setOpen(false)} documentId="demo-sqp-gemini3" docName="MathsStandard-SQP.pdf" lang={lang} endpoint="/api/demo/solve-paper" />
+      <SolvePaper open={open} onClose={() => setOpen(false)} documentId="demo-sqp-gemini4" docName="MathsStandard-SQP.pdf" lang={lang} endpoint="/api/demo/solve-paper" />
     </div>
   );
 }
