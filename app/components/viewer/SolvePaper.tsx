@@ -199,7 +199,7 @@ export default function SolvePaper({ open, onClose, documentId, docName, lang, e
           {loading && active && (
             <div className="sp-wait">
               <div className="vw-url-spinner" />
-              <span>Solving {sectionName(active)}{cur ? " (next questions)" : ""}… this can take about 30 seconds.</span>
+              <span>Solving {sectionName(active)}{cur ? " (next questions)" : ""}… this can take up to a minute.</span>
             </div>
           )}
 
