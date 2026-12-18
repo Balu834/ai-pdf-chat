@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import "./viewer.css";
 import { reportError } from "@/lib/reportError";
 import ErrorBoundary from "@/app/components/ErrorBoundary";
+import SolvePaper from "@/app/components/viewer/SolvePaper";
 
 const PdfViewer = dynamic(() => import("@/app/components/PdfViewer"), {
   ssr: false,
@@ -251,6 +252,7 @@ function ViewerContent() {
   const [tutorInput,   setTutorInput]   = useState("");
   const [tutorMode,    setTutorMode]    = useState<TutorMode>("normal");
   const [answerLang,   setAnswerLang]   = useState<"en" | "te" | "hi">("en");
+  const [showSolve,    setShowSolve]    = useState(false);
   useEffect(() => {
     try {
       const saved = localStorage.getItem("ix_answer_lang");
@@ -888,6 +890,15 @@ function ViewerContent() {
   /* ── Main viewer ─────────────────────────────────────────────────────────── */
   return (
     <div className={`vw-root${darkMode ? " dark" : ""}`}>
+      {currentDoc && (
+        <SolvePaper
+          open={showSolve}
+          onClose={() => setShowSolve(false)}
+          documentId={currentDoc.id}
+          docName={currentDoc.file_name}
+          lang={answerLang}
+        />
+      )}
 
       {/* ── TOP BAR ────────────────────────────────────────────────────────── */}
       <div className="vw-topbar">
@@ -920,6 +931,19 @@ function ViewerContent() {
               p.{pageInfo.current}/{pageInfo.total}
             </span>
           )}
+          {/* Solve this paper: step-by-step answers, section by section */}
+          <button
+            className="vw-topbar-btn vw-solve-btn"
+            onClick={() => setShowSolve(true)}
+            disabled={!currentDoc}
+            title="Step-by-step answers to this question paper, section by section"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            Solve this paper
+          </button>
+
           <button
             className={`vw-topbar-btn vw-preview-toggle${showPreview ? " active" : ""}`}
             onClick={() => setShowPreview(v => !v)}

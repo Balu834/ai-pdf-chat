@@ -94,3 +94,6 @@ export const couponLimiter   = rateLimit({ windowMs: 60_000,  max: 10  });
 
 /** Study tools on the dashboard: daily quiz and weekly doubts report. */
 export const studyLimiter    = rateLimit({ windowMs: 3_600_000, max: 12 });
+
+/** Solve this paper: a full paper is about 10 batches, so allow a few papers an hour. */
+export const solveLimiter    = rateLimit({ windowMs: 3_600_000, max: 30 });
