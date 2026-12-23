@@ -81,10 +81,10 @@ type TutorMode = "normal" | "simple" | "eli5" | "exam" | "hinglish";
 
 /* ── Constants ──────────────────────────────────────────────────────────── */
 const CHIPS = [
-  "Summarise this document",
-  "What are the key numbers?",
-  "Any risks mentioned?",
-  "Suggest follow-up questions",
+  "Summarise these notes",
+  "Key points for the exam",
+  "Give me 5 practice questions",
+  "Explain the hardest part simply",
 ];
 const EXPLAIN_PRESETS = [
   { label: "Explain simply",  prompt: "Explain the main concept of this document in simple terms a beginner would understand." },
@@ -1207,7 +1207,7 @@ function ViewerContent() {
                     </svg>
                   </div>
                   <div className="ch-empty-title">Ready to answer</div>
-                  <div className="ch-empty-sub">Ask anything — summaries, key figures, risk analysis, or specific clauses. Every answer is cited.</div>
+                  <div className="ch-empty-sub">Ask any doubt from these notes. Every answer shows the page it came from.</div>
                 </div>
               )}
 

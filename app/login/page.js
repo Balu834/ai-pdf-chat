@@ -16,8 +16,8 @@ const FEATURES = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
       </svg>
     ),
-    title: "Instant PDF Answers",
-    desc: "Ask anything and get precise answers from your documents in seconds.",
+    title: "Answers with the page number",
+    desc: "Ask any doubt and get a clear answer from your own notes, with the page it came from.",
   },
   {
     icon: (
@@ -25,8 +25,8 @@ const FEATURES = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
       </svg>
     ),
-    title: "AI-Powered Analysis",
-    desc: "Summarize, extract key insights, and compare documents automatically.",
+    title: "Quizzes and flashcards",
+    desc: "Practise with quizzes and flashcards made from the same notes.",
   },
   {
     icon: (
@@ -34,8 +34,8 @@ const FEATURES = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
       </svg>
     ),
-    title: "AI Agents & Workflows",
-    desc: "Automate complex tasks with intelligent agents that work for you.",
+    title: "English, Telugu or Hindi",
+    desc: "Pick the language you want your answers in.",
   },
 ];
 
@@ -217,18 +217,18 @@ export default function LoginPage() {
         {/* Headline */}
         <div style={{ marginBottom: 40 }}>
           <h1 style={{ fontSize: 38, fontWeight: 900, color: "#111827", letterSpacing: "-1px", lineHeight: 1.15, margin: "0 0 16px" }}>
-            Your documents,{" "}
+            Every doubt, answered from{" "}
             <span style={{
               background: "linear-gradient(135deg, #F5B942, #FFD66B, #D4891A)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
             }}>
-              supercharged
+              your own notes
             </span>
           </h1>
           <p style={{ fontSize: 16, color: "#6B7280", lineHeight: 1.6, margin: 0 }}>
-            The AI platform that turns PDFs into conversations. Ask questions, get instant answers, automate analysis.
+            Upload class notes, textbooks and previous papers as PDFs. Ask any doubt and get a clear answer with the page it came from.
           </p>
         </div>
 
