@@ -34,6 +34,19 @@ const COOLDOWN_HOURS: Record<EventType, number> = {
 };
 
 /**
+ * Lifetime cap per user, per channel, for the nudging reminders, so nobody
+ * is reminded for ever. Every row in notification_log counts, including rows
+ * written before sends were logged honestly, so long-standing users are not
+ * mailed when email is first switched on.
+ */
+const MAX_SENDS: Partial<Record<EventType, number>> = {
+  onboarding_reminder: 3,
+  activation_nudge:    3,
+  inactive_reminder:   3,
+  limit_reached:       3,
+};
+
+/**
  * Returns true if the message is within cooldown (should NOT be sent).
  * Returns false if it's safe to send.
  */
@@ -53,6 +66,17 @@ export async function isOnCooldown(
       .eq("channel",    channel)
       .eq("event_type", eventType);
     return (count ?? 0) > 0;   // true = already sent once, skip
+  }
+
+  const maxSends = MAX_SENDS[eventType];
+  if (maxSends !== undefined) {
+    const { count } = await getAdminClient()
+      .from("notification_log")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id",    userId)
+      .eq("channel",    channel)
+      .eq("event_type", eventType);
+    if ((count ?? 0) >= maxSends) return true;   // cap reached, never send again
   }
 
   if (hours === 0) return false;
@@ -87,17 +111,19 @@ export async function recordSent(
 
 /**
  * Convenience: check cooldown, call sender, then record.
+ * A sender that returns false did not send (no API key, provider error,
+ * nobody subscribed): nothing is recorded, so the log only holds real sends.
  * Returns true if the message was sent.
  */
 export async function sendIfNotOnCooldown(
   userId:    string,
   channel:   Channel,
   eventType: EventType,
-  sender:    () => Promise<void>,
+  sender:    () => Promise<boolean | void>,
   meta?:     Record<string, unknown>
 ): Promise<boolean> {
   if (await isOnCooldown(userId, channel, eventType)) return false;
-  await sender();
+  if ((await sender()) === false) return false;
   await recordSent(userId, channel, eventType, meta);
   return true;
 }

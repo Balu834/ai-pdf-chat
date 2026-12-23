@@ -16,21 +16,20 @@ import {
   sendWALimitReached,
 } from "@/lib/whatsapp";
 import { sendIfNotOnCooldown } from "@/lib/cooldown";
+import { FREE_PLAN } from "@/lib/limits";
 
 /**
  * GET /api/cron/send-retention-notifications
  *
  * Runs daily at 10 AM IST (04:30 UTC) via Vercel Cron.
  * Sends email + WhatsApp + push for four retention scenarios.
- * Cooldown enforced per user per event type via notification_log table.
+ * Cooldown and a lifetime cap of three per reminder type are enforced
+ * per user via the notification_log table (see lib/cooldown.ts).
  *
  * Requires in vercel.json:
  *   { "path": "/api/cron/send-retention-notifications", "schedule": "30 4 * * *" }
  */
 
-
-const FREE_PDF_LIMIT = 3;
-const FREE_Q_LIMIT   = 5;
 
 export async function GET(request: Request) {
   const auth = request.headers.get("authorization");
@@ -186,8 +185,8 @@ export async function GET(request: Request) {
 
       // ── 4. Limit reached: free user at PDF or question cap ────────────────
       if (plan === "free") {
-        const atPdfLimit  = (docCount ?? 0) >= FREE_PDF_LIMIT;
-        const atQLimit    = (statsRow?.total_questions ?? 0) >= FREE_Q_LIMIT;
+        const atPdfLimit  = (docCount ?? 0) >= FREE_PLAN.maxPdfs;
+        const atQLimit    = (statsRow?.total_questions ?? 0) >= FREE_PLAN.maxQuestions;
 
         if (atPdfLimit || atQLimit) {
           const limitType = atPdfLimit ? "pdfs" : "questions";

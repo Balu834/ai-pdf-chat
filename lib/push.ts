@@ -49,13 +49,13 @@ export async function sendPush(
 export async function sendPushToUser(
   userId: string,
   payload: PushPayload
-): Promise<void> {
+): Promise<boolean> {
   const { data: subs, error } = await getAdminClient()
     .from("push_subscriptions")
     .select("endpoint, p256dh, auth")
     .eq("user_id", userId);
 
-  if (error || !subs?.length) return;
+  if (error || !subs?.length) return false;   // nobody to notify
 
   await Promise.allSettled(
     subs.map((row: { endpoint: string; p256dh: string; auth: string }) =>
@@ -65,6 +65,7 @@ export async function sendPushToUser(
       )
     )
   );
+  return true;
 }
 
 /** Retention notification templates. */
