@@ -27,13 +27,13 @@ interface WhatsAppTextPayload {
   message: string;
 }
 
-async function sendWhatsApp({ phone, message }: WhatsAppTextPayload): Promise<void> {
+async function sendWhatsApp({ phone, message }: WhatsAppTextPayload): Promise<boolean> {
   const token   = process.env.WHATSAPP_ACCESS_TOKEN;
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
   if (!token || !phoneId) {
     console.warn("[whatsapp] WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID not set — skipping to", phone);
-    return;
+    return false;
   }
 
   // Normalize: strip spaces and ensure + prefix
@@ -58,12 +58,15 @@ async function sendWhatsApp({ phone, message }: WhatsAppTextPayload): Promise<vo
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       console.error("[whatsapp] API error:", res.status, JSON.stringify(err));
+      return false;
     } else {
       const data = await res.json();
       console.log("[whatsapp] Sent to", to, "| msg_id:", data?.messages?.[0]?.id);
+      return true;
     }
   } catch (e: any) {
     console.error("[whatsapp] fetch threw:", e.message);
+    return false;
   }
 }
 
@@ -71,9 +74,9 @@ async function sendWhatsApp({ phone, message }: WhatsAppTextPayload): Promise<vo
 
 const APP = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
 
-export async function sendWAOnboardingReminder(phone: string, name?: string): Promise<void> {
+export async function sendWAOnboardingReminder(phone: string, name?: string): Promise<boolean> {
   const n = name || "there";
-  await sendWhatsApp({
+  return sendWhatsApp({
     phone,
     message:
       `Hi ${n} 👋 You signed up for Intellixy but haven't uploaded a PDF yet!\n\n` +
@@ -82,9 +85,9 @@ export async function sendWAOnboardingReminder(phone: string, name?: string): Pr
   });
 }
 
-export async function sendWAActivationNudge(phone: string, name?: string): Promise<void> {
+export async function sendWAActivationNudge(phone: string, name?: string): Promise<boolean> {
   const n = name || "there";
-  await sendWhatsApp({
+  return sendWhatsApp({
     phone,
     message:
       `Hey ${n} 📄 Your PDF is uploaded and ready on Intellixy!\n\n` +
@@ -93,9 +96,9 @@ export async function sendWAActivationNudge(phone: string, name?: string): Promi
   });
 }
 
-export async function sendWAInactiveReminder(phone: string, name?: string): Promise<void> {
+export async function sendWAInactiveReminder(phone: string, name?: string): Promise<boolean> {
   const n = name || "there";
-  await sendWhatsApp({
+  return sendWhatsApp({
     phone,
     message:
       `Hi ${n} 👀 You still have PDFs waiting on Intellixy!\n\n` +
@@ -104,9 +107,9 @@ export async function sendWAInactiveReminder(phone: string, name?: string): Prom
   });
 }
 
-export async function sendWALimitReached(phone: string, name?: string): Promise<void> {
+export async function sendWALimitReached(phone: string, name?: string): Promise<boolean> {
   const n = name || "there";
-  await sendWhatsApp({
+  return sendWhatsApp({
     phone,
     message:
       `Hey ${n} ⚡ You've hit your free plan limit on Intellixy!\n\n` +

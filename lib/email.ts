@@ -19,11 +19,11 @@ async function sendEmail(payload: {
   to:      string;
   subject: string;
   html:    string;
-}): Promise<void> {
+}): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.warn("[email] RESEND_API_KEY not set — skipping email to", payload.to);
-    return;
+    return false;
   }
 
   try {
@@ -39,12 +39,15 @@ async function sendEmail(payload: {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       console.error("[email] Resend error:", res.status, err);
+      return false;
     } else {
       const data = await res.json();
       console.log("[email] Sent to", payload.to, "| id:", data.id);
+      return true;
     }
   } catch (e: any) {
     console.error("[email] fetch threw:", e.message);
+    return false;
   }
 }
 
@@ -183,9 +186,9 @@ function emailWrap(body: string) {
 export async function sendOnboardingReminderEmail(
   to:   string,
   name?: string
-): Promise<void> {
+): Promise<boolean> {
   const n = name || to.split("@")[0];
-  await sendEmail({
+  return sendEmail({
     to,
     subject: `${n}, you haven't uploaded your first PDF yet`,
     html: emailWrap(`
@@ -208,10 +211,10 @@ export async function sendActivationNudgeEmail(
   to:        string,
   name?:     string,
   pdfName?:  string
-): Promise<void> {
+): Promise<boolean> {
   const n   = name    || to.split("@")[0];
   const doc = pdfName || "your PDF";
-  await sendEmail({
+  return sendEmail({
     to,
     subject: "Ask anything from your PDF — it's ready",
     html: emailWrap(`
@@ -239,10 +242,10 @@ export async function sendInactiveReminderEmail(
   to:       string,
   name?:    string,
   pdfCount?: number
-): Promise<void> {
+): Promise<boolean> {
   const n    = name     || to.split("@")[0];
   const docs = pdfCount || 1;
-  await sendEmail({
+  return sendEmail({
     to,
     subject: `You still have ${docs} PDF${docs > 1 ? "s" : ""} waiting`,
     html: emailWrap(`
@@ -266,14 +269,14 @@ export async function sendLimitReachedEmail(
   to:      string,
   name?:   string,
   type?:   "pdfs" | "questions"
-): Promise<void> {
+): Promise<boolean> {
   const n       = name || to.split("@")[0];
   const isQs    = type === "questions";
   const subject = isQs
     ? "You've used all 50 free questions — upgrade to continue"
     : "You've uploaded all 10 free PDFs — upgrade to continue";
 
-  await sendEmail({
+  return sendEmail({
     to,
     subject,
     html: emailWrap(`
