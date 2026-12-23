@@ -973,6 +973,7 @@ export default function DashboardPage() {
     if (params.get("upgraded") === "1") window.history.replaceState({}, "", "/dashboard");
     const viewParam = params.get("view");
     if (viewParam) window.history.replaceState({}, "", "/dashboard");
+    if (viewParam === "billing") setActiveTab("billing");
     const planParam = params.get("plan");
     if (planParam === "team" || planParam === "pro") {
       window.history.replaceState({}, "", "/dashboard");
