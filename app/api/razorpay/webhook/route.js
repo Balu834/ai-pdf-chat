@@ -3,7 +3,7 @@ import { getAdminClient } from "@/lib/admin-client";
 import crypto from "crypto";
 import { getUserIdByRazorpaySubscription } from "@/lib/user-plan";
 import { logger, reqCtx } from "@/lib/logger";
-import { resolveTierFromPlanId } from "@/lib/razorpay-plans";
+import { resolveTier, paidUntil } from "@/lib/razorpay-plans";
 
 /**
  * POST /api/razorpay/webhook
@@ -13,7 +13,7 @@ import { resolveTierFromPlanId } from "@/lib/razorpay-plans";
  *
  * Events handled:
  *   payment.captured        → one-time coupon order: upgrade user to Pro
- *   subscription.charged    → auto-renewal: extend pro_expires_at by 30 days
+ *   subscription.charged    → first charge or renewal: pro_expires_at = end of the paid period
  *   subscription.activated  → set status = active
  *   subscription.cancelled  → set status = cancelled (Pro continues until expiry)
  *   subscription.halted     → payment failed repeatedly
@@ -194,14 +194,14 @@ export async function POST(request) {
   switch (event) {
     case "subscription.charged": {
       // Auto-renewal or first charge: ensure user is on the correct plan and extend expiry.
-      const tier = resolveTierFromPlanId(subscription.plan_id);
+      const tier = resolveTier(subscription);
       const nextBillingUnix = subscription.charge_at;
       const nextBillingDate = nextBillingUnix
         ? new Date(nextBillingUnix * 1000).toISOString()
         : null;
-      const proExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      const proExpiresAt = paidUntil(subscription);
 
-      // Upsert first to ensure the row exists and razorpay_subscription_id is stored
+      // Upsert so the row exists and razorpay_subscription_id is stored
       // (handles the race where this fires before verify-subscription)
       await getAdminClient().from("user_plans").upsert(
         {
@@ -217,18 +217,6 @@ export async function POST(request) {
         },
         { onConflict: "user_id" }
       );
-
-      // Also try the RPC for proper extension logic (no-op if already done above)
-      const { error } = await getAdminClient().rpc("extend_pro_subscription", {
-        p_user_id:      userId,
-        p_next_billing: nextBillingDate,
-        p_plan:         tier,
-      });
-
-      if (error) {
-        // RPC is best-effort — upsert above already ensured Pro status
-        console.warn(`[webhook] extend_pro_subscription RPC failed for ${userId} (non-fatal):`, error.message);
-      }
 
       // Clear any grace period that was set from a prior failure
       await getAdminClient()

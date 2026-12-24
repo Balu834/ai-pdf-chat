@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/admin-client";
 import { withErrorHandler } from "@/lib/with-error-handler";
+import { RENEWAL_MARGIN_DAYS } from "@/lib/razorpay-plans";
 
 /**
  * GET /api/cron/check-subscriptions
@@ -11,7 +12,8 @@ import { withErrorHandler } from "@/lib/with-error-handler";
  *   1. Trial users whose trial_end has passed and have no paid subscription
  *      → downgrade to free immediately
  *
- *   2. Pro and Team users whose pro_expires_at has passed AND:
+ *   2. Pro and Team users whose pro_expires_at passed more than
+ *      RENEWAL_MARGIN_DAYS ago (time for Razorpay to retry a late renewal) AND:
  *      - grace_until is null  → downgrade now
  *      - grace_until > now    → skip (still in grace period, cron will catch tomorrow)
  *      - grace_until ≤ now    → grace expired, downgrade now
@@ -86,12 +88,13 @@ async function _GET(request) {
   //    Include halted/past_due users (not just "active") so nothing slips
   //    through if status was set to halted before pro_expires_at elapsed.
   // ──────────────────────────────────────────────────────────────────────────
+  const lapsedBefore = new Date(Date.now() - RENEWAL_MARGIN_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const { data: candidateUsers, error: subFetchErr } = await getAdminClient()
     .from("user_plans")
     .select("user_id, pro_expires_at, grace_until, subscription_status")
     .in("plan", ["pro", "team"])
     .eq("is_trial", false)
-    .lt("pro_expires_at", now)
+    .lt("pro_expires_at", lapsedBefore)
     .not("subscription_status", "eq", "expired"); // skip already-expired rows
 
   if (subFetchErr) {

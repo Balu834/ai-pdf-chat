@@ -4,7 +4,7 @@ import Razorpay from "razorpay";
 import crypto from "crypto";
 import { createClient } from "@/lib/supabase-server-client";
 import { sendPaymentSuccessEmail } from "@/lib/email";
-import { PLANS, resolveTierFromPlanId } from "@/lib/razorpay-plans";
+import { PLANS, resolveTier, paidUntil } from "@/lib/razorpay-plans";
 
 export async function POST(request) {
   try {
@@ -54,14 +54,15 @@ export async function POST(request) {
     //    Fetch the subscription to get its plan_id, then map to "pro" | "team".
     let resolvedTier   = "pro";
     let resolvedAmount = PLANS.pro.amount;
+    let sub            = null;
 
     try {
       const razorpay = new Razorpay({
         key_id:     process.env.RAZORPAY_KEY_ID,
         key_secret: process.env.RAZORPAY_KEY_SECRET,
       });
-      const sub      = await razorpay.subscriptions.fetch(razorpay_subscription_id);
-      resolvedTier   = resolveTierFromPlanId(sub.plan_id);
+      sub            = await razorpay.subscriptions.fetch(razorpay_subscription_id);
+      resolvedTier   = resolveTier(sub);
       resolvedAmount = PLANS[resolvedTier]?.amount ?? PLANS.pro.amount;
       console.log(`[verify-subscription] Resolved tier: ${resolvedTier} (plan_id: ${sub.plan_id})`);
     } catch (e) {
@@ -85,7 +86,7 @@ export async function POST(request) {
       return NextResponse.json({ success: true, pro_expires_at: planRow?.pro_expires_at });
     }
 
-    const proExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const proExpiresAt = paidUntil(sub);
 
     // 6. Activate the correct plan — use admin client to bypass RLS reliably
     const { error: upsertError } = await getAdminClient()
