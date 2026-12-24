@@ -1574,7 +1574,7 @@ export default function DashboardPage() {
               <button type="button" className="ix-btn-secondary" onClick={() => setLinkOpen(false)} disabled={uploading}>Cancel</button>
               <button type="submit" className="ix-btn-primary" disabled={uploading || !linkUrl.trim()}>{uploading ? "Reading the page…" : "Add page"}</button>
             </div>
-            <p className="ix-link-small">Pages that need a sign-in, and YouTube videos, cannot be added this way.</p>
+            <p className="ix-link-small">Pages that need a sign-in cannot be added this way.</p>
           </form>
         </div>
       )}
