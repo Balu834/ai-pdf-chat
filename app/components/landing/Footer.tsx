@@ -5,9 +5,9 @@ const COLS = [
   {
     head: "Product",
     links: [
-      { label: "Demo",      href: "/#demo"      },
-      { label: "Use cases", href: "/#use-cases" },
-      { label: "Pricing",   href: "/#pricing"  },
+      { label: "Demo",           href: "/#demo"       },
+      { label: "For institutes", href: "/#institutes" },
+      { label: "Pricing",        href: "/#pricing"    },
     ],
   },
   {
@@ -47,7 +47,7 @@ export default function Footer() {
             Intellixy
           </Link>
           <p className="lp-footer-tagline">
-            Chat with any document.<br />Get cited answers, instantly.
+            Every doubt, answered from your own notes.<br />With the page number.
           </p>
         </div>
 
