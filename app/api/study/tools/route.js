@@ -13,6 +13,8 @@ export const maxDuration = 60;
 //   questions – likely exam questions with short model answers
 //   competency – a CBSE-style competency-based set (real-life MCQs, assertion
 //                and reason, case-based, think and explain) with an answer key
+//   lesson    – a short spoken lesson as slides; the browser reads it aloud
+//               with the device's own voice, so the voice costs nothing
 // One AI call each (Gemini first). The browser caches results, so opening the
 // same tool again costs nothing on the server.
 
@@ -42,6 +44,13 @@ const PROMPTS = {
     "For ar, answer is A if both are true and R explains A, B if both are true but R does not explain A, C if A is true and R is false, D if A is false and R is true. Use at least two different letters, and keep these letters in English. " +
     "Situations should be everyday Indian ones (home, farm, market, school, travel) or simple experiments, and every answer must come only from the material. " +
     "page is from the [Page n] tag, or null.",
+  lesson:
+    "Teach this study material as a short spoken lesson, the way a good tutor explains a chapter to a school or entrance-exam student. Return ONLY JSON:\n" +
+    '{"title":"lesson title, max 8 words","slides":[{"heading":"slide heading, max 6 words","points":["a short point shown on the slide, max 10 words","..."],"say":"what the teacher says for this slide: 3 to 5 short sentences","page":12}]}\n' +
+    "Use 5 to 7 slides in the order of the material. The first slide says what the lesson covers and the last slide is a quick recap. Each slide has 2 to 4 points, and say has at least 3 full sentences on every slide, the recap too. " +
+    "Write title, heading, points and say all in the answer language; where the answer language is not English, use the word a school textbook in that language uses for each term. " +
+    "say is read aloud by a voice: write plain spoken sentences with no symbols, bullets or markdown, and say formulas in words, for example \"force equals mass times acceleration\". " +
+    "Explain each idea simply, with one everyday example where it helps. Only teach what is in the material. page is from the [Page n] tag, or null.",
 };
 
 function pickContext(chunks, maxChars) {
@@ -87,6 +96,19 @@ function clean(kind, r) {
     return { title: clip(r.title, 60) || "Revision sheet", items };
   }
   if (kind === "competency") return cleanCompetency(r);
+  if (kind === "lesson") {
+    const slides = (Array.isArray(r.slides) ? r.slides : [])
+      .filter(s => s && typeof s.heading === "string" && typeof s.say === "string" && s.say.trim())
+      .slice(0, 8)
+      .map(s => ({
+        heading: clip(s.heading, 70),
+        points: (Array.isArray(s.points) ? s.points : []).filter(p => typeof p === "string").slice(0, 4).map(p => clip(p, 110)),
+        say: clip(s.say, 900),
+        page: pageOf(s.page),
+      }));
+    if (slides.length < 3) return null;
+    return { title: clip(r.title, 80) || "Lesson", slides };
+  }
   const questions = (Array.isArray(r.questions) ? r.questions : [])
     .filter(q => q && typeof q.q === "string" && typeof q.answer === "string")
     .slice(0, 10)
@@ -157,7 +179,7 @@ export async function POST(req) {
 
     const system = PROMPTS[kind] +
       languageInstruction(normaliseLang(lang)).replace("Keep any section headers and emoji exactly as instructed above.", "Keep the JSON keys in English.");
-    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: kind === "competency" ? 5000 : 3000 });
+    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: kind === "competency" || kind === "lesson" ? 5000 : 3000 });
     const result = clean(kind, raw);
     if (!result) return NextResponse.json({ error: "Couldn't make this from the document. Try another one." }, { status: 502 });
 
