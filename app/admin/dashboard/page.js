@@ -3,22 +3,33 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import {
+  Banknote, Bot, CalendarDays, Coins, Cpu, FileText, MessageSquare, Receipt, Star, Tag, Target,
+  TrendingDown, TrendingUp, UserPlus, Users, Wallet, Zap,
+} from "lucide-react";
+import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 const C = {
-  bg:       "#07071a",
-  surface:  "rgba(255,255,255,0.03)",
-  card:     "rgba(255,255,255,0.04)",
-  border:   "rgba(255,255,255,0.07)",
-  text:     "#f0f0f8",
-  muted:    "rgba(240,240,248,0.45)",
-  accent:   "#7c3aed",
-  green:    "#4ade80",
-  gold:     "#f59e0b",
-  red:      "#f87171",
-  cyan:     "#06b6d4",
-  blue:     "#60a5fa",
-  purple:   "#a78bfa",
+  bg:       "#FFFFFF",
+  surface:  "#FFFFFF",
+  card:     "#FFF8F3",   // cream
+  border:   "#EBDDD2",
+  text:     "#101828",
+  muted:    "#75675F",
+  accent:   "#644231",   // cocoa
+  green:    "#15803D",
+  gold:     "#A16207",
+  red:      "#DC2626",
+  // Historic names. In this look they are browns.
+  cyan:     "#8A5A44",
+  blue:     "#8A5A44",
+  purple:   "#472A1F",
+  // Plan chart only
+  mark:     "#F2B95C",
+  tan:      "#C4A08C",
+  beige:    "#E6D5CA",
+  sand:     "#F7E8DC",
 };
 
 // ── Formatters ────────────────────────────────────────────────────────────────
@@ -36,16 +47,16 @@ function InjectCSS() {
     const s = document.createElement("style");
     s.textContent = `
       *{box-sizing:border-box}
-      body{background:#07071a}
+      body{background:#fff}
       .adm-scroll::-webkit-scrollbar{width:4px;height:4px}
       .adm-scroll::-webkit-scrollbar-track{background:transparent}
-      .adm-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px}
+      .adm-scroll::-webkit-scrollbar-thumb{background:#D9C4B6;border-radius:4px}
       @keyframes adm-spin{to{transform:rotate(360deg)}}
       @keyframes adm-pulse{0%,100%{opacity:.4}50%{opacity:1}}
       @keyframes adm-fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
       .adm-card{animation:adm-fadein 0.3s ease both}
       .adm-range-btn{transition:all 0.15s}
-      .adm-range-btn:hover{border-color:rgba(124,58,237,0.5)!important;color:#f0f0f8!important}
+      .adm-range-btn:hover{border-color:#D9C4B6!important;color:#101828!important}
       @media(max-width:700px){
         .adm-grid-4{grid-template-columns:repeat(2,1fr)!important}
         .adm-grid-3{grid-template-columns:repeat(2,1fr)!important}
@@ -86,10 +97,10 @@ function Card({ label, value, sub, color, icon, trend }) {
         <span style={{ fontSize: 10, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em" }}>
           {label}
         </span>
-        {icon && <span style={{ fontSize: 14 }}>{icon}</span>}
+        {icon && <span style={{ display: "flex", color: C.muted }}>{icon}</span>}
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-        <span style={{ fontSize: 28, fontWeight: 900, color: color || C.text, letterSpacing: "-0.5px", lineHeight: 1 }}>
+        <span style={{ fontSize: 28, fontWeight: 700, color: color || C.text, letterSpacing: "-0.5px", lineHeight: 1 }}>
           {value ?? "—"}
         </span>
         {trendArrow && (
@@ -107,7 +118,7 @@ function Card({ label, value, sub, color, icon, trend }) {
 function Section({ title, desc }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <h2 style={{ fontSize: 13, fontWeight: 800, color: C.text, margin: 0, letterSpacing: "0.02em" }}>{title}</h2>
+      <h2 style={{ fontSize: 13, fontWeight: 600, color: C.text, margin: 0, letterSpacing: "0.02em" }}>{title}</h2>
       {desc && <p style={{ fontSize: 11, color: C.muted, margin: "3px 0 0" }}>{desc}</p>}
     </div>
   );
@@ -203,7 +214,7 @@ function BarChart({ data = [], color = C.accent, height = 80, formatY }) {
           style={{
             flex: 1, minWidth: 2,
             height: `${Math.max(2, (d.value / max) * 100)}%`,
-            background: `linear-gradient(to top, ${color}, ${C.cyan})`,
+            background: color,
             borderRadius: "2px 2px 0 0", opacity: 0.8,
             transition: "opacity 0.2s",
           }}
@@ -215,12 +226,12 @@ function BarChart({ data = [], color = C.accent, height = 80, formatY }) {
 
 // ── Status badge ──────────────────────────────────────────────────────────────
 const BADGE = {
-  active:    { bg: "rgba(74,222,128,0.1)",  text: "#4ade80",  border: "rgba(74,222,128,0.25)" },
-  trial:     { bg: "rgba(6,182,212,0.1)",   text: "#06b6d4",  border: "rgba(6,182,212,0.25)" },
-  cancelled: { bg: "rgba(248,113,113,0.1)", text: "#f87171",  border: "rgba(248,113,113,0.25)" },
-  expired:   { bg: "rgba(156,163,175,0.1)", text: "#9ca3af",  border: "rgba(156,163,175,0.2)" },
-  free:      { bg: "rgba(255,255,255,0.04)",text: C.muted,    border: C.border },
-  premium:   { bg: "rgba(167,139,250,0.1)", text: "#a78bfa",  border: "rgba(167,139,250,0.25)" },
+  active:    { bg: "#ECFDF3", text: "#067647", border: "#ABEFC6" },
+  trial:     { bg: "#F7E8DC", text: "#644231", border: "#D9C4B6" },
+  cancelled: { bg: "#FEF3F2", text: "#B42318", border: "#FECDCA" },
+  expired:   { bg: "#F4F1EE", text: "#75675F", border: "#EBDDD2" },
+  free:      { bg: "#FFF8F3", text: C.muted,   border: C.border },
+  premium:   { bg: "#FEF0C7", text: "#93370D", border: "#FEC84B" },
 };
 function Badge({ status }) {
   const s = BADGE[status] ?? BADGE.free;
@@ -236,9 +247,9 @@ function Badge({ status }) {
 function PlanDonut({ free, pro, premium, trial, total }) {
   const segments = [
     { label: "Pro",     value: pro,     color: C.accent },
-    { label: "Premium", value: premium, color: C.purple },
-    { label: "Trial",   value: trial,   color: C.cyan   },
-    { label: "Free",    value: free,    color: C.muted  },
+    { label: "Premium", value: premium, color: C.mark   },
+    { label: "Trial",   value: trial,   color: C.tan    },
+    { label: "Free",    value: free,    color: C.beige  },
   ].filter((s) => s.value > 0);
 
   const tot    = segments.reduce((s, x) => s + x.value, 0) || 1;
@@ -269,7 +280,7 @@ function PlanDonut({ free, pro, premium, trial, total }) {
     <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
       <svg viewBox="0 0 100 100" style={{ width: 90, height: 90, flexShrink: 0 }}>
         {arcs.map((s, i) => (
-          <path key={i} d={arc(CX, CY, R, s.start, s.end)} fill={s.color} opacity={0.85} />
+          <path key={i} d={arc(CX, CY, R, s.start, s.end)} fill={s.color} />
         ))}
         <circle cx={CX} cy={CY} r={24} fill={C.bg} />
         <text x={CX} y={CY - 4} textAnchor="middle" fontSize="9" fill={C.muted}>Users</text>
@@ -443,20 +454,17 @@ export default function AdminDashboard() {
   const totalPaid = (s.pro_plan ?? 0) + (s.premium_plan ?? 0);
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "'Inter',system-ui,sans-serif", paddingBottom: 80 }}>
+    <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "var(--font-geist), var(--font-inter), system-ui, sans-serif", paddingBottom: 80 }}>
       <InjectCSS />
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div style={{ borderBottom: `1px solid ${C.border}`, padding: "14px 28px",
         display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0,
-        background: "rgba(7,7,26,0.95)", backdropFilter: "blur(12px)", zIndex: 100 }}>
+        background: C.bg, zIndex: 100 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 30, height: 30, borderRadius: 9, background: "linear-gradient(135deg,#7c3aed,#06b6d4)",
-            display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ fontSize: 13, fontWeight: 900, color: "#fff" }}>I</span>
-          </div>
+          <IntellixyBrainIcon size={30} />
           <div>
-            <p style={{ fontSize: 13, fontWeight: 800, color: C.text, margin: 0 }}>Intellixy Admin</p>
+            <p style={{ fontSize: 13, fontWeight: 600, color: C.text, margin: 0 }}>Intellixy Admin</p>
             <p style={{ fontSize: 10, color: C.muted, margin: 0 }}>
               {user?.email}
               {s._cached && <span style={{ marginLeft: 6, color: C.gold }}>(cached)</span>}
@@ -472,7 +480,7 @@ export default function AdminDashboard() {
             onClick={() => loadStats(range, true)}
             disabled={refreshing}
             style={{ display: "flex", alignItems: "center", gap: 6,
-              background: "rgba(255,255,255,0.04)", border: `1px solid ${C.border}`,
+              background: C.surface, border: `1px solid ${C.border}`,
               color: refreshing ? C.muted : C.text, padding: "6px 12px", borderRadius: 8,
               fontSize: 11, fontWeight: 600, cursor: refreshing ? "not-allowed" : "pointer" }}
           >
@@ -495,7 +503,7 @@ export default function AdminDashboard() {
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between",
           flexWrap: "wrap", gap: 16, marginBottom: 28 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 900, color: C.text, margin: "0 0 4px", letterSpacing: "-0.3px" }}>
+            <h1 style={{ fontSize: 22, fontWeight: 700, color: C.text, margin: "0 0 4px", letterSpacing: "-0.3px" }}>
               Admin Dashboard
             </h1>
             <p style={{ fontSize: 12, color: C.muted, margin: 0 }}>
@@ -512,7 +520,7 @@ export default function AdminDashboard() {
                 style={{
                   padding: "6px 14px", borderRadius: 99, fontSize: 11, fontWeight: 600,
                   cursor: "pointer", border: `1px solid ${range === r.id ? C.accent : C.border}`,
-                  background: range === r.id ? "rgba(124,58,237,0.15)" : "transparent",
+                  background: range === r.id ? C.sand : "transparent",
                   color: range === r.id ? C.accent : C.muted,
                 }}>
                 {r.label}
@@ -525,10 +533,10 @@ export default function AdminDashboard() {
         <div style={{ marginBottom: 32 }}>
           <Section title="Revenue" desc="All amounts in INR (paise → ₹)" />
           <div className="adm-grid-4" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
-            <Card label="MRR (this month)"  value={mrrDisplay}  sub={s.mrr_change_pct !== null ? `${s.mrr_change_pct >= 0 ? "+" : ""}${s.mrr_change_pct}% vs last month` : "First month"} color={C.green} icon="💰" trend={s.mrr_change_pct} />
-            <Card label="Total Revenue"     value={fmtINR(s.rev_total ?? 0)} sub="All time" icon="📈" />
-            <Card label={`Revenue (${RANGES.find(r => r.id === range)?.label ?? range})`} value={fmtINR(s.rev_range ?? 0)} sub="Selected period" color={C.cyan} icon="📊" />
-            <Card label="Revenue Today"     value={fmtINR(s.rev_today ?? 0)} sub={`This week: ${fmtINR(s.rev_week ?? 0)}`} icon="⚡" />
+            <Card label="MRR (this month)"  value={mrrDisplay}  sub={s.mrr_change_pct !== null ? `${s.mrr_change_pct >= 0 ? "+" : ""}${s.mrr_change_pct}% vs last month` : "First month"} color={C.green} icon={<Wallet size={15} aria-hidden />} trend={s.mrr_change_pct} />
+            <Card label="Total Revenue"     value={fmtINR(s.rev_total ?? 0)} sub="All time" icon={<TrendingUp size={15} aria-hidden />} />
+            <Card label={`Revenue (${RANGES.find(r => r.id === range)?.label ?? range})`} value={fmtINR(s.rev_range ?? 0)} sub="Selected period" color={C.cyan} icon={<Receipt size={15} aria-hidden />} />
+            <Card label="Revenue Today"     value={fmtINR(s.rev_today ?? 0)} sub={`This week: ${fmtINR(s.rev_week ?? 0)}`} icon={<Zap size={15} aria-hidden />} />
           </div>
         </div>
 
@@ -536,10 +544,10 @@ export default function AdminDashboard() {
         <div style={{ marginBottom: 32 }}>
           <Section title="Users" />
           <div className="adm-grid-4" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
-            <Card label="Total Users"   value={fmtNum(s.total_users)} sub="All signups" icon="👥" />
-            <Card label="New Today"     value={fmtNum(s.new_today)}   sub={`This week: ${fmtNum(s.new_week)}`} color={C.blue} icon="🆕" />
-            <Card label="New This Month" value={fmtNum(s.new_month)}  sub="Signups this calendar month" color={C.purple} icon="📅" />
-            <Card label="Churn (month)" value={`${s.churn_rate ?? 0}%`} sub={`${s.churned_month ?? 0} cancellations`} color={s.churn_rate > 10 ? C.red : C.muted} icon="📉" />
+            <Card label="Total Users"   value={fmtNum(s.total_users)} sub="All signups" icon={<Users size={15} aria-hidden />} />
+            <Card label="New Today"     value={fmtNum(s.new_today)}   sub={`This week: ${fmtNum(s.new_week)}`} color={C.blue} icon={<UserPlus size={15} aria-hidden />} />
+            <Card label="New This Month" value={fmtNum(s.new_month)}  sub="Signups this calendar month" color={C.purple} icon={<CalendarDays size={15} aria-hidden />} />
+            <Card label="Churn (month)" value={`${s.churn_rate ?? 0}%`} sub={`${s.churned_month ?? 0} cancellations`} color={s.churn_rate > 10 ? C.red : C.muted} icon={<TrendingDown size={15} aria-hidden />} />
           </div>
         </div>
 
@@ -567,21 +575,21 @@ export default function AdminDashboard() {
                 ["MAU", s.mau, "Active this month",  C.accent]
               ].map(([lbl, val, desc, col]) => (
                 <div key={lbl} style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
-                  padding: "8px 10px", background: "rgba(255,255,255,0.02)", borderRadius: 8 }}>
+                  padding: "8px 10px", background: C.card, borderRadius: 8 }}>
                   <div>
                     <span style={{ fontSize: 10, fontWeight: 700, color: C.muted }}>{lbl}</span>
                     <span style={{ fontSize: 10, color: C.muted, marginLeft: 6 }}>{desc}</span>
                   </div>
-                  <span style={{ fontSize: 18, fontWeight: 900, color: col }}>{fmtNum(val)}</span>
+                  <span style={{ fontSize: 18, fontWeight: 700, color: col }}>{fmtNum(val)}</span>
                 </div>
               ))}
             </div>
 
             {/* KPI strip */}
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <Card label="Conversion Rate" value={convDisplay} sub="Free → Paid" color={C.gold} icon="🎯" />
-              <Card label="ARPU"            value={arpuDisplay} sub="Avg revenue per user (all time)" color={C.green} icon="💵" />
-              <Card label="Paying Users"    value={fmtNum(totalPaid)} sub={`Pro: ${s.pro_plan} · Premium: ${s.premium_plan} · Trial: ${s.trial_plan}`} color={C.purple} icon="⭐" />
+              <Card label="Conversion Rate" value={convDisplay} sub="Free → Paid" color={C.gold} icon={<Target size={15} aria-hidden />} />
+              <Card label="ARPU"            value={arpuDisplay} sub="Avg revenue per user (all time)" color={C.green} icon={<Banknote size={15} aria-hidden />} />
+              <Card label="Paying Users"    value={fmtNum(totalPaid)} sub={`Pro: ${s.pro_plan} · Premium: ${s.premium_plan} · Trial: ${s.trial_plan}`} color={C.purple} icon={<Star size={15} aria-hidden />} />
             </div>
           </div>
         </div>
@@ -608,12 +616,12 @@ export default function AdminDashboard() {
         <div style={{ marginBottom: 32 }}>
           <Section title="Usage & AI Costs" desc="Platform-wide usage metrics" />
           <div className="adm-grid-4" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
-            <Card label="PDFs Uploaded"   value={fmtNum(s.total_pdfs)}     sub="All time"          icon="📄" />
-            <Card label="Chats Sent"      value={fmtNum(s.total_messages)} sub="All time"          icon="💬" />
-            <Card label="AI Questions (30d)" value={fmtNum(s.ai?.questions)} sub={`${fmtK(s.ai?.tokens ?? 0)} tokens`} color={C.cyan} icon="🤖" />
+            <Card label="PDFs Uploaded"   value={fmtNum(s.total_pdfs)}     sub="All time"          icon={<FileText size={15} aria-hidden />} />
+            <Card label="Chats Sent"      value={fmtNum(s.total_messages)} sub="All time"          icon={<MessageSquare size={15} aria-hidden />} />
+            <Card label="AI Questions (30d)" value={fmtNum(s.ai?.questions)} sub={`${fmtK(s.ai?.tokens ?? 0)} tokens`} color={C.cyan} icon={<Bot size={15} aria-hidden />} />
             <Card label="AI Cost (30d)"   value={`$${(s.ai?.cost_usd ?? 0).toFixed(4)}`}
               sub={`Est. profit: ${profitDisplay}`}
-              color={s.estimated_profit_usd >= 0 ? C.green : C.red} icon="⚙️" />
+              color={s.estimated_profit_usd >= 0 ? C.green : C.red} icon={<Cpu size={15} aria-hidden />} />
           </div>
         </div>
 
@@ -624,14 +632,14 @@ export default function AdminDashboard() {
 
             {/* Coupon funnel cards */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, alignContent: "start" }}>
-              <Card label="Total Redemptions" value={fmtNum(s.coupon_redemptions)} sub="All time coupon uses" color={C.gold} icon="🏷️" />
-              <Card label="Credits Issued"    value={fmtNum(s.credits_issued)}     sub="Total credits given"  color={C.cyan} icon="🪙" />
+              <Card label="Total Redemptions" value={fmtNum(s.coupon_redemptions)} sub="All time coupon uses" color={C.gold} icon={<Tag size={15} aria-hidden />} />
+              <Card label="Credits Issued"    value={fmtNum(s.credits_issued)}     sub="Total credits given"  color={C.cyan} icon={<Coins size={15} aria-hidden />} />
               <div className="adm-card" style={{ background: C.surface, border: `1px solid ${C.border}`,
                 borderRadius: 16, padding: "14px 16px", gridColumn: "span 2" }}>
                 <p style={{ fontSize: 10, fontWeight: 700, color: C.muted, textTransform: "uppercase",
                   letterSpacing: "0.08em", margin: "0 0 10px" }}>Upgrade Funnel</p>
                 {[
-                  ["Signups", s.total_users ?? 0, "#fff"],
+                  ["Signups", s.total_users ?? 0, C.purple],
                   ["Trials",  s.trial_plan  ?? 0, C.cyan],
                   ["Paid",    totalPaid,           C.accent],
                 ].map(([lbl, val, col], i, arr) => {
@@ -642,9 +650,9 @@ export default function AdminDashboard() {
                         <span style={{ color: C.muted }}>{lbl}</span>
                         <span style={{ color: col, fontWeight: 700 }}>{fmtNum(val)} ({pct}%)</span>
                       </div>
-                      <div style={{ height: 5, borderRadius: 3, background: "rgba(255,255,255,0.05)" }}>
+                      <div style={{ height: 5, borderRadius: 3, background: C.sand }}>
                         <div style={{ height: "100%", width: `${pct}%`, background: col,
-                          borderRadius: 3, transition: "width 0.6s ease", opacity: 0.8 }} />
+                          borderRadius: 3, transition: "width 0.6s ease" }} />
                       </div>
                     </div>
                   );
@@ -722,10 +730,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* ══ FOOTER: SQL helpers ═══════════════════════════════════════════════ */}
-        <div style={{ background: "rgba(124,58,237,0.05)", border: "1px solid rgba(124,58,237,0.15)",
+        <div style={{ background: C.card, border: `1px solid ${C.border}`,
           borderRadius: 14, padding: "16px 20px" }}>
           <p style={{ fontSize: 11, fontWeight: 700, color: C.text, margin: "0 0 8px" }}>
-            📋 Recommended DB Indexes (run once in Supabase SQL Editor)
+            Recommended DB Indexes (run once in Supabase SQL Editor)
           </p>
           <pre style={{ fontSize: 10, color: C.muted, margin: 0, fontFamily: "monospace",
             whiteSpace: "pre-wrap", lineHeight: 1.7 }}>
