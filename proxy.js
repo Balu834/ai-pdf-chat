@@ -76,7 +76,8 @@ export async function proxy(request) {
       error,
     } = await supabase.auth.getUser();
 
-    if (error) {
+    // A visitor who is not signed in is the usual case here, not an error.
+    if (error && error.name !== "AuthSessionMissingError") {
       console.error("[proxy] getUser error:", error.message);
     }
 
