@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
+import "../plain-page.css";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -115,34 +117,28 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div style={s.root}>
-      <div style={s.card}>
-        <div style={s.logo}>⚡</div>
-        <h1 style={s.title}>PDF Chat</h1>
-
+    <div className="pp">
+      <a href="/" className="pp-logo">
+        <IntellixyBrainIcon size={28} />
+        Intellixy
+      </a>
+      <div className="pp-card">
         {pageState === "verifying" && (
           <>
-            <p style={s.sub}>Verifying reset link…</p>
-            <div style={s.waiting}>
-              <div style={s.spinner} />
-              <p style={s.waitingText}>Please wait</p>
-            </div>
+            <h1 className="pp-title">Verifying reset link…</h1>
+            <p className="pp-sub">Please wait</p>
+            <span className="pp-spin" />
           </>
         )}
 
         {pageState === "error" && (
           <>
-            <p style={s.sub}>Reset link expired</p>
-            <div style={s.errorBox}>
-              <span style={s.errorIcon}>⚠️</span>
-              <p style={s.errorText}>
-                {errorMsg || "This link is invalid or has expired."}<br />
-                <span style={{ opacity: 0.8 }}>Request a new one below.</span>
-              </p>
-            </div>
-            <form onSubmit={handleResend} style={s.form}>
-              <div style={s.field}>
-                <label style={s.label}>Your email address</label>
+            <h1 className="pp-title">Reset link expired</h1>
+            <p className="pp-sub">Request a new one below.</p>
+            <p className="pp-note error">{errorMsg || "This link is invalid or has expired."}</p>
+            <form onSubmit={handleResend} className="pp-form">
+              <label className="pp-label">
+                Your email address
                 <input
                   type="email"
                   value={resendEmail}
@@ -151,18 +147,16 @@ export default function ResetPasswordPage() {
                   required
                   suppressHydrationWarning
                   autoComplete="email"
-                  style={s.input}
+                  className="pp-input"
                 />
-              </div>
+              </label>
               {resendStatus && (
-                <div style={{ ...s.alert, ...(resendStatus.type === "error" ? s.alertErr : s.alertOk) }}>
-                  {resendStatus.msg}
-                </div>
+                <p className={`pp-note ${resendStatus.type === "error" ? "error" : "success"}`}>{resendStatus.msg}</p>
               )}
-              <button type="submit" disabled={resendLoading} style={{ ...s.btn, opacity: resendLoading ? 0.7 : 1 }}>
+              <button type="submit" disabled={resendLoading} className="pp-btn">
                 {resendLoading ? "Sending…" : "Send New Reset Email"}
               </button>
-              <button type="button" style={s.backLink} onClick={() => { router.push("/login"); }}>
+              <button type="button" className="pp-link" onClick={() => { router.push("/login"); }}>
                 ← Back to Sign In
               </button>
             </form>
@@ -171,10 +165,11 @@ export default function ResetPasswordPage() {
 
         {pageState === "ready" && (
           <>
-            <p style={s.sub}>Set a new password</p>
-            <form onSubmit={handleSubmit} style={s.form}>
-              <div style={s.field}>
-                <label style={s.label}>New Password</label>
+            <h1 className="pp-title">Set a new password</h1>
+            <p className="pp-sub">At least 6 characters.</p>
+            <form onSubmit={handleSubmit} className="pp-form">
+              <label className="pp-label">
+                New Password
                 <input
                   type="password"
                   value={password}
@@ -184,11 +179,11 @@ export default function ResetPasswordPage() {
                   minLength={6}
                   suppressHydrationWarning
                   autoComplete="new-password"
-                  style={s.input}
+                  className="pp-input"
                 />
-              </div>
-              <div style={s.field}>
-                <label style={s.label}>Confirm Password</label>
+              </label>
+              <label className="pp-label">
+                Confirm Password
                 <input
                   type="password"
                   value={confirm}
@@ -198,18 +193,16 @@ export default function ResetPasswordPage() {
                   minLength={6}
                   suppressHydrationWarning
                   autoComplete="new-password"
-                  style={s.input}
+                  className="pp-input"
                 />
-              </div>
+              </label>
               {status && (
-                <div style={{ ...s.alert, ...(status.type === "error" ? s.alertErr : s.alertOk) }}>
-                  {status.msg}
-                </div>
+                <p className={`pp-note ${status.type === "error" ? "error" : "success"}`}>{status.msg}</p>
               )}
-              <button type="submit" disabled={loading} style={{ ...s.btn, opacity: loading ? 0.7 : 1 }}>
+              <button type="submit" disabled={loading} className="pp-btn">
                 {loading ? "Updating…" : "Update Password"}
               </button>
-              <button type="button" style={s.backLink} onClick={() => { router.push("/login"); }}>
+              <button type="button" className="pp-link" onClick={() => { router.push("/login"); }}>
                 ← Back to Sign In
               </button>
             </form>
@@ -218,74 +211,12 @@ export default function ResetPasswordPage() {
 
         {pageState === "success" && (
           <>
-            <p style={s.sub}>Password updated!</p>
-            <div style={s.successBox}>
-              <span style={{ fontSize: 40 }}>✅</span>
-              <p style={s.successText}>Your password has been updated.<br />Redirecting to login…</p>
-            </div>
+            <div className="pp-icon ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="20 6 9 17 4 12" /></svg></div>
+            <h1 className="pp-title">Password updated!</h1>
+            <p className="pp-sub">Your password has been updated.<br />Redirecting to login…</p>
           </>
         )}
       </div>
     </div>
   );
 }
-
-const s = {
-  root: {
-    minHeight: "100vh", display: "flex",
-    alignItems: "center", justifyContent: "center",
-    background: "#f6f8fa",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    padding: 20,
-  },
-  card: {
-    background: "#fff", borderRadius: 16,
-    border: "1px solid #d0d7de",
-    padding: "36px 40px", width: "100%", maxWidth: 420,
-    boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-    textAlign: "center",
-  },
-  logo: { fontSize: 40, marginBottom: 8 },
-  title: { fontSize: 24, fontWeight: 700, color: "#24292f", margin: "0 0 4px" },
-  sub: { fontSize: 14, color: "#57606a", margin: "0 0 24px" },
-  form: { display: "flex", flexDirection: "column", gap: 16, textAlign: "left" },
-  field: { display: "flex", flexDirection: "column", gap: 6 },
-  label: { fontSize: 13, fontWeight: 600, color: "#24292f" },
-  input: {
-    padding: "10px 12px", borderRadius: 8,
-    border: "1.5px solid #d0d7de", fontSize: 14,
-    outline: "none", color: "#24292f",
-    transition: "border-color 0.15s", fontFamily: "inherit",
-  },
-  alert: { padding: "10px 14px", borderRadius: 8, border: "1px solid", fontSize: 13, lineHeight: 1.5 },
-  alertErr: { background: "#fef2f2", borderColor: "#fca5a5", color: "#dc2626" },
-  alertOk: { background: "#f0fdf4", borderColor: "#86efac", color: "#16a34a" },
-  btn: {
-    padding: "11px", background: "linear-gradient(135deg,#2563eb,#1d4ed8)",
-    border: "none", borderRadius: 10, color: "#fff",
-    fontSize: 14, fontWeight: 600, cursor: "pointer",
-    boxShadow: "0 2px 12px rgba(37,99,235,0.3)",
-    transition: "all 0.2s", marginTop: 4, fontFamily: "inherit",
-  },
-  backLink: {
-    background: "none", border: "none", padding: 0,
-    fontSize: 13, color: "#57606a", cursor: "pointer",
-    fontFamily: "inherit", textAlign: "center", textDecoration: "underline",
-  },
-  waiting: { display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "20px 0" },
-  spinner: {
-    width: 28, height: 28, borderRadius: "50%",
-    border: "3px solid #e5e7eb", borderTopColor: "#2563eb",
-    animation: "spin 0.7s linear infinite",
-  },
-  waitingText: { fontSize: 14, color: "#57606a" },
-  errorBox: {
-    background: "#fef2f2", border: "1px solid #fca5a5",
-    borderRadius: 10, padding: "16px 18px", marginBottom: 20,
-    textAlign: "left", display: "flex", gap: 12, alignItems: "flex-start",
-  },
-  errorIcon: { fontSize: 20, flexShrink: 0 },
-  errorText: { fontSize: 13, color: "#991b1b", lineHeight: 1.6, margin: 0 },
-  successBox: { display: "flex", flexDirection: "column", alignItems: "center", gap: 16, padding: "20px 0" },
-  successText: { fontSize: 14, color: "#16a34a", lineHeight: 1.6 },
-};

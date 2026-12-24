@@ -1,13 +1,13 @@
 /* ══════════════════════════════════════════════════════════════════════════
    INTELLIXY — Dashboard
    Calm warm workspace, the same look as the home page: espresso sidebar,
-   cream canvas, white cards, brown buttons, one amber "marked line" accent.
+   white canvas, bordered white cards, brown buttons, one amber "marked line" accent.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── ROOT SHELL ──────────────────────────────────────────────────────────── */
 .ds-dash {
   /* ── Calm warm theme ────────────────────────────────────────────────── */
-  --bg:             #FFF8F3;   /* cream canvas */
+  --bg:             #FFFFFF;   /* white canvas */
   --bg-secondary:   #FFFFFF;   /* cards */
   --bg-hover:       #F7E8DC;   /* sand */
   --border:         #EBDDD2;
@@ -1610,7 +1610,7 @@
 
 /* Anything that shows around the dashboard frame (for example when a phone
    page is pulled past its edge) has the dashboard's own background, not white */
-body:has(.ds-dash) { background: #FFF8F3; }
+body:has(.ds-dash) { background: #FFFFFF; }
 body:has(.ds-dash.dark) { background: #1A1310; }
 
 /* ═══ Phones and small tablets: the side menu slides in over the page ═════ */

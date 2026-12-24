@@ -1,22 +1,23 @@
+import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
+
 export const metadata = {
   title: "Privacy Policy — Intellixy",
   description: "How Intellixy collects, uses, and protects your personal data.",
 };
 
 const S = {
-  page: { background: "#07071a", minHeight: "100vh", color: "white", fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" },
-  nav: { borderBottom: "1px solid rgba(255,255,255,0.07)", padding: "0 24px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" },
-  logo: { display: "flex", alignItems: "center", gap: 10, textDecoration: "none" },
-  logoBox: { width: 30, height: 30, borderRadius: 9, background: "linear-gradient(135deg,#7c3aed,#06b6d4)", display: "flex", alignItems: "center", justifyContent: "center" },
+  page: { background: "#FFFFFF", minHeight: "100vh", color: "#101828", fontFamily: "var(--font-geist), var(--font-inter), system-ui, 'Segoe UI', sans-serif" },
+  nav: { borderBottom: "1px solid #EBDDD2", padding: "0 24px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" },
+  logo: { display: "flex", alignItems: "center", gap: 10, textDecoration: "none", fontSize: 18, fontWeight: 600, letterSpacing: "-0.02em", color: "#472A1F" },
   body: { maxWidth: 760, margin: "0 auto", padding: "64px 24px 96px" },
-  h1: { fontSize: "clamp(1.8rem,4vw,2.4rem)", fontWeight: 900, color: "white", margin: "0 0 8px", letterSpacing: "-0.5px" },
-  meta: { fontSize: 13, color: "rgba(255,255,255,0.35)", margin: "0 0 48px" },
-  h2: { fontSize: 18, fontWeight: 700, color: "white", margin: "36px 0 10px" },
-  p: { fontSize: 14, color: "rgba(255,255,255,0.55)", lineHeight: 1.8, margin: "0 0 14px" },
+  h1: { fontSize: "clamp(1.8rem,4vw,2.4rem)", fontWeight: 600, color: "#472A1F", margin: "0 0 8px", letterSpacing: "-0.5px" },
+  meta: { fontSize: 13, color: "#75675F", margin: "0 0 48px" },
+  h2: { fontSize: 18, fontWeight: 600, color: "#101828", margin: "36px 0 10px" },
+  p: { fontSize: 14, color: "#475467", lineHeight: 1.8, margin: "0 0 14px" },
   ul: { paddingLeft: 20, margin: "0 0 14px" },
-  li: { fontSize: 14, color: "rgba(255,255,255,0.55)", lineHeight: 1.8, marginBottom: 6 },
-  divider: { border: "none", borderTop: "1px solid rgba(255,255,255,0.07)", margin: "40px 0" },
-  a: { color: "#a78bfa", textDecoration: "none" },
+  li: { fontSize: 14, color: "#475467", lineHeight: 1.8, marginBottom: 6 },
+  divider: { border: "none", borderTop: "1px solid #EBDDD2", margin: "40px 0" },
+  a: { color: "#644231", textDecoration: "underline", textUnderlineOffset: 3 },
 };
 
 export default function PrivacyPolicy() {
@@ -24,10 +25,10 @@ export default function PrivacyPolicy() {
     <div style={S.page}>
       <nav style={S.nav}>
         <a href="/" style={S.logo}>
-          <div style={S.logoBox}><span style={{ fontSize: 15, fontWeight: 900, color: "white" }}>I</span></div>
-          <span style={{ fontSize: 15, fontWeight: 800, color: "white" }}>Intellixy</span>
+          <IntellixyBrainIcon size={26} />
+          Intellixy
         </a>
-        <a href="/" style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", textDecoration: "none" }}>← Back to home</a>
+        <a href="/" style={{ fontSize: 14, color: "#475467", textDecoration: "none" }}>← Back to home</a>
       </nav>
 
       <div style={S.body}>
@@ -45,11 +46,11 @@ export default function PrivacyPolicy() {
         <h2 style={S.h2}>1. Information We Collect</h2>
         <p style={S.p}>We collect the following categories of information:</p>
         <ul style={S.ul}>
-          <li style={S.li}><strong style={{ color: "white" }}>Account information</strong> — email address and password when you register.</li>
-          <li style={S.li}><strong style={{ color: "white" }}>Uploaded documents</strong> — PDF files you upload to use our service. These are stored securely and only accessible by you.</li>
-          <li style={S.li}><strong style={{ color: "white" }}>Usage data</strong> — pages visited, features used, questions asked, and timestamps.</li>
-          <li style={S.li}><strong style={{ color: "white" }}>Payment information</strong> — processed securely by Razorpay. We do not store card details on our servers.</li>
-          <li style={S.li}><strong style={{ color: "white" }}>Device/browser data</strong> — IP address, browser type, and operating system for security and analytics.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Account information</strong> — email address and password when you register.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Uploaded documents</strong> — PDF files you upload to use our service. These are stored securely and only accessible by you.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Usage data</strong> — pages visited, features used, questions asked, and timestamps.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Payment information</strong> — processed securely by Razorpay. We do not store card details on our servers.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Device/browser data</strong> — IP address, browser type, and operating system for security and analytics.</li>
         </ul>
 
         <h2 style={S.h2}>2. How We Use Your Information</h2>
@@ -70,10 +71,10 @@ export default function PrivacyPolicy() {
         <h2 style={S.h2}>4. Data Sharing</h2>
         <p style={S.p}>We do not sell your personal data. We share data only with:</p>
         <ul style={S.ul}>
-          <li style={S.li}><strong style={{ color: "white" }}>Supabase</strong> — database and storage provider.</li>
-          <li style={S.li}><strong style={{ color: "white" }}>OpenAI</strong> — AI processing of document content.</li>
-          <li style={S.li}><strong style={{ color: "white" }}>Razorpay</strong> — payment processing.</li>
-          <li style={S.li}><strong style={{ color: "white" }}>Vercel</strong> — hosting and deployment.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Supabase</strong> — database and storage provider.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>OpenAI</strong> — AI processing of document content.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Razorpay</strong> — payment processing.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Vercel</strong> — hosting and deployment.</li>
           <li style={S.li}>Law enforcement, if required by applicable law.</li>
         </ul>
 
