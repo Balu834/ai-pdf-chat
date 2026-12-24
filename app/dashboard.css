@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    INTELLIXY — Dashboard
-   Calm warm workspace, the same look as the home page: espresso sidebar,
-   white canvas, bordered white cards, brown buttons, one amber "marked line" accent.
+   Calm warm workspace: white side menu, white canvas, bordered white cards,
+   brown buttons, one amber "marked line" accent. The dark theme is warm dark brown.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── ROOT SHELL ──────────────────────────────────────────────────────────── */
@@ -39,7 +39,7 @@
   --purple-pale:    rgba(183,121,31,0.12);
   --citation-bg:    #FEF0C7;
   --mark:           #F2B95C;   /* the marked sentence on a note page */
-  --ink-dark:       #2F1F18;   /* sidebar and other dark panels */
+  --ink-dark:       #2F1F18;   /* dark panels */
   --on-dark:        #DCC6BB;   /* quiet text on dark panels */
   --sh-sm:          0 2px 8px  rgba(71,42,31,0.05);
   --sh-md:          0 6px 20px rgba(71,42,31,0.08);
@@ -868,22 +868,32 @@
   box-shadow: var(--sh-md); border-color: var(--border-strong);
 }
 
-/* Welcome banner: a dark panel with the moving wall of note pages behind it,
-   the same in the light and the dark theme */
+/* Welcome banner, with the moving wall of note pages behind it. White with
+   dark text in the light theme; a dark panel in the dark theme. */
 .ds-dash .ix-hero {
   position: relative; isolation: isolate; overflow: clip;
-  padding: 32px 36px; border: 0; background: #54443C; color: #fff;
+  padding: 32px 36px; background: #FFFFFF; border: 1px solid var(--border); color: var(--text);
 }
 .ix-hero-shade {
   position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, rgba(72,56,49,.97) 0%, rgba(72,56,49,.9) 44%, rgba(72,56,49,.5) 100%);
+  background: linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,.94) 42%, rgba(255,255,255,.4) 100%);
 }
-.ds-dash .ix-hero-eyebrow, .ds-dash .ix-hero-sub, .ds-dash .ix-hero-sync { color: var(--on-dark); }
-.ds-dash .ix-hero-greeting { font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; letter-spacing: -0.02em; color: var(--on-dark); }
-.ds-dash .ix-hero-greeting em, .ds-dash .ix-hero-sub strong, .ds-dash .ix-hero-date { color: #fff; }
+/* The wall sits 1px inside the banner, so no sliver of a page shows past the shade at its edges */
+.ds-dash .ix-hero .hm-wall { inset: 1px; }
+/* On white the pages are cream with a thin edge */
+.ds-dash .ix-hero .hm-sheet { background-color: #FFF8F3; box-shadow: inset 0 0 0 1px #EBDDD2; }
+.ds-dash .ix-hero-greeting { font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; letter-spacing: -0.02em; color: var(--text-tertiary); }
+.ds-dash .ix-hero-greeting em { color: var(--accent-dark); }
+.ds-dash .ix-hero-sub strong { color: var(--text); }
 .ix-hero-word { display: inline-block; white-space: pre; }
 .ds-dash .ix-hero-sub { font-size: 15px; max-width: 620px; }
 .ds-dash .ix-hero-live-dot { background: var(--mark); }
+
+.ds-dash.dark .ix-hero { background: #54443C; border-color: transparent; color: #fff; }
+.ds-dash.dark .ix-hero-shade { background: linear-gradient(90deg, rgba(72,56,49,.97) 0%, rgba(72,56,49,.9) 44%, rgba(72,56,49,.5) 100%); }
+.ds-dash.dark .ix-hero .hm-sheet { background-color: #F3E6DC; box-shadow: none; }
+.ds-dash.dark .ix-hero-eyebrow, .ds-dash.dark .ix-hero-sub, .ds-dash.dark .ix-hero-sync, .ds-dash.dark .ix-hero-greeting { color: var(--on-dark); }
+.ds-dash.dark .ix-hero-greeting em, .ds-dash.dark .ix-hero-sub strong, .ds-dash.dark .ix-hero-date { color: #fff; }
 
 /* The old corner glow stuck out past the banner and made the page scroll sideways */
 .ds-dash .ix-banner-glow { display: none; }
@@ -1328,63 +1338,23 @@
 .ds-dash.dark .ix-welcome-sub { color: var(--text-tertiary); }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   DARK SIDEBAR
-   The sidebar is espresso in both themes, like the first screen of the home page.
+   SIDE MENU
+   White in the light theme (the base rules near the top). In the dark theme
+   it stays the dark brown panel it was.
    ══════════════════════════════════════════════════════════════════════════ */
 
-.ds-dash .ds-sidebar {
-  background: var(--ink-dark);
-  border-right: 0;
-}
-.ds-dash .ds-logo {
-  border-bottom-color: rgba(255,255,255,0.06);
-}
-.ds-dash .ds-logo-name { color: #F8FAFC; }
-.ds-dash .ds-logo-mark {
-  background: transparent;
-  box-shadow: none;
-}
-.ds-dash .ds-plan-badge.free { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.38); }
-.ds-dash .ds-plan-badge.pro  { background: rgba(242,185,92,0.18); color: var(--mark); }
+.ds-dash .ds-logo-mark { background: transparent; box-shadow: none; }
+.ds-dash .ds-logo-name { color: var(--accent-dark); }
+.ds-dash .ds-nav-item.is-active { color: var(--accent-dark); }
+.ds-dash .ds-nav-item.is-active .ds-nav-badge { background: var(--bg-secondary); color: var(--accent-dark); }
 
-.ds-dash .ds-nav-label { color: rgba(220,198,187,0.55); }
-.ds-dash .ds-nav-item  { color: var(--on-dark); }
-.ds-dash .ds-nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.90); }
-.ds-dash .ds-nav-item.is-active {
-  background: rgba(255,255,255,0.10);
-  color: #FFFFFF;
-  font-weight: 600;
-  box-shadow: none;
-}
-.ds-dash .ds-nav-item.is-active::before { background: var(--mark); }
-.ds-dash .ds-nav-badge { background: rgba(255,255,255,0.1); color: var(--on-dark); }
-.ds-dash .ds-nav-item.is-active .ds-nav-badge { background: rgba(242,185,92,0.2); color: var(--mark); }
-
-.ds-dash .ds-sidebar-foot { border-top-color: rgba(255,255,255,0.06); }
-
-.ds-dash .ds-usage-head    { color: var(--on-dark); }
-.ds-dash .ds-usage-meta    { color: rgba(220,198,187,0.7); }
-.ds-dash .ds-usage-track   { background: rgba(255,255,255,0.12); }
-.ds-dash .ds-usage-fill    { background: var(--mark); }
-.ds-dash .ds-usage-upgrade { color: var(--mark); }
-.ds-dash .ds-sidebar .ds-upload-btn { background: #F7E8DC; color: #472A1F; }
-.ds-dash .ds-sidebar .ds-upload-btn:hover { background: #FFFFFF; color: #472A1F; }
-.ds-dash .ds-sidebar .ds-upload-error { color: #FDA29B; }
-
-.ds-dash .ds-profile:hover { background: rgba(255,255,255,0.06); }
-.ds-dash .ds-profile-name  { color: #F8FAFC; }
-.ds-dash .ds-profile-email { color: rgba(220,198,187,0.7); }
-.ds-dash .ds-profile-gear  { color: rgba(220,198,187,0.6); }
-.ds-dash .ds-avatar        { background: rgba(242,185,92,0.18); color: var(--mark); }
-.ds-dash .ds-profile-menu  {
-  background: #3D2A21;
-  border-color: rgba(255,255,255,0.12);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.30);
-}
-.ds-dash .ds-profile-menu-item       { color: rgba(255,255,255,0.80); }
-.ds-dash .ds-profile-menu-item:hover { background: rgba(255,255,255,0.07); }
-.ds-dash .ds-profile-menu-logout     { color: #F87171; }
-.ds-dash .ds-profile-menu-logout:hover { background: rgba(248,113,113,0.09); }
+.ds-dash.dark .ds-sidebar { background: var(--ink-dark); border-right: 0; scrollbar-color: rgba(255,255,255,.2) transparent; }
+.ds-dash.dark .ds-logo, .ds-dash.dark .ds-sidebar-foot { border-color: rgba(255,255,255,0.06); }
+.ds-dash.dark .ds-nav-pill { background: rgba(255,255,255,0.12); }
+.ds-dash.dark .ds-nav-pill::before { background: var(--mark); }
+.ds-dash.dark .ds-sidebar .ds-upload-btn { background: #F7E8DC; color: #472A1F; }
+.ds-dash.dark .ds-sidebar .ds-upload-btn:hover { background: #FFFFFF; color: #472A1F; }
+.ds-dash.dark .ds-sidebar .ds-upload-error { color: #FDA29B; }
 
 
 /* ── WORKSPACE TAB ────────────────────────────────────────────────────────── */
@@ -1582,24 +1552,23 @@
 .ds-dash .ix-section-title, .ds-dash .ix-card-title { font-weight: 600; }
 .ds-dash .ix-section-title { font-size: 16px; letter-spacing: -0.01em; }
 
-/* Sidebar: on short screens its scroll bar is thin and dark, not a light strip */
-.ds-dash .ds-sidebar { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+/* Sidebar: on short screens its scroll bar is thin and quiet */
+.ds-dash .ds-sidebar { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 
 /* Sidebar: the highlight slides from one item to the next */
 .ds-dash .ds-nav-item { position: relative; }
 .ds-dash .ds-nav-item.is-active { background: none; }
 .ds-dash .ds-nav-item.is-active::before { content: none; }
 .ds-nav-item > svg, .ds-nav-item > span:not(.ds-nav-pill) { position: relative; z-index: 1; }
-.ds-nav-pill { position: absolute; inset: 0; z-index: 0; border-radius: 8px; background: rgba(255,255,255,0.12); }
-.ds-nav-pill::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 2px 2px 0; background: var(--mark); }
+.ds-nav-pill { position: absolute; inset: 0; z-index: 0; border-radius: 8px; background: var(--bg-hover); }
+.ds-nav-pill::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 2px 2px 0; background: var(--accent); }
 
-/* Buttons on the dark welcome banner. Kept down here so they also win over
-   the dark theme's own button colours. */
-.ds-dash .ix-hero .ix-btn-primary { background: #F7E8DC; color: #472A1F; }
-.ds-dash .ix-hero .ix-btn-primary:hover { background: #FFFFFF; color: #472A1F; }
-.ds-dash .ix-hero .ix-btn-secondary { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.3); color: #fff; }
-.ds-dash .ix-hero .ix-btn-secondary:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.5); color: #fff; }
-.ds-dash .ix-hero .ix-hero-upgrade-link { color: var(--mark); }
+/* Buttons on the dark theme's welcome banner */
+.ds-dash.dark .ix-hero .ix-btn-primary { background: #F7E8DC; color: #472A1F; }
+.ds-dash.dark .ix-hero .ix-btn-primary:hover { background: #FFFFFF; color: #472A1F; }
+.ds-dash.dark .ix-hero .ix-btn-secondary { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.3); color: #fff; }
+.ds-dash.dark .ix-hero .ix-btn-secondary:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.5); color: #fff; }
+.ds-dash.dark .ix-hero .ix-hero-upgrade-link { color: var(--mark); }
 
 /* Small hover movements */
 .ix-template-cta svg, .ix-section-action, .ix-doc-open-btn svg { transition: transform .2s ease; }
