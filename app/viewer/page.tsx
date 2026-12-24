@@ -912,7 +912,7 @@ function ViewerContent() {
 
         {/* Files toggle */}
         <button
-          className={`vw-topbar-btn${showFiles ? " vw-topbar-btn-active" : ""}`}
+          className={`vw-topbar-btn vw-files-toggle${showFiles ? " vw-topbar-btn-active" : ""}`}
           onClick={() => setShowFiles(v => !v)}
           title="Toggle files panel"
         >

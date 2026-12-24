@@ -200,7 +200,7 @@ body:has(.vw-root.dark) { background: #1A1310; }
 }
 .pvw-error-icon   { color: var(--text-3); margin-bottom: 4px; }
 .pvw-error-title  { font-size: 15px; font-weight: 700; color: var(--text); }
-.pvw-error-detail { font-size: 12px; color: var(--text-3); max-width: 280px; line-height: 1.55; }
+.pvw-error-detail { font-size: 12px; color: var(--text-3); max-width: 280px; line-height: 1.55; overflow-wrap: anywhere; }
 .pvw-retry-btn {
   padding: 9px 20px; border-radius: 8px;
   background: var(--accent); color: var(--accent-fg);
@@ -583,22 +583,28 @@ body:has(.vw-root.dark) { background: #1A1310; }
 }
 .vw-right-tabs {
   display: flex; align-items: center; gap: 2px;
-  padding: 8px 10px 0;
+  padding: 8px 0 0 10px;
   border-bottom: 1px solid var(--border); flex-shrink: 0;
+  overflow-x: auto; scrollbar-width: none;
 }
+.vw-right-tabs::-webkit-scrollbar { display: none; }
 .vw-right-tab {
   display: flex; align-items: center; gap: 5px;
   padding: 7px 12px; border-radius: 7px 7px 0 0; border: none;
   background: none; font-size: 12px; font-weight: 600; color: var(--text-2);
   cursor: pointer; transition: background .12s, color .12s;
   border-bottom: 2px solid transparent; margin-bottom: -1px;
+  flex-shrink: 0; white-space: nowrap;
 }
 .vw-right-tab:hover { color: var(--text); }
 .vw-right-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* Stays in view while the tabs scroll under it */
 .vw-right-close {
-  margin-left: auto; width: 26px; height: 26px; border-radius: 6px;
+  position: sticky; right: 0; z-index: 1; flex-shrink: 0; align-self: stretch;
+  margin-left: auto; width: 38px;
   display: flex; align-items: center; justify-content: center;
-  background: none; border: none; color: var(--text-3); cursor: pointer;
+  background: var(--bg); border: none; border-left: 1px solid var(--border);
+  color: var(--text-3); cursor: pointer;
   transition: background .12s, color .12s;
 }
 .vw-right-close:hover { background: var(--bg-2); color: var(--text); }
@@ -689,23 +695,33 @@ body:has(.vw-root.dark) { background: #1A1310; }
 
 /* ── MOBILE ──────────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-  /* Hide PDF panel on mobile — chat-only mode */
-  .vw-pdf-panel { display: none; }
-  .vw-files-panel { display: none; }
-  .vw-right-panel { display: none; }
+  /* One thing at a time on a phone: the chat, or the PDF ("View PDF"), or a
+     tool panel (Quiz, Cards, Tutor and the rest) laid over them. The files
+     list stays off; documents are switched from the dashboard. */
+  .vw-files-panel, .vw-files-toggle { display: none; }
+  .vw-center { flex-direction: column; }
+  .vw-pdf-panel { border-right: none; }
+  .vw-center:not(.vw-center-chat-only) .vw-chat-panel { display: none; }
 
   /* Chat takes full screen */
   .vw-chat-panel {
     width: 100% !important; max-width: 100% !important;
+    flex: 1; min-height: 0;
     position: static; transform: none;
     border-left: none;
   }
-  .vw-center { flex-direction: column; }
 
-  /* Topbar — hide non-essential buttons, keep title */
-  .vw-topbar { padding: 0 12px; gap: 6px; }
-  .vw-topbar-actions { gap: 4px; }
-  .vw-topbar-btn { padding: 0 8px; height: 28px; font-size: 11px; }
+  /* Tool panel covers the screen below the top bar */
+  .vw-panels { position: relative; }
+  .vw-right-panel { position: absolute; inset: 0; z-index: 5; width: auto; border-left: none; }
+
+  /* Top bar: swipe sideways to reach every button. The study tools come first. */
+  .vw-topbar { padding: 0 12px; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .vw-topbar::-webkit-scrollbar { display: none; }
+  .vw-topbar-title { display: none; }
+  .vw-topbar-actions { gap: 4px; margin-left: 0; }
+  .vw-topbar-btn { padding: 0 8px; height: 28px; font-size: 11px; flex-shrink: 0; white-space: nowrap; }
+  .vw-quiz-btn, .vw-cards-btn, .vw-tutor-btn { order: -1; }
 
   /* Input area — full width comfortable */
   .ch-input-area { padding: 8px 12px 14px; }
