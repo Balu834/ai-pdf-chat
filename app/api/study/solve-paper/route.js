@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
+import { findReadableDocument } from "@/lib/document-access";
 import { solveLimiter } from "@/lib/rate-limit";
 import { handleSolve } from "@/lib/solve-paper-server";
 
@@ -27,8 +28,7 @@ export async function POST(req) {
     }
 
     const admin = getAdminClient();
-    const { data: doc } = await admin.from("documents").select("id, file_name, file_url")
-      .eq("id", body.documentId).eq("user_id", user.id).maybeSingle();
+    const doc = await findReadableDocument(user.id, { id: body.documentId });
     if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     return await handleSolve({ doc, admin, body });

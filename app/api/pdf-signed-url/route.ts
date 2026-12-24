@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
+import { findReadableDocument, pdfSource } from "@/lib/document-access";
 
 export async function GET(req: Request) {
   try {
@@ -13,15 +14,9 @@ export async function GET(req: Request) {
     const fileUrl = searchParams.get("fileUrl");
     if (!fileUrl) return NextResponse.json({ error: "Missing fileUrl" }, { status: 400 });
 
-    // Verify ownership
-    const { data: doc, error: docError } = await supabase
-      .from("documents")
-      .select("id, file_name")
-      .eq("file_url", fileUrl)
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (docError || !doc) {
+    // The caller's own document, or one shared with their Team workspace
+    const doc = await findReadableDocument(user.id, { fileUrl });
+    if (!doc) {
       return NextResponse.json({ error: "Document not found" }, { status: 404 });
     }
 
@@ -29,8 +24,9 @@ export async function GET(req: Request) {
     // Public URL format:  https://<project>.supabase.co/storage/v1/object/public/<bucket>/<path>
     // Signed URL format:  https://<project>.supabase.co/storage/v1/object/sign/<bucket>/<path>
     let signedUrl = fileUrl; // safe fallback (works if bucket is public)
+    const source = pdfSource(doc, supabase, fileUrl);
     try {
-      const parsed = new URL(fileUrl);
+      const parsed = new URL(source.url);
       const m = parsed.pathname.match(
         /\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+)/
       );
@@ -38,7 +34,7 @@ export async function GET(req: Request) {
         const bucket = m[1];
         // Strip any existing query string from the path
         const filePath = decodeURIComponent(m[2].split("?")[0]);
-        const { data: signed, error: signError } = await supabase.storage
+        const { data: signed, error: signError } = await source.storage
           .from(bucket)
           .createSignedUrl(filePath, 3600); // 1-hour URL
         if (!signError && signed?.signedUrl) {

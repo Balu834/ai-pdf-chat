@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
+import { findReadableDocuments } from "@/lib/document-access";
 import { getOpenAI } from "@/lib/openai-client";
 import { checkQuestionLimit, recordQuestion } from "@/lib/limits";
 
@@ -57,14 +58,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "Maximum 10 documents per query" }, { status: 400 });
     }
 
-    // Verify all docs belong to this user
-    const { data: userDocs, error: docsError } = await supabase
-      .from("documents")
-      .select("id, file_name")
-      .in("id", documentIds)
-      .eq("user_id", user.id);
+    // Keep the caller's own documents and those shared with their Team workspace
+    const userDocs = await findReadableDocuments(user.id, documentIds);
 
-    if (docsError || !userDocs?.length) {
+    if (!userDocs.length) {
       return NextResponse.json({ error: "Documents not found" }, { status: 404 });
     }
 

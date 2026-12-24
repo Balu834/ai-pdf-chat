@@ -1438,6 +1438,12 @@
 }
 .ix-ws-member-email { font-size: 13px; font-weight: 500; color: var(--text); }
 .ix-ws-member-joined { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+.ix-ws-doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-ws-share-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 18px; border-top: 1px solid var(--border);
+}
+.ix-ws-share-row .ix-ws-role-select { flex: 1 1 200px; min-width: 0; }
 .ix-ws-remove-btn {
   margin-left: auto; flex-shrink: 0;
   width: 30px; height: 30px; border-radius: 8px;
@@ -1651,7 +1657,6 @@ body:has(.ds-dash.dark) { background: #1A1310; }
 .ds-dash .ix-bill-plan ul { list-style: none; margin: 18px 0 22px; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .ds-dash .ix-bill-plan li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); }
 .ds-dash .ix-bill-plan li svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
-.ds-dash .ix-bill-plan li.soon, .ds-dash .ix-bill-plan li.soon svg { color: var(--text-tertiary); }
 .ds-dash .ix-bill-plan .ix-banner-cta { width: 100%; justify-content: center; }
 .ds-dash .ix-bill-here {
   margin: 0; padding: 9px 12px; text-align: center; font-size: 13px; font-weight: 500;

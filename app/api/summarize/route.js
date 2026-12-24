@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
 import { isProActive } from "@/lib/user-plan";
+import { findReadableDocument, pdfSource } from "@/lib/document-access";
 
 const SSE_HEADERS = {
   "Content-Type": "text/event-stream; charset=utf-8",
@@ -83,12 +84,7 @@ export async function POST(req) {
     if (!PROMPTS[type]) return NextResponse.json({ error: "Invalid summary type" }, { status: 400 });
 
     // Fetch up to top-40 chunks (best coverage for summarization)
-    const { data: doc } = await supabase
-      .from("documents")
-      .select("id, file_name")
-      .eq("file_url", fileUrl)
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const doc = await findReadableDocument(user.id, { fileUrl });
 
     let context = "";
 
@@ -115,22 +111,23 @@ export async function POST(req) {
       if (!isPro) {
         return NextResponse.json({ error: "Pro required for summarization without embeddings." }, { status: 403 });
       }
-      // Only the caller's own document, read through the storage client. The
+      // Only a document the caller may read, through the storage client. The
       // "pdfs" bucket is private, so fetching the stored public URL would 400,
       // and an unchecked fetch let any Pro user summarize any URL they pasted.
       if (!doc?.id) {
         return NextResponse.json({ error: "Document not found." }, { status: 404 });
       }
+      const source = pdfSource(doc, supabase, fileUrl);
       let storagePath = null;
       try {
-        const m = new URL(fileUrl).pathname.match(/\/object\/(?:public|sign|authenticated)\/pdfs\/(.+)$/);
+        const m = new URL(source.url).pathname.match(/\/object\/(?:public|sign|authenticated)\/pdfs\/(.+)$/);
         if (m) storagePath = decodeURIComponent(m[1]).split("?")[0];
       } catch { /* invalid URL */ }
       if (!storagePath) {
         return NextResponse.json({ error: "Invalid file URL." }, { status: 400 });
       }
       try {
-        const { data: blob, error: dlError } = await supabase.storage.from("pdfs").download(storagePath);
+        const { data: blob, error: dlError } = await source.storage.from("pdfs").download(storagePath);
         if (dlError) console.warn("[SUMMARIZE] Storage download failed:", dlError.message);
         if (blob) {
           const buf = Buffer.from(await blob.arrayBuffer());

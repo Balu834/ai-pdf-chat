@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getOpenAI } from "@/lib/openai-client";
 import { createClient } from "@/lib/supabase-server-client";
+import { getAdminClient } from "@/lib/admin-client";
+import { findReadableDocuments } from "@/lib/document-access";
 
 export const maxDuration = 60;
 
@@ -36,14 +38,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "Select two different documents" }, { status: 400 });
     }
 
-    // Verify ownership of both docs
-    const { data: docs, error: docsError } = await supabase
-      .from("documents")
-      .select("id, file_name, file_url")
-      .in("id", [doc1Id, doc2Id])
-      .eq("user_id", user.id);
+    // Each must be the caller's own or shared with their Team workspace
+    const docs = await findReadableDocuments(user.id, [doc1Id, doc2Id]);
 
-    if (docsError || !docs || docs.length < 2) {
+    if (docs.length < 2) {
       return NextResponse.json({ error: "Documents not found or access denied" }, { status: 404 });
     }
 
@@ -52,8 +50,8 @@ export async function POST(req) {
 
     // Download full text of both documents (not RAG — redline needs complete coverage)
     const [text1, text2] = await Promise.all([
-      getFullText(supabase, doc1.file_url),
-      getFullText(supabase, doc2.file_url),
+      getFullText(doc1.shared ? getAdminClient() : supabase, doc1.file_url),
+      getFullText(doc2.shared ? getAdminClient() : supabase, doc2.file_url),
     ]);
 
     if (!text1 && !text2) {

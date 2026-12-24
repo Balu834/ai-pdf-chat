@@ -68,13 +68,13 @@ export async function POST(req, { params }) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.originutech.in";
     const inviteUrl = `${appUrl}/invite/${invite.token}`;
 
-    // Send email non-blocking
-    if (email) {
-      sendWorkspaceInviteEmail(email, workspace?.name || "a workspace", inviteUrl).catch(() => {});
-    }
+    // Wait for the answer, so the screen says "emailed" only when the email really went.
+    const emailSent = email
+      ? await sendWorkspaceInviteEmail(email, workspace?.name || "a workspace", inviteUrl).catch(() => false)
+      : false;
 
     logAudit(id, user.id, "invite_sent", null, { email: email || null, role });
-    return NextResponse.json({ ...invite, url: inviteUrl }, { status: 201 });
+    return NextResponse.json({ ...invite, url: inviteUrl, emailSent }, { status: 201 });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 403 });
   }

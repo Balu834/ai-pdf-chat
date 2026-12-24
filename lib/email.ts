@@ -304,25 +304,28 @@ export async function sendLimitReachedEmail(
 
 // ─── Workspace invite ─────────────────────────────────────────────────────────
 
+/** Returns true only when the email service accepted the email. */
 export async function sendWorkspaceInviteEmail(
   to:            string,
   workspaceName: string,
   inviteUrl:     string
-): Promise<void> {
-  await sendEmail({
+): Promise<boolean> {
+  // The name is typed by a user and goes into an email to someone else.
+  const name = workspaceName.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  return sendEmail({
     to,
     subject: `You've been invited to join ${workspaceName} on Intellixy`,
     html: emailWrap(`
-      <h1 style="font-size:21px;font-weight:800;margin:0 0 12px;">You're invited! 🎉</h1>
+      <h1 style="font-size:21px;font-weight:800;margin:0 0 12px;">You're invited</h1>
       <p style="color:#a0a0b8;line-height:1.7;margin:0 0 20px;">
-        Someone invited you to collaborate in <strong style="color:#f0f0f8;">${workspaceName}</strong> on Intellixy — the AI PDF chat platform.
+        You have been invited to join <strong style="color:#f0f0f8;">${name}</strong> on Intellixy, where you ask questions to your PDFs and get answers with page numbers.
       </p>
       <div style="background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:12px;padding:16px 20px;margin-bottom:24px;">
-        <p style="margin:0;font-size:13px;color:#c4b5fd;font-weight:600;">What you can do in the workspace:</p>
+        <p style="margin:0;font-size:13px;color:#c4b5fd;font-weight:600;">When the workspace is on the Team plan, you get:</p>
         <ul style="margin:8px 0 0;padding:0 0 0 18px;color:#a0a0b8;font-size:13px;line-height:1.9;">
-          <li>Chat with shared PDF documents</li>
-          <li>Collaborate with teammates in real time</li>
-          <li>Share AI insights across your team</li>
+          <li>Unlimited PDFs and questions</li>
+          <li>The PDFs your team shares, to read and ask questions on</li>
+          <li>Your own chats, which stay private to you</li>
         </ul>
       </div>
       ${emailCTA(inviteUrl, "Accept invitation →")}

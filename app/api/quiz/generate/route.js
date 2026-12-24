@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
+import { findReadableDocument, pdfSource } from "@/lib/document-access";
 import { checkStudyLimit, recordStudySet, STUDY_LIMIT_MESSAGE } from "@/lib/limits";
 
 export const maxDuration = 60;
@@ -24,12 +25,7 @@ export async function POST(req) {
     const safeCount = Math.min(Math.max(parseInt(count) || 10, 5), 15);
 
     // Verify ownership
-    const { data: doc } = await supabase
-      .from("documents")
-      .select("id")
-      .eq("id", documentId)
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const doc = await findReadableDocument(user.id, { id: documentId });
     if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     // Fetch context via RAG chunks
@@ -52,10 +48,11 @@ export async function POST(req) {
     // Fallback: parse PDF directly
     if (!context) {
       try {
-        const urlObj = new URL(fileUrl);
+        const source = pdfSource(doc, supabase, fileUrl);
+        const urlObj = new URL(source.url);
         const pathMatch = urlObj.pathname.match(/\/object\/public\/pdfs\/(.+)$/);
         if (pathMatch) {
-          const { data: blob } = await supabase.storage.from("pdfs").download(pathMatch[1]);
+          const { data: blob } = await source.storage.from("pdfs").download(pathMatch[1]);
           if (blob) {
             const pdfParse = (await import("pdf-parse")).default;
             const buf = Buffer.from(await blob.arrayBuffer());

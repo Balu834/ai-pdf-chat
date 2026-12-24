@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import {
   Users, UserPlus, CheckCircle2, Trash2, X,
   Link2, Crown, Shield, AlertCircle, Plus, Clock, ChevronDown, ChevronUp,
+  FileText, Share2,
 } from "lucide-react";
 import { TEAM_SEATS } from "@/lib/team-seats";
 
@@ -48,10 +49,24 @@ interface AuditEntry {
   created_at: string;
 }
 
+/** A PDF shared with the workspace. */
+interface SharedDoc {
+  id: string;
+  file_name: string;
+  file_url: string;
+  created_at: string;
+  user_id: string;
+  mine: boolean;
+}
+
 interface WorkspaceTabProps {
   userId: string;
   /** Starts the Team plan payment. */
   onUpgrade?: () => void;
+  /** The signed-in user's own PDFs, to pick one to share. */
+  docs?: { id: string; file_name: string }[];
+  /** Opens a PDF in the reading screen. */
+  onOpenDoc?: (fileUrl: string) => void;
 }
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.com";
@@ -87,6 +102,8 @@ function auditLabel(entry: AuditEntry): string {
     case "member_join":       return `${actor} joined the workspace`;
     case "role_change":       return `${actor} changed a member's role to ${entry.meta.role}`;
     case "member_remove":     return `${actor} removed a member`;
+    case "document_shared":   return `${actor} shared "${entry.meta.name}"`;
+    case "document_unshared": return `${actor} stopped sharing "${entry.meta.name}"`;
     default:                  return `${actor} performed: ${entry.action}`;
   }
 }
@@ -99,7 +116,7 @@ function daysUntil(iso: string) {
   return `Expires in ${d}d`;
 }
 
-export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
+export default function WorkspaceTab({ userId, onUpgrade, docs = [], onOpenDoc }: WorkspaceTabProps) {
   const [workspaces,  setWorkspaces]  = useState<Workspace[] | null>(null);
   const [members,     setMembers]     = useState<Member[]>([]);
   const [invites,     setInvites]     = useState<Invite[]>([]);
@@ -118,11 +135,17 @@ export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
   const [auditLog,    setAuditLog]    = useState<AuditEntry[]>([]);
   const [auditLoad,   setAuditLoad]   = useState(false);
   const [showAudit,   setShowAudit]   = useState(false);
+  const [sharedDocs,  setSharedDocs]  = useState<SharedDoc[]>([]);
+  const [shareId,     setShareId]     = useState("");
+  const [sharing,     setSharing]     = useState(false);
+  const [shareErr,    setShareErr]    = useState<string | null>(null);
+  const [unsharing,   setUnsharing]   = useState<string | null>(null);
 
   const ws        = workspaces?.[0] ?? null;
   const myRole    = ws?.role ?? "member";
   const canManage = myRole === "owner" || myRole === "admin";
   const isFull    = members.length >= TEAM_SEATS;
+  const shareable = docs.filter(d => !sharedDocs.some(s => s.id === d.id));
 
   const loadWorkspaces = useCallback(async () => {
     setLoading(true);
@@ -138,12 +161,15 @@ export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
   }, []);
 
   const loadDetails = useCallback(async (wsId: string, isManager: boolean) => {
-    const [mRes, iRes] = await Promise.all([
+    const [mRes, iRes, dRes] = await Promise.all([
       fetch(`/api/workspaces/${wsId}/members`, { credentials: "include" }),
       isManager
         ? fetch(`/api/workspaces/${wsId}/invite`, { credentials: "include" })
         : Promise.resolve(null),
+      fetch(`/api/workspaces/${wsId}/documents`, { credentials: "include" }),
     ]);
+    const dData = await dRes.json();
+    setSharedDocs(Array.isArray(dData) ? dData : []);
     const mData = await mRes.json();
     setMembers(Array.isArray(mData) ? mData : []);
     if (iRes) {
@@ -193,7 +219,12 @@ export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
       setInvites(prev => [data, ...prev]);
       const url = data.url || `${APP_URL}/invite/${data.token}`;
       navigator.clipboard.writeText(url).catch(() => {});
-      setSendOk(inviteEmail.trim() ? `Invite link copied. Send it to ${inviteEmail.trim()}.` : "Invite link copied!");
+      const to = inviteEmail.trim();
+      setSendOk(
+        !to ? "Invite link copied!"
+          : data.emailSent ? `Invite emailed to ${to}. The link is copied too.`
+          : `Invite link copied. Send it to ${to}.`
+      );
       setInviteEmail("");
       setTimeout(() => setSendOk(null), 3500);
     } catch {
@@ -247,6 +278,43 @@ export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
     finally { setRevoking(null); }
   }
 
+  async function handleShareDoc() {
+    if (!ws || !shareId) return;
+    setSharing(true); setShareErr(null);
+    try {
+      const res  = await fetch(`/api/workspaces/${ws.id}/documents`, {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ documentId: shareId }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setShareErr(data.error || "Could not share this PDF."); return; }
+      setSharedDocs(prev => [data, ...prev.filter(d => d.id !== data.id)]);
+      setShareId("");
+    } catch {
+      setShareErr("Network error. Please try again.");
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function handleUnshareDoc(docId: string) {
+    if (!ws || !confirm("Stop sharing this PDF with the workspace?")) return;
+    setUnsharing(docId); setShareErr(null);
+    try {
+      const res = await fetch(
+        `/api/workspaces/${ws.id}/documents?documentId=${docId}`,
+        { method: "DELETE", credentials: "include" },
+      );
+      if (res.ok) setSharedDocs(prev => prev.filter(d => d.id !== docId));
+      else setShareErr((await res.json().catch(() => ({}))).error || "Could not stop sharing.");
+    } catch {
+      setShareErr("Network error. Please try again.");
+    } finally {
+      setUnsharing(null);
+    }
+  }
+
   async function handleToggleAudit() {
     if (!ws) return;
     setShowAudit(prev => !prev);
@@ -292,13 +360,13 @@ export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
         <div>
           <p>
             {ws?.teamActive ? (
-              <><strong>Team plan is on.</strong> Everyone in this workspace has unlimited PDFs and questions.</>
+              <><strong>Team plan is on.</strong> Everyone in this workspace has unlimited PDFs and questions, and can share PDFs with the team.</>
             ) : ws ? (
-              <><strong>This workspace is not on the Team plan yet.</strong> When {myRole === "owner" ? "you upgrade" : "the owner upgrades"} to Team, everyone here gets unlimited PDFs and questions.</>
+              <><strong>This workspace is not on the Team plan yet.</strong> When {myRole === "owner" ? "you upgrade" : "the owner upgrades"} to Team, everyone here gets unlimited PDFs and questions, and can share PDFs with the team.</>
             ) : (
               <><strong>Team plan.</strong> One plan covers up to {TEAM_SEATS} people: you and everyone you invite get unlimited PDFs and questions.</>
             )}
-            {" "}A workspace holds up to {TEAM_SEATS} people. Shared documents are coming soon.
+            {" "}A workspace holds up to {TEAM_SEATS} people.
           </p>
           {ws && !ws.teamActive && myRole === "owner" && onUpgrade && (
             <button className="ix-ws-invite-btn" onClick={onUpgrade} style={{ marginTop: 10 }}>
@@ -416,6 +484,84 @@ export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
               })
             )}
           </div>
+
+          {/* ── Shared PDFs (Team plan) ── */}
+          {ws.teamActive && (
+            <div className="ix-ws-members">
+              <div className="ix-ws-members-head">
+                <span className="ix-section-title" style={{ fontSize: 13 }}>
+                  <FileText size={14} /> Shared PDFs
+                </span>
+                <span style={{ fontSize: 12, color: "var(--text-tertiary)" }}>
+                  {sharedDocs.length}
+                </span>
+              </div>
+
+              {sharedDocs.length === 0 ? (
+                <div style={{ padding: "22px 18px", textAlign: "center", color: "var(--text-tertiary)", fontSize: 13, lineHeight: 1.6 }}>
+                  No shared PDFs yet. Share one and everyone in this workspace can read it and ask questions.
+                  {docs.length === 0 && " Upload a PDF in Documents first."}
+                </div>
+              ) : (
+                sharedDocs.map(d => {
+                  const sharer = d.mine
+                    ? "you"
+                    : members.find(m => m.user_id === d.user_id)?.email?.split("@")[0] ?? "a teammate";
+                  return (
+                    <div key={d.id} className="ix-ws-member-row">
+                      <div className="ix-ws-member-av"><FileText size={14} /></div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="ix-ws-member-email ix-ws-doc-name" title={d.file_name}>
+                          {d.file_name.replace(/\.pdf$/i, "")}
+                        </div>
+                        <div className="ix-ws-member-joined">Shared by {sharer}</div>
+                      </div>
+                      <button className="ix-ws-copy-btn" onClick={() => onOpenDoc?.(d.file_url)}>
+                        Open
+                      </button>
+                      {(d.mine || canManage) && (
+                        <button
+                          className="ix-ws-remove-btn"
+                          onClick={() => handleUnshareDoc(d.id)}
+                          disabled={unsharing === d.id}
+                          title="Stop sharing"
+                        >
+                          {unsharing === d.id ? "…" : <X size={13} />}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+
+              {shareable.length > 0 && (
+                <div className="ix-ws-share-row">
+                  <select
+                    className="ix-ws-role-select"
+                    value={shareId}
+                    onChange={e => setShareId(e.target.value)}
+                    aria-label="Choose one of your PDFs to share"
+                  >
+                    <option value="">Choose one of your PDFs</option>
+                    {shareable.map(d => (
+                      <option key={d.id} value={d.id}>{d.file_name.replace(/\.pdf$/i, "")}</option>
+                    ))}
+                  </select>
+                  <button
+                    className="ix-ws-invite-btn"
+                    onClick={handleShareDoc}
+                    disabled={!shareId || sharing}
+                  >
+                    <Share2 size={13} />
+                    {sharing ? "Sharing…" : "Share with team"}
+                  </button>
+                </div>
+              )}
+              {shareErr && (
+                <p style={{ fontSize: 12, color: "var(--red)", margin: 0, padding: "0 18px 12px" }}>{shareErr}</p>
+              )}
+            </div>
+          )}
 
           {/* ── Invite section (owners & admins only) ── */}
           {canManage && (
