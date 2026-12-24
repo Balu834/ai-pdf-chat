@@ -1249,8 +1249,8 @@ function ViewerContent() {
                               onClick={() => { setTargetPage(s.page); if (!showPreview) setShowPreview(true); }}
                               style={{
                                 display: "inline-flex", alignItems: "center", gap: 4,
-                                padding: "3px 9px", borderRadius: 99, border: "1px solid rgba(99,102,241,0.4)",
-                                background: "rgba(99,102,241,0.1)", color: "rgba(165,180,252,0.9)",
+                                padding: "3px 9px", borderRadius: 99, border: "1px solid var(--border-md)",
+                                background: "var(--accent-pale)", color: "var(--accent)",
                                 fontSize: 11, fontWeight: 600, cursor: "pointer",
                               }}
                               title={`Jump to page ${s.page}`}
@@ -1272,8 +1272,8 @@ function ViewerContent() {
                               key={i}
                               style={{
                                 display: "inline-flex", alignItems: "center", gap: 4,
-                                padding: "3px 9px", borderRadius: 99, border: "1px solid rgba(99,102,241,0.35)",
-                                background: "rgba(99,102,241,0.08)", color: "rgba(165,180,252,0.85)",
+                                padding: "3px 9px", borderRadius: 99, border: "1px solid var(--border-md)",
+                                background: "var(--accent-pale)", color: "var(--accent)",
                                 fontSize: 11, fontWeight: 600,
                               }}
                             >
@@ -1358,19 +1358,19 @@ function ViewerContent() {
               )}
 
               {limitExceeded && (
-                <div style={{ margin: "4px 0", padding: "16px", borderRadius: 14, background: "linear-gradient(135deg,#FFFBF0,#FFF3DC)", border: "1.5px solid rgba(245,158,11,0.35)", display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ margin: "4px 0", padding: "16px", borderRadius: 14, background: "var(--bg-3)", border: "1px solid var(--border-md)", display: "flex", flexDirection: "column", gap: 10 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <span style={{ fontSize: 20 }}>🚀</span>
                     <div>
-                      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "#92400E" }}>You&apos;ve used all your free questions</p>
-                      <p style={{ margin: 0, fontSize: 12, color: "#B45309", marginTop: 2 }}>Upgrade to Pro for unlimited AI questions, OCR &amp; more.</p>
+                      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "var(--text)" }}>You&apos;ve used all your free questions</p>
+                      <p style={{ margin: 0, fontSize: 12, color: "var(--text-2)", marginTop: 2 }}>Upgrade to Pro for unlimited AI questions, OCR &amp; more.</p>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <a href="/login?upgrade=1" style={{ flex: 1, padding: "9px 14px", borderRadius: 9, background: "linear-gradient(135deg,#F59E0B,#F97316)", color: "#0A0A0A", fontSize: 13, fontWeight: 700, textDecoration: "none", textAlign: "center" }}>
+                    <a href="/login?upgrade=1" style={{ flex: 1, padding: "9px 14px", borderRadius: 8, background: "var(--accent)", color: "var(--accent-fg)", fontSize: 13, fontWeight: 600, textDecoration: "none", textAlign: "center" }}>
                       Upgrade to Pro →
                     </a>
-                    <button onClick={() => setLimitExceeded(false)} style={{ padding: "9px 12px", borderRadius: 9, background: "none", border: "1px solid rgba(245,158,11,0.30)", color: "#B45309", fontSize: 12, cursor: "pointer", fontWeight: 500 }}>
+                    <button onClick={() => setLimitExceeded(false)} style={{ padding: "9px 12px", borderRadius: 8, background: "none", border: "1px solid var(--border-md)", color: "var(--text-2)", fontSize: 12, cursor: "pointer", fontWeight: 500 }}>
                       Dismiss
                     </button>
                   </div>
@@ -1453,8 +1453,8 @@ function ViewerContent() {
                   }}
                   style={{
                     padding: "4px 10px", borderRadius: 99, fontSize: 11, fontWeight: 600, cursor: "pointer",
-                    border: "1px solid rgba(99,102,241,0.35)", background: "rgba(99,102,241,0.08)",
-                    color: "rgba(165,180,252,0.85)", transition: "all 0.15s",
+                    border: "1px solid var(--border-md)", background: "var(--accent-pale)",
+                    color: "var(--accent)", transition: "all 0.15s",
                   }}
                 >
                   {label}
@@ -1466,11 +1466,11 @@ function ViewerContent() {
             {summaryOpen && (
               <div style={{
                 margin: "8px 16px", borderRadius: 10, padding: "12px 14px",
-                background: "var(--surface-2, rgba(255,255,255,0.04))",
-                border: "1px solid rgba(99,102,241,0.2)", maxHeight: 320, overflowY: "auto",
+                background: "var(--bg-2)",
+                border: "1px solid var(--border-md)", maxHeight: 320, overflowY: "auto",
               }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "rgba(165,180,252,0.9)" }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)" }}>
                     {summaryType === "executive" ? "Executive Summary" : summaryType === "insights" ? "Key Insights" : summaryType === "actions" ? "Action Items" : "Simple Explanation"}
                   </span>
                   <button onClick={() => setSummaryOpen(false)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-3)", fontSize: 16, lineHeight: 1 }}>×</button>
@@ -1482,7 +1482,7 @@ function ViewerContent() {
                   <div style={{ color: "#f87171", fontSize: 12 }}>{summaryError}</div>
                 )}
                 {summaryText && (
-                  <div style={{ fontSize: 13, color: "var(--text-1)", lineHeight: 1.65 }}>
+                  <div style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.65 }}>
                     {renderMarkdown(summaryText)}
                     {summaryLoading && <span className="ch-cursor" />}
                   </div>
@@ -1494,9 +1494,9 @@ function ViewerContent() {
             {multiMode && (
               <div style={{
                 margin: "6px 16px 2px", padding: "10px 12px", borderRadius: 10,
-                border: "1px solid rgba(99,102,241,0.3)", background: "rgba(99,102,241,0.06)",
+                border: "1px solid var(--border-md)", background: "var(--accent-pale)",
               }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(165,180,252,0.9)", marginBottom: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "var(--accent)", marginBottom: 8 }}>
                   Select documents to query ({selectedDocIds.length} selected)
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -1511,9 +1511,9 @@ function ViewerContent() {
                         style={{
                           display: "inline-flex", alignItems: "center", gap: 5,
                           padding: "4px 10px", borderRadius: 99, fontSize: 11, fontWeight: 500, cursor: "pointer",
-                          border: selected ? "1px solid rgba(99,102,241,0.7)" : "1px solid rgba(255,255,255,0.1)",
-                          background: selected ? "rgba(99,102,241,0.2)" : "rgba(255,255,255,0.04)",
-                          color: selected ? "rgba(165,180,252,1)" : "var(--text-2)",
+                          border: selected ? "1px solid var(--accent)" : "1px solid var(--border)",
+                          background: selected ? "var(--accent-pale)" : "var(--bg-2)",
+                          color: selected ? "var(--accent)" : "var(--text-2)",
                           transition: "all 0.15s",
                         }}
                       >
@@ -1558,7 +1558,7 @@ function ViewerContent() {
                     className="ch-explain-btn"
                     onClick={() => pickAnswerLang(code)}
                     aria-pressed={answerLang === code}
-                    style={answerLang === code ? { background: "var(--accent, #1e5bd6)", color: "#fff", borderColor: "transparent" } : undefined}
+                    style={answerLang === code ? { background: "var(--accent)", color: "var(--accent-fg)", borderColor: "transparent" } : undefined}
                   >
                     {label}
                   </button>
@@ -1604,7 +1604,7 @@ function ViewerContent() {
                 {/* Send button */}
                 <button className="ch-send-btn" onClick={() => send()} disabled={streaming || !input.trim()} aria-label="Send">
                   {streaming ? (
-                    <div style={{ width: 14, height: 14, border: "2.5px solid rgba(255,255,255,.4)", borderTopColor: "#fff", borderRadius: "50%", animation: "pvw-spin .7s linear infinite" }} />
+                    <div style={{ width: 14, height: 14, border: "2.5px solid color-mix(in srgb, currentColor 40%, transparent)", borderTopColor: "currentColor", borderRadius: "50%", animation: "pvw-spin .7s linear infinite" }} />
                   ) : (
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="22" y1="2" x2="11" y2="13"/>
@@ -1912,7 +1912,7 @@ function ViewerContent() {
                     disabled={tutorLoading || !tutorInput.trim()}
                   >
                     {tutorLoading
-                      ? <div style={{ width: 13, height: 13, border: "2px solid rgba(255,255,255,.4)", borderTopColor: "#fff", borderRadius: "50%", animation: "pvw-spin .7s linear infinite" }}/>
+                      ? <div style={{ width: 13, height: 13, border: "2px solid color-mix(in srgb, currentColor 40%, transparent)", borderTopColor: "currentColor", borderRadius: "50%", animation: "pvw-spin .7s linear infinite" }}/>
                       : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                     }
                   </button>
