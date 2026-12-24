@@ -4,7 +4,7 @@
   background: var(--bg-secondary); border: 1px solid var(--border);
   border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
 }
-.ds-dash.dark .ct-card { background: #0D0D10; border-color: rgba(255,255,255,0.09); }
+.ds-dash.dark .ct-card { background: var(--bg); }
 .ct-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .ct-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .ct-tab {
@@ -13,9 +13,8 @@
   background: var(--bg); color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .ct-tab.on { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
-.ds-dash.dark .ct-tab.on { background: #F1F5F9; color: #0D0D10; }
 .ct-ico { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.ct-ico-mindmap { background: #F97316; } .ct-ico-formulas { background: #3B82F6; } .ct-ico-questions { background: #8B5CF6; } .ct-ico-competency { background: #10B981; }
+.ct-ico-mindmap { background: #D9822B; } .ct-ico-formulas { background: #8A5A44; } .ct-ico-questions { background: #B7791F; } .ct-ico-competency { background: #10B981; }
 .ct-select {
   max-width: 280px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border-strong);
   background: var(--bg); color: var(--text); font-size: 13px;
@@ -30,17 +29,15 @@
 .ct-empty > div:last-child { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .ct-empty-title { font-size: 15px; font-weight: 700; color: var(--text); }
 .ct-hero-art { flex: none; width: 132px; height: 96px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
-.ct-art-mindmap { background: rgba(249,115,22,.10); color: #F97316; }
-.ct-art-formulas { background: rgba(59,130,246,.10); color: #3B82F6; }
-.ct-art-questions { background: rgba(139,92,246,.10); color: #8B5CF6; }
+.ct-art-mindmap { background: rgba(217,130,43,.12); color: #D9822B; }
+.ct-art-formulas { background: rgba(138,90,68,.12); color: #8A5A44; }
+.ct-art-questions { background: rgba(183,121,31,.12); color: #B7791F; }
 .ct-art-competency { background: rgba(16,185,129,.10); color: #10B981; }
 
 /* Mind map */
 .ct-map-svg { width: 100%; height: auto; display: block; }
 .ct-map-center { fill: var(--accent); }
-.ds-dash.dark .ct-map-center { fill: #F1F5F9; }
 .ct-map-center-text { fill: var(--accent-fg); font-size: 16px; font-weight: 800; font-family: inherit; }
-.ds-dash.dark .ct-map-center-text { fill: #0D0D10; }
 .ct-map-node { fill: var(--bg); stroke-width: 1.5; }
 .ct-map-title { fill: var(--text); font-size: 14px; font-weight: 700; font-family: inherit; }
 .ct-map-kid { fill: var(--text-secondary); font-size: 12.5px; font-family: inherit; }

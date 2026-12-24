@@ -1,0 +1,30 @@
+/* The moving wall of note pages and the typed line (NoteWall.tsx).
+   Used on the home page, the sign-in page and the dashboard. */
+
+.hm-wall { position: absolute; inset: 0; z-index: -2; overflow: hidden; perspective: 1200px; }
+.hm-wall-plane {
+  position: absolute; left: 50%; top: 50%; width: 2340px; height: 1500px; margin: -760px 0 0 -1170px;
+  display: grid; grid-template-columns: repeat(9, 1fr); align-items: start; gap: 30px;
+  transform: rotateX(46deg) rotateZ(-13deg);
+}
+/* A smaller wall for short panels, so whole pages stay in view. */
+.hm-wall-sm .hm-wall-plane { transform: rotateX(46deg) rotateZ(-13deg) scale(.5); }
+.hm-wall-col { display: flex; flex-direction: column; gap: 30px; padding-bottom: 30px; animation: hm-drift 90s linear infinite; }
+.hm-wall-col:nth-child(even) { animation-direction: reverse; animation-duration: 108s; }
+.hm-wall-col:nth-child(3n) { animation-duration: 124s; }
+@keyframes hm-drift { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.hm-sheet { /* a page of notes with no words on it: ruled lines and one marked sentence */
+  position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 10px; background-color: #F3E6DC;
+  background-image: repeating-linear-gradient(transparent 0 20px, rgba(85,54,40,.24) 20px 22px);
+  background-size: 74% 82%; background-position: 50% 62%; background-repeat: no-repeat;
+}
+.hm-sheet i { position: absolute; left: 13%; width: 58%; height: 8.5%; border-radius: 4px; background: #F2B95C; }
+
+.hm-ask-lead { color: #DCC6BB; }
+.hm-caret { display: inline-block; width: .07em; min-width: 3px; height: 1em; margin-left: .07em; vertical-align: -0.14em; background: #A8765F; animation: hm-blink 1s steps(1) infinite; }
+@keyframes hm-blink { 50% { opacity: 0; } }
+.hm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-wall-col, .hm-caret { animation: none; }
+}
