@@ -7,6 +7,7 @@ import { chatLimiter } from "@/lib/rate-limit";
 import { languageInstruction, normaliseLang } from "@/lib/study-ai";
 import { logUsage } from "@/lib/credits";
 import { withErrorHandler } from "@/lib/with-error-handler";
+import { findReadableDocument, pdfSource } from "@/lib/document-access";
 
 const TOP_K = 5;
 const MAX_CONTEXT = 3000;
@@ -294,15 +295,10 @@ export async function POST(req) {
     let ragContext = null;
     let ragDocId = null;
     let ragSourcePages = [];
+    // The caller's own document, or one shared with their Team workspace
+    const doc = await findReadableDocument(user.id, { fileUrl });
     try {
-      const { data: doc, error: docError } = await supabase
-        .from("documents")
-        .select("id")
-        .eq("file_url", fileUrl)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      console.log("[CHAT] Document lookup:", doc?.id ?? "NOT FOUND", docError?.message ?? "");
+      console.log("[CHAT] Document lookup:", doc?.id ?? "NOT FOUND");
 
       if (doc?.id) {
         ragDocId = doc.id;
@@ -381,12 +377,13 @@ export async function POST(req) {
 
     // Try 1: Supabase storage client (handles private buckets)
     try {
-      const urlObj = new URL(fileUrl);
+      const source = pdfSource(doc, supabase, fileUrl);
+      const urlObj = new URL(source.url);
       // Match both /object/public/pdfs/ and /object/sign/pdfs/ patterns
       const pathMatch = urlObj.pathname.match(/\/object\/(?:public|sign)\/pdfs\/(.+)$/);
       if (pathMatch) {
         const storagePath = decodeURIComponent(pathMatch[1]).split("?")[0];
-        const { data: blob, error: dlError } = await supabase.storage
+        const { data: blob, error: dlError } = await source.storage
           .from("pdfs")
           .download(storagePath);
         if (!dlError && blob) {

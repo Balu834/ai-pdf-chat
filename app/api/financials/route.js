@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { getOpenAI } from "@/lib/openai-client";
+import { findReadableDocument, pdfSource } from "@/lib/document-access";
 
 export const maxDuration = 60;
 
@@ -14,6 +15,7 @@ export async function GET(req) {
     const { searchParams } = new URL(req.url);
     const documentId = searchParams.get("documentId");
     if (!documentId) return NextResponse.json(null);
+    if (!(await findReadableDocument(user.id, { id: documentId }))) return NextResponse.json(null);
 
     const { data } = await getAdminClient()
       .from("financial_extracts")
@@ -38,13 +40,8 @@ export async function POST(req) {
       return NextResponse.json({ error: "documentId and fileUrl required" }, { status: 400 });
     }
 
-    // Verify ownership
-    const { data: doc } = await getAdminClient()
-      .from("documents")
-      .select("id")
-      .eq("id", documentId)
-      .eq("user_id", user.id)
-      .maybeSingle();
+    // The caller's own document, or one shared with their Team workspace
+    const doc = await findReadableDocument(user.id, { id: documentId });
     if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     // Return cached result
@@ -75,10 +72,11 @@ export async function POST(req) {
     // Fallback: download and parse PDF
     if (!context) {
       try {
-        const urlObj = new URL(fileUrl);
+        const source = pdfSource(doc, supabase, fileUrl);
+        const urlObj = new URL(source.url);
         const pathMatch = urlObj.pathname.match(/\/object\/public\/pdfs\/(.+)$/);
         if (pathMatch) {
-          const { data: blob } = await supabase.storage.from("pdfs").download(pathMatch[1]);
+          const { data: blob } = await source.storage.from("pdfs").download(pathMatch[1]);
           if (blob) {
             const pdfParse = (await import("pdf-parse")).default;
             const buf = Buffer.from(await blob.arrayBuffer());

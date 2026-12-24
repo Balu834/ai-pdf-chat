@@ -34,6 +34,10 @@ interface Doc {
   file_url: string;
   created_at: string;
 }
+/** A PDF a teammate shared with this user's Team workspace. */
+interface SharedDoc extends Doc {
+  workspace_name?: string;
+}
 interface Usage {
   pdfs: number;
   questions: number;
@@ -77,13 +81,14 @@ const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transi
    TAB CONTENT — rendered for every tab except "overview"
    ════════════════════════════════════════════════════════════════════════════ */
 function TabContent({
-  tab, user, docs, plan, planTier, teamCover, subscriptionCancelled, usage, uploading, deleting,
+  tab, user, docs, sharedDocs, plan, planTier, teamCover, subscriptionCancelled, usage, uploading, deleting,
   menuOpenId, setMenuOpenId, handleOpenDoc, handleDownloadDoc, handleDeleteDoc, onUpload,
   inviteCopied, handleCopyInvite, onTabChange, onUpgrade,
 }: {
   tab: import("@/app/components/dashboard/Sidebar").DashTab;
   user: User | null;
   docs: { id: string; file_name: string; file_url: string; created_at: string }[];
+  sharedDocs: SharedDoc[];
   plan: "free" | "pro";
   planTier: "free" | "pro" | "team";
   teamCover: string | null;
@@ -187,6 +192,39 @@ function TabContent({
             })}
           </motion.div>
         )}
+        {sharedDocs.length > 0 && (
+          <>
+            <div className="ix-doc-section-head">
+              <div className="ix-section-title"><Users size={16} /> Shared with your team ({sharedDocs.length})</div>
+            </div>
+            <div className="ix-doc-grid">
+              {sharedDocs.map(doc => {
+                const cleanName = doc.file_name.replace(/\.pdf$/i, "");
+                return (
+                  <div key={doc.id} className="ix-doc-card">
+                    <div className="ix-doc-thumb" style={{ height: 80 }}>
+                      <div className="ix-doc-thumb-icon"><FileText size={20} /></div>
+                      <span className="ix-doc-badge read">Shared</span>
+                    </div>
+                    <div className="ix-doc-body">
+                      <div className="ix-doc-name" title={cleanName}>{cleanName}</div>
+                      <div className="ix-doc-meta">
+                        <span>{doc.workspace_name}</span>
+                      </div>
+                    </div>
+                    <div className="ix-doc-footer">
+                      <div className="ix-doc-actions">
+                        <button className="ix-doc-open-btn" onClick={() => handleOpenDoc(doc.file_url)}>
+                          <ExternalLink size={11} /> Open
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
       </motion.div>
     );
   }
@@ -287,7 +325,7 @@ function TabContent({
           {([
             { id: "free", name: "Free", price: "₹0", per: "forever", items: ["10 PDFs, up to 100 pages each", "50 questions", "5 flashcard sets and quizzes", "Page numbers on every answer"] },
             { id: "pro", name: "Pro", price: "₹299", per: "per month", strip: "For daily study", items: ["Unlimited PDFs, up to 500 pages each", "Unlimited questions", "Unlimited flashcards and quizzes", "Page numbers on every answer"] },
-            { id: "team", name: "Team", price: "₹999", per: "per month", items: [`Everything in Pro for up to ${TEAM_SEATS} people`, "Team workspace: invite people with a link", "Member and Admin roles, activity log"], soon: "Shared documents: coming soon" },
+            { id: "team", name: "Team", price: "₹999", per: "per month", items: [`Everything in Pro for up to ${TEAM_SEATS} people`, "Team workspace: invite people with a link", "Share PDFs with your team", "Member and Admin roles, activity log"] },
           ] as const).map((p, i) => {
             const current = tier === p.id;
             const canBuy = p.id !== "free" && !current && !(tier === "team" && p.id === "pro");
@@ -300,7 +338,6 @@ function TabContent({
                   <p className="ix-bill-price">{p.price}<span>{p.per}</span></p>
                   <ul>
                     {p.items.map((it) => <li key={it}><Check size={15} aria-hidden /> {it}</li>)}
-                    {"soon" in p && <li className="soon"><Clock size={15} aria-hidden /> {p.soon}</li>}
                   </ul>
                   {canBuy ? (
                     <button className={`ix-banner-cta${p.id === "pro" ? "" : " alt"}`} onClick={() => onUpgrade(p.id as "pro" | "team")} style={{ cursor: "pointer" }}>
@@ -321,7 +358,7 @@ function TabContent({
 
   /* ── Members tab ───────────────────────────────────────────── */
   if (tab === "members") {
-    return <WorkspaceTab userId={user?.id ?? ""} onUpgrade={() => onUpgrade("team")} />;
+    return <WorkspaceTab userId={user?.id ?? ""} onUpgrade={() => onUpgrade("team")} docs={docs} onOpenDoc={handleOpenDoc} />;
   }
 
   /* ── Conversations tab ─────────────────────────────────────── */
@@ -899,6 +936,7 @@ export default function DashboardPage() {
   const [user,                  setUser]                 = useState<User | null>(null);
   const [loading,               setLoading]              = useState(true);
   const [docs,                  setDocs]                 = useState<Doc[]>([]);
+  const [sharedDocs,            setSharedDocs]           = useState<SharedDoc[]>([]);
   const [docsLoaded,            setDocsLoaded]           = useState(false);
   const [ownPlan,               setPlan]                 = useState<"free" | "pro">("free");
   const [ownTier,               setPlanTier]             = useState<"free" | "pro" | "team">("free");
@@ -1017,6 +1055,11 @@ export default function DashboardPage() {
       setUser(user);
       setLoading(false);
       fetchDocs(user.id);
+      // PDFs teammates shared with this user's Team workspace (empty for everyone else)
+      fetch("/api/docs?only=shared", { credentials: "include" })
+        .then(r => r.json())
+        .then(d => setSharedDocs(Array.isArray(d) ? d : []))
+        .catch(() => {});
       fetchPlan(user.id);
       try { if (!localStorage.getItem("ix_onboarded")) { setShowOnboarding(true); } } catch {}
       fetchUsage().then(() => setLastSync(new Date()));
@@ -1663,6 +1706,7 @@ export default function DashboardPage() {
                 tab={activeTab}
                 user={user}
                 docs={docs}
+                sharedDocs={sharedDocs}
                 handleDownloadDoc={handleDownloadDoc}
                 plan={plan}
                 planTier={planTier}

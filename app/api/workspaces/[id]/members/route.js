@@ -119,6 +119,14 @@ export async function DELETE(req, { params }) {
       .eq("workspace_id", id);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Their documents stop being shared with a workspace they are no longer in.
+    await getAdminClient()
+      .from("documents")
+      .update({ shared_with_workspace_id: null })
+      .eq("user_id", target.user_id)
+      .eq("shared_with_workspace_id", id);
+
     logAudit(id, user.id, "member_remove", target.user_id);
     return NextResponse.json({ success: true });
   } catch (err) {

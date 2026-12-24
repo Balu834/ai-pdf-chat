@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
+import { findReadableDocument } from "@/lib/document-access";
 import { askJson, languageInstruction, normaliseLang } from "@/lib/study-ai";
 import { studyLimiter } from "@/lib/rate-limit";
 
@@ -148,7 +149,7 @@ export async function POST(req) {
     if (!rl.ok) return NextResponse.json({ error: "You've used a lot of study tools this hour. Try again a little later." }, { status: 429 });
 
     const admin = getAdminClient();
-    const { data: doc } = await admin.from("documents").select("id, file_name").eq("id", documentId).eq("user_id", user.id).maybeSingle();
+    const doc = await findReadableDocument(user.id, { id: documentId });
     if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     const { data: chunks } = await admin.from("document_chunks").select("content, page_number").eq("document_id", documentId).limit(600);

@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
+import { getAdminClient } from "@/lib/admin-client";
+import { findReadableDocument, pdfSource } from "@/lib/document-access";
+
+// Insights are saved once per document. The database lets only the document's
+// owner read and write them, so for a teammate's shared document the server
+// does it, after the access check.
+const insightsStore = (doc, supabase) => (doc.shared ? getAdminClient() : supabase);
 
 // PDF parsing + OpenAI can exceed the default 10s limit on Vercel Hobby.
 export const maxDuration = 60;
@@ -15,7 +22,10 @@ export async function GET(req) {
     const documentId = searchParams.get("documentId");
     if (!documentId) return NextResponse.json(null);
 
-    const { data, error } = await supabase
+    const doc = await findReadableDocument(user.id, { id: documentId });
+    if (!doc) return NextResponse.json(null);
+
+    const { data, error } = await insightsStore(doc, supabase)
       .from("insights")
       .select("summary, key_points, suggested_questions")
       .eq("document_id", documentId)
@@ -42,17 +52,12 @@ export async function POST(req) {
       return NextResponse.json({ error: "documentId and fileUrl required" }, { status: 400 });
     }
 
-    // Verify ownership
-    const { data: doc } = await supabase
-      .from("documents")
-      .select("id")
-      .eq("id", documentId)
-      .eq("user_id", user.id)
-      .maybeSingle();
+    // The caller's own document, or one shared with their Team workspace
+    const doc = await findReadableDocument(user.id, { id: documentId });
     if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     // Return cached insights if they exist
-    const { data: existing } = await supabase
+    const { data: existing } = await insightsStore(doc, supabase)
       .from("insights")
       .select("summary, key_points, suggested_questions")
       .eq("document_id", documentId)
@@ -79,10 +84,11 @@ export async function POST(req) {
     // Fallback: download PDF
     if (!context) {
       try {
-        const urlObj = new URL(fileUrl);
+        const source = pdfSource(doc, supabase, fileUrl);
+        const urlObj = new URL(source.url);
         const pathMatch = urlObj.pathname.match(/\/object\/public\/pdfs\/(.+)$/);
         if (pathMatch) {
-          const { data: blob } = await supabase.storage.from("pdfs").download(pathMatch[1]);
+          const { data: blob } = await source.storage.from("pdfs").download(pathMatch[1]);
           if (blob) {
             const pdfParse = (await import("pdf-parse")).default;
             const buf = Buffer.from(await blob.arrayBuffer());
@@ -122,7 +128,7 @@ export async function POST(req) {
     const parsed = JSON.parse(completion.choices[0].message.content);
 
     // Store insights (upsert in case of retry)
-    await supabase.from("insights").upsert({
+    await insightsStore(doc, supabase).from("insights").upsert({
       document_id: documentId,
       summary: parsed.summary || "",
       key_points: parsed.key_points || [],
