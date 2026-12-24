@@ -1,34 +1,38 @@
 /* ══════════════════════════════════════════════════════════════════════════════
-   VIEWER — Premium AI PDF Reader
-   Pure white + black palette — premium SaaS design.
+   VIEWER: the reading screen
+   Same calm warm look as the site and the dashboard: cream canvas, white
+   panels, brown accent.
    ══════════════════════════════════════════════════════════════════════════════ */
 
 .vw-root {
-  --accent:      #F59E0B;
-  --accent-dark: #D97706;
-  --accent-pale: rgba(245,158,11,0.10);
-  --accent-ring: rgba(245,158,11,0.28);
-  --bg:          #FFFFFF;
-  --bg-2:        #F9F9F9;
-  --bg-3:        #F0F0F0;
-  --text:        #0A0A0A;
-  --text-2:      #5F6368;
-  --text-3:      #9AA0A6;
-  --border:      #EAEAEA;
-  --border-md:   #D4D4D8;
-  --shadow-sm:   0 1px 3px rgba(0,0,0,0.04);
-  --shadow:      0 4px 16px rgba(0,0,0,0.06);
-  --shadow-lg:   0 16px 48px rgba(0,0,0,0.10);
+  --accent:      #644231;   /* cocoa */
+  --accent-dark: #472A1F;   /* espresso */
+  --accent-fg:   #FFFFFF;   /* text on an accent button */
+  --accent-pale: #F7E8DC;   /* sand: active and highlighted states */
+  --accent-ring: rgba(100,66,49,0.30);
+  --bg:          #FFFFFF;   /* panels */
+  --bg-2:        #FFF8F3;   /* cream */
+  --bg-3:        #F7E8DC;   /* sand */
+  --text:        #101828;
+  --text-2:      #475467;
+  --text-3:      #75675F;
+  --border:      #EBDDD2;
+  --border-md:   #D9C4B6;
+  --shadow-sm:   0 1px 3px rgba(71,42,31,0.05);
+  --shadow:      0 4px 16px rgba(71,42,31,0.08);
+  --shadow-lg:   0 16px 48px rgba(71,42,31,0.12);
 
   display: flex;
   flex-direction: column;
   height: 100vh; height: 100dvh;
   background: var(--bg-2);
-  font-family: var(--font-inter, system-ui, sans-serif);
+  font-family: var(--font-geist), var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   color: var(--text);
 }
+body:has(.vw-root) { background: #FFF8F3; }
+body:has(.vw-root.dark) { background: #1A1310; }
 
 /* ── TOP BAR ─────────────────────────────────────────────────────────────── */
 .vw-topbar {
@@ -107,7 +111,7 @@
   background: var(--accent-pale); color: var(--accent);
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 4px;
-  box-shadow: 0 0 0 8px rgba(0,0,0,.05);
+  box-shadow: 0 0 0 8px var(--bg-2);
 }
 .vw-no-url-title {
   font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -.3px;
@@ -117,15 +121,13 @@
 }
 .vw-no-url-btn {
   margin-top: 8px; padding: 10px 24px; border-radius: 9px;
-  background: var(--accent); color: #fff;
+  background: var(--accent); color: var(--accent-fg);
   font-size: 13.5px; font-weight: 600; border: none; cursor: pointer;
-  transition: background .15s, transform .15s, box-shadow .15s;
-  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  transition: background .15s, transform .15s;
 }
 .vw-no-url-btn:hover {
   background: var(--accent-dark);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0,0,0,.32);
 }
 
 /* ── PDF VIEWER COMPONENT ────────────────────────────────────────────────── */
@@ -187,7 +189,7 @@
 }
 .pvw-skeleton-line {
   height: 11px; border-radius: 4px;
-  background: linear-gradient(90deg, #f0f0f2 25%, #e4e4e8 50%, #f0f0f2 75%);
+  background: linear-gradient(90deg, var(--bg-3) 25%, var(--border) 50%, var(--bg-3) 75%);
   background-size: 200% 100%;
   animation: pvw-shimmer 1.6s ease infinite;
 }
@@ -201,7 +203,7 @@
 .pvw-error-detail { font-size: 12px; color: var(--text-3); max-width: 280px; line-height: 1.55; }
 .pvw-retry-btn {
   padding: 9px 20px; border-radius: 8px;
-  background: var(--accent); color: #fff;
+  background: var(--accent); color: var(--accent-fg);
   font-size: 13px; font-weight: 600; border: none; cursor: pointer;
   transition: background .15s; margin-top: 4px;
 }
@@ -280,7 +282,7 @@
   background: var(--accent-pale); color: var(--accent);
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 6px;
-  box-shadow: 0 0 0 8px rgba(0,0,0,.05);
+  box-shadow: 0 0 0 8px var(--bg-2);
 }
 .ch-empty-title {
   font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.2px;
@@ -305,15 +307,15 @@
   padding: 11px 14px; border-radius: 14px;
 }
 
-/* User bubble — amber */
+/* User bubble: brown */
 .ch-msg-user .ch-bubble {
-  background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
-  color: #0A0A0A;
+  background: var(--accent);
+  color: var(--accent-fg);
   border-radius: 14px 14px 4px 14px;
   align-self: flex-end; max-width: 88%;
-  box-shadow: 0 2px 10px rgba(245,158,11,.35);
   font-weight: 500;
 }
+.ch-msg-user .ch-bubble strong { color: inherit; }
 
 /* AI bubble — light */
 .ch-msg-ai .ch-bubble {
@@ -332,10 +334,10 @@
   font-size: 0.87em; font-family: ui-monospace, monospace;
 }
 .ch-msg-user .ch-bubble code {
-  background: rgba(0,0,0,.12); color: #0A0A0A;
+  background: color-mix(in srgb, var(--accent-fg) 18%, transparent); color: var(--accent-fg);
 }
 .ch-bubble pre {
-  background: #1a1a1a; color: #e8e8e8;
+  background: #2F1F18; color: #F6EDE7;
   border-radius: 8px; padding: 12px 14px;
   overflow-x: auto; font-size: 12px; margin: 8px 0;
   font-family: ui-monospace, monospace;
@@ -356,7 +358,7 @@
   display: flex; align-items: flex-start; gap: 7px;
   margin-top: 10px; padding: 8px 10px; border-radius: 8px;
   background: var(--accent-pale);
-  border: 1px solid rgba(0,0,0,.16);
+  border: 1px solid var(--border-md);
   font-size: 11.5px; color: var(--accent-dark);
   line-height: 1.5; font-family: ui-monospace, monospace;
 }
@@ -417,8 +419,8 @@
   transition: border-color .15s, box-shadow .15s, background .15s;
 }
 .ch-input-row:focus-within {
-  border-color: rgba(245,158,11,.50);
-  box-shadow: 0 0 0 3px rgba(245,158,11,.10);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-pale);
   background: var(--bg);
 }
 .ch-textarea {
@@ -457,17 +459,15 @@
 /* ── SEND BUTTON ─────────────────────────────────────────────────────────── */
 .ch-send-btn {
   width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
-  background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
-  color: #0A0A0A;
+  background: var(--accent);
+  color: var(--accent-fg);
   border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 2px 8px rgba(245,158,11,.40);
-  transition: opacity .15s, transform .12s, box-shadow .15s;
+  transition: background .15s, transform .12s;
 }
 .ch-send-btn:hover:not(:disabled) {
-  opacity: 0.92;
+  background: var(--accent-dark);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(245,158,11,.55);
 }
 .ch-send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
 
@@ -673,7 +673,7 @@
 .vw-compare-input:focus { border-color: var(--accent-ring); background: var(--bg); }
 .vw-compare-btn {
   padding: 9px 16px; border-radius: 8px; border: none;
-  background: var(--accent); color: #fff;
+  background: var(--accent); color: var(--accent-fg);
   font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
   transition: background .15s, transform .15s;
 }
@@ -782,12 +782,11 @@
 .vw-quiz-generate-btn {
   width: 100%; padding: 11px 16px; border-radius: 10px; cursor: pointer;
   font-size: 13.5px; font-weight: 700;
-  background: var(--accent); color: #0A0806; border: none;
+  background: var(--accent); color: var(--accent-fg); border: none;
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  transition: background .15s, transform .1s, box-shadow .15s;
-  box-shadow: 0 2px 8px rgba(0,0,0,.30);
+  transition: background .15s, transform .1s;
 }
-.vw-quiz-generate-btn:hover { background: var(--accent-dark); box-shadow: 0 4px 14px rgba(0,0,0,.40); }
+.vw-quiz-generate-btn:hover { background: var(--accent-dark); }
 .vw-quiz-generate-btn:active { transform: scale(.98); }
 
 /* ── QUIZ QUESTIONS ──────────────────────────────────────────────────────── */
@@ -859,9 +858,8 @@
 .vw-quiz-submit-btn {
   width: 100%; padding: 11px; border-radius: 10px; cursor: pointer;
   font-size: 13px; font-weight: 700; border: none;
-  background: var(--accent); color: #0A0806;
+  background: var(--accent); color: var(--accent-fg);
   transition: background .15s, opacity .15s;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
 .vw-quiz-submit-btn:disabled { opacity: .45; cursor: not-allowed; }
 .vw-quiz-submit-btn:hover:not(:disabled) { background: var(--accent-dark); }
@@ -871,12 +869,12 @@
   border: 1.5px solid var(--accent); background: var(--accent-pale); color: var(--accent-dark);
   transition: background .15s;
 }
-.vw-quiz-retry-btn:hover { background: var(--accent); color: #0A0806; }
+.vw-quiz-retry-btn:hover { background: var(--accent); color: var(--accent-fg); }
 
 /* ── FLASHCARD TOPBAR BUTTON ─────────────────────────────────────────────── */
-.vw-cards-btn { color: #8B5CF6 !important; }
+.vw-cards-btn { color: var(--accent) !important; }
 .vw-cards-btn:hover, .vw-cards-btn.vw-topbar-btn-active {
-  background: rgba(139,92,246,.10) !important; color: #7C3AED !important;
+  background: var(--accent-pale) !important; color: var(--accent-dark) !important;
 }
 
 /* ── FLASHCARD MODE TOGGLE ───────────────────────────────────────────────── */
@@ -994,8 +992,8 @@
 .fc-rate-again:hover { background: rgba(239,68,68,.20); }
 .fc-rate-hard  { background: rgba(234,179,8,.12);   border-color: rgba(234,179,8,.25);  color: #ca8a04; }
 .fc-rate-hard:hover  { background: rgba(234,179,8,.22); }
-.fc-rate-good  { background: rgba(59,130,246,.12);  border-color: rgba(59,130,246,.25); color: #2563eb; }
-.fc-rate-good:hover  { background: rgba(59,130,246,.20); }
+.fc-rate-good  { background: var(--accent-pale);  border-color: var(--accent-ring); color: var(--accent); }
+.fc-rate-good:hover  { background: var(--bg-3); }
 .fc-rate-easy  { background: rgba(34,197,94,.12);   border-color: rgba(34,197,94,.25);  color: #16a34a; }
 .fc-rate-easy:hover  { background: rgba(34,197,94,.20); }
 
@@ -1047,8 +1045,8 @@
   color: var(--text-3); transition: background .15s, color .15s;
 }
 .tutor-tts-toggle.on {
-  background: rgba(0,0,0,.15); border-color: rgba(0,0,0,.4);
-  color: #0A0A0A;
+  background: var(--accent-pale); border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Messages area */
@@ -1088,7 +1086,7 @@
   background: var(--bg-2); border: 1px solid var(--border); border-bottom-left-radius: 4px;
 }
 .tutor-msg-user .tutor-msg-bubble {
-  background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%); color: #0A0A0A;
+  background: var(--accent); color: var(--accent-fg);
   border-bottom-right-radius: 4px;
 }
 
@@ -1109,13 +1107,13 @@
   color: var(--text); font-size: 13px; font-family: inherit; outline: none;
   transition: border-color .15s;
 }
-.tutor-input:focus { border-color: rgba(0,0,0,.45); }
+.tutor-input:focus { border-color: var(--accent); }
 .tutor-input::placeholder { color: var(--text-3); }
 .tutor-input:disabled { opacity: .5; }
 .tutor-send-btn {
   width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%); color: #0A0A0A; cursor: pointer; border: none;
+  background: var(--accent); color: var(--accent-fg); cursor: pointer; border: none;
   transition: opacity .15s, transform .1s;
 }
 .tutor-send-btn:disabled { opacity: .4; cursor: default; }
@@ -1139,14 +1137,19 @@
    DARK MODE
    ══════════════════════════════════════════════════════════════════════════ */
 .vw-root.dark {
-  --bg:       #0D0D10;
-  --bg-2:     #111116;
-  --bg-3:     #17171E;
-  --text:     #F1F5F9;
-  --text-2:   #CBD5E1;
-  --text-3:   #64748B;
-  --border:   rgba(255,255,255,0.08);
-  --border-md:rgba(255,255,255,0.14);
+  --accent:      #E9CDB9;
+  --accent-dark: #F7E8DC;
+  --accent-fg:   #2F1F18;
+  --accent-pale: rgba(233,205,185,0.13);
+  --accent-ring: rgba(233,205,185,0.30);
+  --bg:       #231915;
+  --bg-2:     #1A1310;
+  --bg-3:     #32241D;
+  --text:     #F6EDE7;
+  --text-2:   #C9B5A9;
+  --text-3:   #9A877C;
+  --border:   rgba(255,255,255,0.09);
+  --border-md:rgba(255,255,255,0.16);
   --shadow-sm:0 1px 3px rgba(0,0,0,0.5);
   --shadow:   0 4px 16px rgba(0,0,0,0.6);
   --shadow-lg:0 16px 48px rgba(0,0,0,0.7);
