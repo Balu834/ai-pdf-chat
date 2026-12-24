@@ -6,7 +6,7 @@
    and are restyled here under .hm.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.lp-page.lx.hm {
+.lp-page.lx.hm, .lp-page.hm {
   --hm-cream: #FFF8F3;
   --hm-sand: #F7E8DC;
   --hm-sand-line: #BCA295;
@@ -28,7 +28,8 @@
 .hm-wrap { width: 100%; max-width: 1216px; margin: 0 auto; padding: 0 32px; }
 .hm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ── Menu bar: clear over the first screen, cream once the page scrolls ──── */
+/* ── Menu bar: clear over the first screen, cream once the page scrolls.
+   Pages with no dark first screen add hm-solid and get the cream bar at once. ── */
 .lp-page.hm .lp-nav { top: 0; padding: 0; }
 .lp-page.hm .lp-nav-inner {
   max-width: none; height: 72px; padding: 0 28px; border: 0; border-radius: 0;
@@ -51,11 +52,11 @@
 }
 .lp-page.hm .lp-btn-green:hover { background: var(--hm-cocoa); box-shadow: none; transform: none; }
 .lp-page.hm .lp-nav-burger { color: var(--hm-sand); }
-.lp-page.hm .lp-nav-scrolled .lp-nav-inner { background: var(--hm-cream); border: 0; box-shadow: 0 1px 0 var(--hm-edge); }
-.lp-page.hm .lp-nav-scrolled .lp-nav-brand { color: var(--hm-espresso); }
-.lp-page.hm .lp-nav-scrolled .lp-nav-link { color: var(--hm-bark); }
-.lp-page.hm .lp-nav-scrolled .lp-nav-link:hover { color: var(--hm-espresso); background: rgba(71,42,31,.07); }
-.lp-page.hm .lp-nav-scrolled .lp-nav-burger { color: var(--hm-espresso); }
+.lp-page.hm .lp-nav-scrolled .lp-nav-inner, .lp-page.hm-solid .lp-nav .lp-nav-inner { background: var(--hm-cream); border: 0; box-shadow: 0 1px 0 var(--hm-edge); }
+.lp-page.hm .lp-nav-scrolled .lp-nav-brand, .lp-page.hm-solid .lp-nav .lp-nav-brand { color: var(--hm-espresso); }
+.lp-page.hm .lp-nav-scrolled .lp-nav-link, .lp-page.hm-solid .lp-nav .lp-nav-link { color: var(--hm-bark); }
+.lp-page.hm .lp-nav-scrolled .lp-nav-link:hover, .lp-page.hm-solid .lp-nav .lp-nav-link:hover { color: var(--hm-espresso); background: rgba(71,42,31,.07); }
+.lp-page.hm .lp-nav-scrolled .lp-nav-burger, .lp-page.hm-solid .lp-nav .lp-nav-burger { color: var(--hm-espresso); }
 .lp-page.hm .lp-mobile-nav { background: var(--hm-cream); border: 0; }
 .lp-page.hm .lp-mobile-link { color: var(--hm-espresso); border-bottom-color: var(--hm-edge); }
 .lp-page.hm .lp-mobile-close { color: var(--hm-bark); }
