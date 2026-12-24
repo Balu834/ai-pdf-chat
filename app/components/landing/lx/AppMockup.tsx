@@ -14,6 +14,7 @@ const QUESTION = "Why do passengers fall forward when a bus stops suddenly?";
 const ANSWER =
   "Because of inertia of motion. When the bus brakes, the passenger's feet stop with it, but the upper body keeps moving forward, because a body resists any change in its state of motion.";
 const LOOP_MS = 12000;
+const REST_MS = 8000; // the demo plays once, then rests on the finished answer
 const T = { type: 500, ask: 3000, think: 3300, answer: 4000, cite: 7000, glow: 7300 };
 
 export default function AppMockup() {
@@ -21,14 +22,15 @@ export default function AppMockup() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: "-60px" });
   const [t, setT] = useState(reduce ? LOOP_MS - 600 : 0);
+  const played = useRef(false);
 
   useEffect(() => {
-    if (reduce || !inView) return;
-    let start = performance.now();
+    if (reduce || !inView || played.current) return;
+    const start = performance.now();
     let raf = 0;
     const tick = (now: number) => {
-      let el = now - start;
-      if (el > LOOP_MS) { start = now; el = 0; }
+      const el = now - start;
+      if (el >= REST_MS) { played.current = true; setT(REST_MS); return; }
       setT(Math.floor(el / 40) * 40);
       raf = requestAnimationFrame(tick);
     };
