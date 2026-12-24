@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
-import { getOpenAI } from "@/lib/openai-client";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
+import { createAnswer, loadDocumentContext } from "@/lib/answer-model";
 import { checkStudyLimit, recordStudySet, STUDY_LIMIT_MESSAGE } from "@/lib/limits";
 
 export const maxDuration = 60;
@@ -28,21 +28,10 @@ export async function POST(req) {
     const doc = await findReadableDocument(user.id, { id: documentId });
     if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    // Fetch context via RAG chunks
+    // The whole document when it is small, the closest passages otherwise
     let context = null;
     try {
-      const embeddingRes = await getOpenAI().embeddings.create({
-        model: "text-embedding-3-small",
-        input: "important concepts key facts definitions exam questions topics",
-      });
-      const { data: chunks } = await supabase.rpc("match_document_chunks", {
-        query_embedding: embeddingRes.data[0].embedding,
-        match_document_id: documentId,
-        match_count: 12,
-      });
-      if (chunks?.length > 0) {
-        context = chunks.map((c, i) => `[${i + 1}] ${c.content}`).join("\n\n").slice(0, 8000);
-      }
+      context = await loadDocumentContext(supabase, doc.id, "important concepts key facts definitions exam questions topics");
     } catch {}
 
     // Fallback: parse PDF directly
@@ -73,10 +62,9 @@ export async function POST(req) {
       hard:   "analysis, inference, multi-step reasoning, edge cases and exceptions",
     }[difficulty] || "application and understanding questions";
 
-    const completion = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+    const completion = await createAnswer({
       temperature: 0.4,
-      max_tokens: 2500,
+      maxTokens: 2500,
       response_format: { type: "json_object" },
       messages: [
         {

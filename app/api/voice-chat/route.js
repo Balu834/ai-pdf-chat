@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
-import { getOpenAI } from "@/lib/openai-client";
 import { createClient } from "@/lib/supabase-server-client";
 import { checkQuestionLimit, recordQuestion, FREE_PLAN } from "@/lib/limits";
+import { findReadableDocument } from "@/lib/document-access";
+import { createAnswer, loadDocumentContext } from "@/lib/answer-model";
 
-
-const TOP_K   = 3;
-const MAX_CTX = 4000;
 
 const SSE_HEADERS = {
   "Content-Type":        "text/event-stream; charset=utf-8",
@@ -60,37 +58,12 @@ function buildSystemPrompt(docContext, agentMode = "general") {
   return persona + docSection;
 }
 
-// ── RAG: vector search for document context ───────────────────────────────────
-async function fetchDocContext(supabase, fileUrl, query) {
+// ── Document context: the user's own document, or one shared with their Team workspace ──
+async function fetchDocContext(supabase, userId, fileUrl, query) {
   try {
-    const { data: doc } = await supabase
-      .from("documents")
-      .select("id")
-      .eq("file_url", fileUrl)
-      .maybeSingle();
-
-    if (!doc?.id) return null;
-
-    const embRes = await getOpenAI().embeddings.create({
-      model: "text-embedding-3-small",
-      input:  query,
-    });
-    const embedding = embRes.data[0].embedding;
-
-    const { data: chunks } = await supabase.rpc("match_document_chunks", {
-      query_embedding:   embedding,
-      match_document_id: doc.id,
-      match_count:       TOP_K,
-    });
-
-    if (!chunks?.length) return null;
-
-    let ctx = "";
-    for (const chunk of chunks) {
-      if ((ctx + chunk.content).length > MAX_CTX) break;
-      ctx += chunk.content + "\n\n";
-    }
-    return ctx.trim() || null;
+    const doc = await findReadableDocument(userId, { fileUrl });
+    if (!doc) return null;
+    return await loadDocumentContext(supabase, doc.id, query);
   } catch {
     return null;
   }
@@ -139,7 +112,7 @@ export async function POST(req) {
     }
 
     // ── Document context via RAG ──────────────────────────────────────────────
-    const docContext = fileUrl ? await fetchDocContext(supabase, fileUrl, message) : null;
+    const docContext = fileUrl ? await fetchDocContext(supabase, user.id, fileUrl, message) : null;
 
     // ── Record usage ──────────────────────────────────────────────────────────
     await recordQuestion(supabase, user.id);
@@ -155,11 +128,10 @@ export async function POST(req) {
     // Document / assistant modes may need slightly longer responses
     const maxTokens = (agentMode === "document" || agentMode === "assistant") ? 280 : 220;
 
-    const stream = await getOpenAI().chat.completions.create({
-      model:       "gpt-4o-mini",
+    const stream = await createAnswer({
       stream:       true,
       temperature:  agentMode === "creative" ? 0.8 : 0.5,
-      max_tokens:   maxTokens,
+      maxTokens,
       messages,
     });
 

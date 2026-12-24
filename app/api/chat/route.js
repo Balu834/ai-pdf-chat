@@ -8,20 +8,13 @@ import { languageInstruction, normaliseLang } from "@/lib/study-ai";
 import { logUsage } from "@/lib/credits";
 import { withErrorHandler } from "@/lib/with-error-handler";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
-import { getAdminClient } from "@/lib/admin-client";
+import { createAnswer, loadWholeDocument } from "@/lib/answer-model";
 
 const TOP_K = 12;
 const MAX_CONTEXT = 12000;
-// A document up to this size is given to the model whole. Search alone misses
-// too much: "solve question 13" does not look like the text of question 13,
-// so the passage holding it was often never retrieved.
-const FULL_DOC_CHARS = 40000;
-const FULL_DOC_CHUNKS = 80;
-// The model that writes answers. It can think before it answers; that is switched
-// on only for "solve this" requests, where the small model made arithmetic slips.
-const ANSWER_MODEL = "gpt-6-luna";
+// The answer model can think before it answers; that is switched on only for
+// "solve this" requests, where the small model made arithmetic slips.
 const SOLVE_EFFORT = "low";
-const FALLBACK_MODEL = "gpt-4o-mini";
 const MAX_FALLBACK_CHARS = 12000;
 const HISTORY_LIMIT = 10;
 
@@ -179,49 +172,6 @@ function takePagesLine(text, validPages) {
   return { length: m[0].length, pages };
 }
 
-// The document's stored text in reading order, marked with page numbers.
-// Returns null when the document is too large to send whole.
-async function loadWholeDocument(documentId) {
-  const { data: chunks, error } = await getAdminClient()
-    .from("document_chunks")
-    .select("content, page_number")
-    .eq("document_id", documentId)
-    .order("id", { ascending: true })
-    .limit(FULL_DOC_CHUNKS + 1);
-  if (error || !chunks?.length || chunks.length > FULL_DOC_CHUNKS) return null;
-
-  // Every chunk carries its page tag: one tag at the top of a page is too far
-  // from the text below it for the model to cite the right page.
-  let context = "";
-  const pages = [];
-  for (const chunk of chunks) {
-    const p = chunk.page_number || 1;
-    if (!pages.includes(p)) pages.push(p);
-    context += `[Page ${p}] ${chunk.content}\n\n`;
-  }
-  if (context.length > FULL_DOC_CHARS) return null;
-  return { context: context.trim(), pages };
-}
-
-async function openAnswerStream(messages, effort, maxTokens) {
-  const base = { stream: true, stream_options: { include_usage: true }, messages };
-  try {
-    return await getOpenAI().chat.completions.create({
-      ...base,
-      model: ANSWER_MODEL,
-      reasoning_effort: effort,
-      ...(effort === "none" ? { temperature: 0.2 } : {}),
-      // the limit also has to cover the model's thinking, which is never shown
-      max_completion_tokens: maxTokens + (effort === "none" ? 0 : 2500),
-    });
-  } catch (err) {
-    // The key in use may not have this model. Answer with the old one rather than fail.
-    if (![400, 403, 404].includes(err?.status)) throw err;
-    console.warn(`[CHAT] ${ANSWER_MODEL} refused (${err.status}), answering with ${FALLBACK_MODEL}:`, err.message);
-    return getOpenAI().chat.completions.create({ ...base, model: FALLBACK_MODEL, temperature: 0.2, max_tokens: maxTokens });
-  }
-}
-
 async function streamOpenAI(context, message, {
   supabase, userId, documentId, sessionId, previousMessages = [], memory = null, sourcePages = [], validPages = [], lang = "en",
 } = {}) {
@@ -233,15 +183,17 @@ async function streamOpenAI(context, message, {
   const needsConversion = lower.includes("in number") || lower.includes("convert") || lower.includes("amount");
   const userContent = message + (needsConversion ? "\n\nNote: Convert any written amounts to numeric form." : "");
 
-  const stream = await openAnswerStream(
-    [
+  const stream = await createAnswer({
+    stream: true,
+    stream_options: { include_usage: true },
+    messages: [
       { role: "system", content: systemContent },
       ...previousMessages,
       { role: "user", content: userContent },
     ],
-    intent === "solve" ? SOLVE_EFFORT : "none",
-    intent === "solve" || normaliseLang(lang) !== "en" ? 1800 : 1024,
-  );
+    effort: intent === "solve" ? SOLVE_EFFORT : "none",
+    maxTokens: intent === "solve" || normaliseLang(lang) !== "en" ? 1800 : 1024,
+  });
 
   const encoder = new TextEncoder();
   const readable = new ReadableStream({
