@@ -14,6 +14,7 @@ import HeroTyped from "@/app/components/landing/hm/HeroTyped";
 import Faq, { FAQS } from "@/app/components/landing/lx/Faq";
 import { FlipCard, QuizDemo, TutorStyles } from "@/app/components/landing/lx/FeatureDemos";
 import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
+import { TEAM_SEATS } from "@/lib/team-seats";
 
 export const metadata: Metadata = {
   title: { absolute: "Intellixy – Doubts answered from your own notes, with the page number" },
@@ -317,7 +318,7 @@ export default function Page() {
             <div className="hm-head">
               <p className="hm-kicker">Pricing</p>
               <h2 className="hm-h2">Start free. Upgrade when you need more.</h2>
-              <p className="hm-sub">Cancel Pro any time from your dashboard. No setup fees.</p>
+              <p className="hm-sub">Cancel Pro or Team any time from your dashboard. No setup fees.</p>
             </div>
             <div className="hm-plans">
               <div className="hm-plan">
@@ -343,6 +344,17 @@ export default function Page() {
                   <li><Check /> Priority support</li>
                 </ul>
                 <Link href="/login" className="hm-btn hm-btn-brown">Get Pro</Link>
+              </div>
+              <div className="hm-plan">
+                <p className="hm-plan-name">Team</p>
+                <p className="hm-plan-price">₹999</p>
+                <p className="hm-plan-per">per month</p>
+                <ul>
+                  <li><Check /> Everything in Pro for up to {TEAM_SEATS} people</li>
+                  <li><Check /> One workspace: invite people with a link</li>
+                  <li><Check /> Share PDFs with your team</li>
+                </ul>
+                <Link href="/login" className="hm-btn hm-btn-brown hm-btn-block">Get Team</Link>
               </div>
               <div className="hm-plan">
                 <p className="hm-plan-name">Institutes</p>
