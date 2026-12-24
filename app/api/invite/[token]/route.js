@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/admin-client";
 import { createClient } from "@/lib/supabase-server-client";
-import { addWorkspaceMember, getWorkspaceMember, logAudit } from "@/lib/workspace";
+import { addWorkspaceMember, getWorkspaceMember, isWorkspaceFull, logAudit } from "@/lib/workspace";
+import { TEAM_SEATS } from "@/lib/team-seats";
 
 /* GET → fetch invite metadata (public — no auth needed) */
 export async function GET(req, { params }) {
@@ -82,6 +83,13 @@ export async function POST(req, { params }) {
     const existing = await getWorkspaceMember(invite.workspace_id, user.id);
     if (existing) {
       return NextResponse.json({ workspaceId: invite.workspace_id, alreadyMember: true });
+    }
+
+    if (await isWorkspaceFull(invite.workspace_id)) {
+      return NextResponse.json(
+        { error: `This workspace is full. It holds up to ${TEAM_SEATS} people. Ask the owner to free a place.` },
+        { status: 409 }
+      );
     }
 
     // Add member

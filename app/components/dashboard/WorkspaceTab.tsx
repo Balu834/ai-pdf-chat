@@ -6,6 +6,7 @@ import {
   Users, UserPlus, CheckCircle2, Trash2, X,
   Link2, Crown, Shield, AlertCircle, Plus, Clock, ChevronDown, ChevronUp,
 } from "lucide-react";
+import { TEAM_SEATS } from "@/lib/team-seats";
 
 interface Workspace {
   id: string;
@@ -14,6 +15,8 @@ interface Workspace {
   created_at: string;
   role: "owner" | "admin" | "member";
   joinedAt: string;
+  /** The owner's Team plan covers this workspace, so everyone in it has Pro. */
+  teamActive?: boolean;
 }
 
 interface Member {
@@ -47,6 +50,8 @@ interface AuditEntry {
 
 interface WorkspaceTabProps {
   userId: string;
+  /** Starts the Team plan payment. */
+  onUpgrade?: () => void;
 }
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://intellixy.com";
@@ -94,7 +99,7 @@ function daysUntil(iso: string) {
   return `Expires in ${d}d`;
 }
 
-export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
+export default function WorkspaceTab({ userId, onUpgrade }: WorkspaceTabProps) {
   const [workspaces,  setWorkspaces]  = useState<Workspace[] | null>(null);
   const [members,     setMembers]     = useState<Member[]>([]);
   const [invites,     setInvites]     = useState<Invite[]>([]);
@@ -117,6 +122,7 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
   const ws        = workspaces?.[0] ?? null;
   const myRole    = ws?.role ?? "member";
   const canManage = myRole === "owner" || myRole === "admin";
+  const isFull    = members.length >= TEAM_SEATS;
 
   const loadWorkspaces = useCallback(async () => {
     setLoading(true);
@@ -187,7 +193,7 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
       setInvites(prev => [data, ...prev]);
       const url = data.url || `${APP_URL}/invite/${data.token}`;
       navigator.clipboard.writeText(url).catch(() => {});
-      setSendOk(inviteEmail.trim() ? "Invite sent · link copied!" : "Invite link copied!");
+      setSendOk(inviteEmail.trim() ? `Invite link copied. Send it to ${inviteEmail.trim()}.` : "Invite link copied!");
       setInviteEmail("");
       setTimeout(() => setSendOk(null), 3500);
     } catch {
@@ -206,7 +212,7 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
         body: JSON.stringify({ role: inviteRole }),
       });
       const data = await res.json();
-      if (!res.ok) return;
+      if (!res.ok) { setSendErr(data.error || "Failed to create invite"); return; }
       setInvites(prev => [data, ...prev]);
       const url = data.url || `${APP_URL}/invite/${data.token}`;
       await navigator.clipboard.writeText(url);
@@ -280,13 +286,26 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
         <div className="ix-section-title"><Users size={16} /> Team Workspace</div>
       </div>
 
-      {/* Early-access notice */}
+      {/* What the Team plan does for this workspace */}
       <div className="ix-ws-notice">
         <AlertCircle size={15} style={{ color: "var(--orange)", flexShrink: 0, marginTop: 1 }} />
-        <p>
-          <strong>Early access</strong> — Workspace management and activity audit log are live.
-          Shared document permissions are coming soon as part of the Team plan.
-        </p>
+        <div>
+          <p>
+            {ws?.teamActive ? (
+              <><strong>Team plan is on.</strong> Everyone in this workspace has unlimited PDFs and questions.</>
+            ) : ws ? (
+              <><strong>This workspace is not on the Team plan yet.</strong> When {myRole === "owner" ? "you upgrade" : "the owner upgrades"} to Team, everyone here gets unlimited PDFs and questions.</>
+            ) : (
+              <><strong>Team plan.</strong> One plan covers up to {TEAM_SEATS} people: you and everyone you invite get unlimited PDFs and questions.</>
+            )}
+            {" "}A workspace holds up to {TEAM_SEATS} people. Shared documents are coming soon.
+          </p>
+          {ws && !ws.teamActive && myRole === "owner" && onUpgrade && (
+            <button className="ix-ws-invite-btn" onClick={onUpgrade} style={{ marginTop: 10 }}>
+              <Users size={13} /> Upgrade to Team
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ── No workspace yet ── */}
@@ -301,7 +320,7 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
                 Create your team workspace
               </p>
               <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: 320 }}>
-                Invite colleagues, manage access, and collaborate on documents together.
+                Invite up to {TEAM_SEATS - 1} people and manage who is in. On the Team plan, everyone in the workspace gets unlimited PDFs and questions.
               </p>
             </div>
             <div className="ix-ws-create-form">
@@ -338,7 +357,7 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
             <div style={{ flex: 1 }}>
               <div className="ix-ws-name">{ws.name}</div>
               <div className="ix-ws-meta">
-                {members.length} member{members.length !== 1 ? "s" : ""} · Created {timeAgo(ws.created_at)}
+                {members.length} of {TEAM_SEATS} people · Created {timeAgo(ws.created_at)}
               </div>
             </div>
             <RolePill role={myRole} />
@@ -351,7 +370,7 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
                 <Users size={14} /> Members
               </span>
               <span style={{ fontSize: 12, color: "var(--text-tertiary)" }}>
-                {members.length} total
+                {members.length} of {TEAM_SEATS}
               </span>
             </div>
 
@@ -405,7 +424,12 @@ export default function WorkspaceTab({ userId }: WorkspaceTabProps) {
                 <UserPlus size={14} /> Invite member
               </div>
 
-              <div className="ix-ws-invite-row">
+              {isFull && (
+                <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: 0 }}>
+                  This workspace is full ({TEAM_SEATS} of {TEAM_SEATS} people). Remove someone to invite another.
+                </p>
+              )}
+              <div className="ix-ws-invite-row" style={isFull ? { display: "none" } : undefined}>
                 <input
                   className="ix-ws-email-input"
                   type="email"

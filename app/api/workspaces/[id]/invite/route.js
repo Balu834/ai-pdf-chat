@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/admin-client";
 import { createClient } from "@/lib/supabase-server-client";
-import { requireWorkspaceMember, addWorkspaceMember, logAudit } from "@/lib/workspace";
+import { requireWorkspaceMember, addWorkspaceMember, isWorkspaceFull, logAudit } from "@/lib/workspace";
+import { TEAM_SEATS } from "@/lib/team-seats";
 import { sendWorkspaceInviteEmail } from "@/lib/email";
 
 /* GET → list pending invites for workspace (admin/owner) */
@@ -40,6 +41,13 @@ export async function POST(req, { params }) {
     const { email, role = "member" } = await req.json();
     if (!["member", "admin"].includes(role)) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+    }
+
+    if (await isWorkspaceFull(id)) {
+      return NextResponse.json(
+        { error: `This workspace already has ${TEAM_SEATS} people. Remove someone before you invite another.` },
+        { status: 409 }
+      );
     }
 
     // Fetch workspace name for the email
