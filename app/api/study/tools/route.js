@@ -184,11 +184,7 @@ export async function POST(req) {
       (kind === "lesson" && answerLang !== "en"
         ? ` In this lesson the title, every heading and every point are written in ${answerLang === "te" ? "Telugu" : "Hindi"} script as well, never in English. Only numbers, formulas and units stay as they are.`
         : "");
-    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, {
-      maxTokens: kind === "competency" || kind === "lesson" ? 5000 : 3000,
-      // A lesson is long: when the full model is busy it runs into its 30 second limit before the lighter one gets a turn.
-      lightFirst: kind === "lesson",
-    });
+    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: kind === "competency" || kind === "lesson" ? 5000 : 3000 });
     const result = clean(kind, raw);
     if (!result) return NextResponse.json({ error: "Couldn't make this from the document. Try another one." }, { status: 502 });
 
