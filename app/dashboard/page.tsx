@@ -11,12 +11,12 @@ import {
   ChevronRight, MoreHorizontal, ExternalLink, Trash2, Download,
   ArrowUpRight, Zap, Shield, Clock, TrendingUp, BookOpen,
   FileSearch, CheckCircle2, Upload, Users, Check,
-  CreditCard, Bookmark, Settings, Menu,
+  CreditCard, Bookmark, Settings, Menu, Link2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import type { User } from "@supabase/supabase-js";
 import { reportError } from "@/lib/reportError";
-import { prepareUpload, UPLOAD_ACCEPT } from "@/lib/to-pdf";
+import { prepareUpload, prepareLink, UPLOAD_ACCEPT } from "@/lib/to-pdf";
 import OAuthSignupTracker from "@/app/components/OAuthSignupTracker";
 import ErrorBoundary from "@/app/components/ErrorBoundary";
 import Sidebar, { type DashTab } from "@/app/components/dashboard/Sidebar";
@@ -975,6 +975,9 @@ export default function DashboardPage() {
   const [todayLabel,   setTodayLabel]   = useState<string>("");
   const [heroDate,     setHeroDate]     = useState<string>("");
   const [uploadError,  setUploadError]  = useState<string | null>(null);
+  const [linkOpen,     setLinkOpen]     = useState(false);
+  const [linkUrl,      setLinkUrl]      = useState("");
+  const [linkError,    setLinkError]    = useState<string | null>(null);
   const [menuOpenId,   setMenuOpenId]   = useState<string | null>(null);
   const [deleting,     setDeleting]     = useState<string | null>(null);
   const [dueCards,     setDueCards]     = useState<number>(0);
@@ -1282,23 +1285,21 @@ export default function DashboardPage() {
     }, 0);
   }
 
-  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(e.target.files ?? []);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    if (!picked.length) return;
+  // Uploads whatever `prepare` returns. Resolves to null when it worked, or the message that was shown.
+  async function uploadPrepared(prepare: () => Promise<{ file: File; pagesText: string | null }>): Promise<string | null> {
     setUploading(true); setUploadError(null);
     let file: File;
     const formData = new FormData();
     try {
-      // Photos, Word files and text files are turned into a PDF here, in the browser.
-      const ready = await prepareUpload(picked);
+      const ready = await prepare();
       file = ready.file;
       formData.append("file", file);
       if (ready.pagesText) formData.append("pages_text", ready.pagesText);
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : "Could not read this file.");
+      const msg = err instanceof Error ? err.message : "Could not read this file.";
+      setUploadError(msg);
       setUploading(false);
-      return;
+      return msg;
     }
     try {
       const res = await fetch("/api/upload", { method: "POST", body: formData, credentials: "include" });
@@ -1307,18 +1308,46 @@ export default function DashboardPage() {
         const msg = data.error || "Upload failed. Please try again.";
         setUploadError(msg);
         reportError({ type: "upload", message: msg, page: "/dashboard", userEmail: user?.email });
-        return;
+        return msg;
       }
       if (user) await fetchDocs(user.id);
       await fetchUsage();
       showToast(`${file.name} uploaded · ready to chat`);
+      return null;
     } catch {
       const msg = "Upload failed. Please check your connection.";
       setUploadError(msg);
       reportError({ type: "upload", message: msg, page: "/dashboard", userEmail: user?.email });
+      return msg;
     } finally {
       setUploading(false);
     }
+  }
+
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (!picked.length) return;
+    // Photos, Word files and text files are turned into a PDF here, in the browser.
+    await uploadPrepared(() => prepareUpload(picked));
+  }
+
+  // A public web page: the server reads its text, the browser makes the PDF.
+  async function handleAddLink(e: React.FormEvent) {
+    e.preventDefault();
+    if (uploading || !linkUrl.trim()) return;
+    setLinkError(null);
+    const problem = await uploadPrepared(async () => {
+      const res = await fetch("/api/fetch-link", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
+        body: JSON.stringify({ url: linkUrl.trim() }),
+      });
+      const page = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(page.error || "Could not open this page. Check the link and try again.");
+      return prepareLink(page);
+    });
+    if (problem) setLinkError(problem);
+    else { setLinkOpen(false); setLinkUrl(""); }
   }
 
   function handleOpenDoc(fileUrl: string) {
@@ -1529,6 +1558,26 @@ export default function DashboardPage() {
 
       {/* Hidden file input */}
       <input ref={fileInputRef} type="file" accept={UPLOAD_ACCEPT} multiple style={{ display: "none" }} onChange={handleFileSelect} />
+
+      {linkOpen && (
+        <div className="ix-link-overlay" onClick={() => { if (!uploading) setLinkOpen(false); }}>
+          <form className="ix-link-box" role="dialog" aria-modal="true" aria-labelledby="ix-link-title" onClick={e => e.stopPropagation()} onSubmit={handleAddLink}>
+            <div className="ix-link-title" id="ix-link-title">Add a web page</div>
+            <p className="ix-link-note">Paste the link to a public page, such as a Wikipedia article or a notes page. Its text is saved as a document you can ask questions about.</p>
+            <input
+              className="ix-link-input" type="url" inputMode="url" required autoFocus
+              placeholder="https://" aria-label="Web page link"
+              value={linkUrl} onChange={e => setLinkUrl(e.target.value)} disabled={uploading}
+            />
+            {linkError && <p className="ix-link-error" role="alert">{linkError}</p>}
+            <div className="ix-link-actions">
+              <button type="button" className="ix-btn-secondary" onClick={() => setLinkOpen(false)} disabled={uploading}>Cancel</button>
+              <button type="submit" className="ix-btn-primary" disabled={uploading || !linkUrl.trim()}>{uploading ? "Reading the page…" : "Add page"}</button>
+            </div>
+            <p className="ix-link-small">Pages that need a sign-in, and YouTube videos, cannot be added this way.</p>
+          </form>
+        </div>
+      )}
 
       {/* ── TOAST ───────────────────────────────────────────────────────── */}
       {toastShow && (
@@ -1773,7 +1822,7 @@ export default function DashboardPage() {
                   {!docsLoaded
                     ? <>Loading your library…{" "}</>
                     : docs.length === 0
-                      ? <>Upload your first PDF to start asking questions.{" "}</>
+                      ? <>Upload your first file to start asking questions.{" "}</>
                       : <>Your library has <strong>{docs.length} document{docs.length !== 1 ? "s" : ""}</strong> ready for inspection.{" "}</>}
                   {qLeft === 0 ? (
                     <>No free questions left — <button className="ix-hero-upgrade-link" onClick={() => handleUpgrade("pro")}>upgrade to continue →</button></>
@@ -1789,6 +1838,10 @@ export default function DashboardPage() {
                   >
                     <Upload size={14} />
                     {uploading ? "Uploading…" : "Upload file"}
+                  </button>
+                  <button className="ix-btn-secondary" onClick={() => { setLinkError(null); setLinkOpen(true); }} disabled={uploading}>
+                    <Link2 size={14} />
+                    Add web page
                   </button>
                   <button
                     className="ix-btn-secondary"

@@ -1,14 +1,14 @@
 "use client";
 
 // Chapter tools on the dashboard: pick a document and get a mind map,
-// a formula sheet, likely exam questions or a CBSE-style competency set. Results are kept in the browser,
+// a formula sheet, likely exam questions, a CBSE-style competency set or a spoken lesson. Results are kept in the browser,
 // so opening a tool again for the same document costs nothing on the server.
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./chapter-tools.css";
 
 interface Doc { id: string; file_name: string; file_url: string; created_at: string }
-type Kind = "mindmap" | "formulas" | "questions" | "competency";
+type Kind = "mindmap" | "formulas" | "questions" | "competency" | "lesson";
 interface Branch { label: string; page: number | null; children: string[] }
 interface MindMap { center: string; branches: Branch[] }
 interface Formula { name: string; formula: string; meaning: string; page: number | null }
@@ -21,13 +21,16 @@ interface CasePart { q: string; marks: number; answer: string }
 interface Case { title: string; passage: string; page: number | null; parts: CasePart[] }
 interface Explain { q: string; marks: number; points: string[]; page: number | null }
 export interface Competency { title: string; mcq: Mcq[]; ar: Ar[]; cases: Case[]; explain: Explain[] }
-type Result = MindMap | Sheet | Questions | Competency;
+interface Slide { heading: string; points: string[]; say: string; page: number | null }
+interface Lesson { title: string; slides: Slide[] }
+type Result = MindMap | Sheet | Questions | Competency | Lesson;
 
 const TABS: { kind: Kind; label: string; blurb: string; cta: string }[] = [
   { kind: "mindmap",   label: "Mind map",        blurb: "The whole chapter on one screen, with the page for each idea.", cta: "Draw the mind map" },
   { kind: "formulas",  label: "Formula sheet",   blurb: "Every formula, law and definition in one place for last-minute revision.", cta: "Make the formula sheet" },
   { kind: "questions", label: "Likely exam questions", blurb: "Questions the way board and entrance exams ask them, with model answers.", cta: "Find likely questions" },
   { kind: "competency", label: "Competency questions", blurb: "A CBSE-style practice set: real-life MCQs, assertion and reason, case-based and think-and-explain questions, with an answer key and marking points.", cta: "Make the practice set" },
+  { kind: "lesson",    label: "Audio lesson", blurb: "A short lesson on this chapter, shown as slides and read aloud by your device's own voice.", cta: "Make the lesson" },
 ];
 const COLORS = ["#F97316", "#3B82F6", "#8B5CF6", "#10B981", "#EC4899", "#EAB308"];
 
@@ -342,6 +345,110 @@ function CompetencySet({ c, showKey }: { c: Competency; showKey: boolean }) {
 }
 
 /* ── Main component ──────────────────────────────────────── */
+// ── Audio lesson: slides read aloud with the device's own voice ─────────────
+
+const VOICE_TAG: Record<string, string> = { en: "en-IN", te: "te-IN", hi: "hi-IN" };
+const VOICE_NAME: Record<string, string> = { te: "Telugu", hi: "Hindi" };
+
+// undefined: the device has not listed its voices; null: it has, and none speaks this language.
+function findVoice(lang: string): SpeechSynthesisVoice | null | undefined {
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return undefined;
+  const want = lang === "te" || lang === "hi" ? lang : "en";
+  const tag = (v: SpeechSynthesisVoice) => v.lang.replace("_", "-").toLowerCase();
+  return voices.find(v => tag(v) === `${want}-in`) || voices.find(v => tag(v).startsWith(want)) || null;
+}
+
+// One sentence at a time: some browsers stop part-way through a long passage.
+// A symbol that slipped into the spoken text is said as a word, not skipped.
+const spokenParts = (text: string) => text
+  .replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/=/g, " equals ").replace(/²/g, " squared").replace(/[*#_|•]/g, " ").replace(/ {2,}/g, " ")
+  .replace(/([.!?।])\s+/g, "$1\n").split("\n").map(s => s.trim()).filter(Boolean);
+
+function LessonPlayer({ lesson, lang }: { lesson: Lesson; lang: string }) {
+  const [at, setAt] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(true);
+  const [noVoice, setNoVoice] = useState(false);
+  const run = useRef(0);                                         // bumped to cancel whatever is being read
+  const speaking = useRef<SpeechSynthesisUtterance | null>(null); // held so the browser keeps it until it ends
+
+  const stop = useCallback(() => {
+    run.current++;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setPlaying(false);
+  }, []);
+
+  useEffect(() => {
+    const ok = "speechSynthesis" in window;
+    setCanSpeak(ok);
+    if (ok) window.speechSynthesis.getVoices(); // the first call makes the browser load its voice list
+  }, []);
+  useEffect(() => { setAt(0); setNoVoice(false); return stop; }, [lesson, lang, stop]);
+
+  function play(from: number) {
+    const synth = window.speechSynthesis;
+    const voice = findVoice(lang);
+    if (voice === null && lang !== "en") { stop(); setNoVoice(true); return; }
+    const mine = ++run.current;
+    const wasBusy = synth.speaking || synth.pending;
+    synth.cancel();
+    setNoVoice(false); setPlaying(true);
+
+    const slide = (i: number) => {
+      if (mine !== run.current) return;
+      if (i >= lesson.slides.length) { setPlaying(false); return; }
+      setAt(i);
+      const parts = spokenParts(lesson.slides[i].say);
+      const part = (k: number) => {
+        if (mine !== run.current) return;
+        if (k >= parts.length) { slide(i + 1); return; }
+        const u = new SpeechSynthesisUtterance(parts[k]);
+        if (voice) u.voice = voice;
+        u.lang = voice ? voice.lang.replace("_", "-") : VOICE_TAG[lang] || "en-IN";
+        u.rate = 0.95;
+        u.onend = () => part(k + 1);
+        u.onerror = () => { if (mine === run.current) setPlaying(false); };
+        speaking.current = u;
+        synth.speak(u);
+      };
+      part(0);
+    };
+    // Right after a cancel some browsers drop the next sentence: give them a moment.
+    if (wasBusy) setTimeout(() => slide(from), 120); else slide(from);
+  }
+
+  const last = lesson.slides.length - 1;
+  const now = lesson.slides[Math.min(at, last)];
+  const go = (i: number) => { if (playing) play(i); else setAt(i); };
+
+  return (
+    <div className="ct-lesson">
+      <div className="ct-sheet-head">
+        <div className="ct-sheet-title">{lesson.title}</div>
+        <span className="ct-muted">Slide {Math.min(at, last) + 1} of {lesson.slides.length}</span>
+      </div>
+      <div className="ct-slide" aria-live="polite">
+        <div className="ct-slide-h">{now.heading}{now.page ? <span className="ct-page">p.{now.page}</span> : null}</div>
+        {now.points.length > 0 && <ul className="ct-slide-points">{now.points.map((p, i) => <li key={i}>{p}</li>)}</ul>}
+      </div>
+      <div className="ct-lesson-steps" aria-hidden="true">{lesson.slides.map((_, i) => <span key={i} className={i <= at ? "on" : ""} />)}</div>
+      <div className="ct-lesson-bar">
+        <button className="ct-link" onClick={() => go(at - 1)} disabled={at <= 0}>Back</button>
+        {canSpeak && (
+          <button className="ix-btn-primary" onClick={() => (playing ? stop() : play(at))}>
+            {playing ? "Pause" : at === 0 ? "Play lesson" : "Play from here"}
+          </button>
+        )}
+        <button className="ct-link" onClick={() => go(at + 1)} disabled={at >= last}>Next</button>
+      </div>
+      {!canSpeak && <p className="ct-muted">This browser cannot read aloud. Read the lesson below and use Next.</p>}
+      {noVoice && <p className="ct-muted">This device has no {VOICE_NAME[lang]} voice, so the lesson cannot be read aloud here. Read it below, or add a {VOICE_NAME[lang]} voice in the device&apos;s text-to-speech settings.</p>}
+      <p className="ct-say">{now.say}</p>
+    </div>
+  );
+}
+
 export default function ChapterTools({ docs }: { docs: Doc[] }) {
   const [docId, setDocId] = useState("");
   const [kind, setKind] = useState<Kind>("mindmap");
@@ -413,7 +520,7 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
           )}
         </div>
 
-        {docs.length === 0 && <p className="ct-muted">Upload a PDF to make mind maps, formula sheets, likely exam questions and competency questions from it.</p>}
+        {docs.length === 0 && <p className="ct-muted">Upload a file to make mind maps, formula sheets, likely exam questions, competency questions and audio lessons from it.</p>}
 
         {docs.length > 0 && !result && (
           <div className="ct-empty">
@@ -436,6 +543,12 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
                   {[42, 54].map((y, i) => <g key={i}><circle cx="34" cy={y} r="4" fill="none" stroke="currentColor" strokeWidth="1.6" /><rect x="44" y={y - 3} width="44" height="6" rx="3" fill="currentColor" opacity=".35" /></g>)}
                   <path d="M31 54 l2.5 2.5 l4.5 -5" stroke="currentColor" strokeWidth="1.8" fill="none" />
                   <circle cx="96" cy="66" r="9" fill="currentColor" /><text x="96" y="70" textAnchor="middle" fontSize="9" fill="#fff" fontWeight="700">✓</text>
+                </>)}
+                {kind === "lesson" && (<>
+                  <rect x="18" y="10" width="84" height="52" rx="8" fill="var(--bg, #fff)" stroke="currentColor" strokeWidth="2" />
+                  <path d="M53 26 L53 46 L71 36 Z" fill="currentColor" />
+                  <path d="M24 72 h72" stroke="currentColor" strokeWidth="4" opacity=".25" strokeLinecap="round" />
+                  <path d="M24 72 h28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
                 </>)}
                 {kind === "questions" && (<>
                   <rect x="18" y="10" width="84" height="20" rx="6" fill="var(--bg, #fff)" stroke="currentColor" strokeWidth="2" />
@@ -497,6 +610,8 @@ export default function ChapterTools({ docs }: { docs: Doc[] }) {
             ))}
           </ol>
         )}
+
+        {result && kind === "lesson" && "slides" in result && <LessonPlayer lesson={result} lang={lang} />}
 
         {result && kind === "competency" && "mcq" in result && (
           <>
