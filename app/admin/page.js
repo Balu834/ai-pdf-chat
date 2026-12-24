@@ -3,18 +3,22 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
 
 const C = {
-  bg: "#07071a",
-  surface: "rgba(255,255,255,0.03)",
-  border: "rgba(255,255,255,0.07)",
-  text: "#f0f0f8",
-  muted: "rgba(240,240,248,0.45)",
-  accent: "#7c3aed",
-  green: "#4ade80",
-  gold: "#f59e0b",
-  red: "#f87171",
-  cyan: "#06b6d4",
+  bg:       "#FFFFFF",
+  surface:  "#FFFFFF",
+  card:     "#FFF8F3",   // cream
+  border:   "#EBDDD2",
+  text:     "#101828",
+  muted:    "#75675F",
+  accent:   "#644231",   // cocoa
+  green:    "#15803D",
+  gold:     "#A16207",
+  red:      "#DC2626",
+  // Historic names. In this look they are browns.
+  cyan:     "#8A5A44",
+  sand:     "#F7E8DC",
 };
 
 function fmt(paise) {
@@ -25,7 +29,7 @@ function MetricCard({ label, value, sub, color }) {
   return (
     <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: "20px 24px" }}>
       <p style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 8px" }}>{label}</p>
-      <p style={{ fontSize: 32, fontWeight: 900, color: color || C.text, margin: "0 0 4px", letterSpacing: "-0.5px" }}>{value}</p>
+      <p style={{ fontSize: 32, fontWeight: 700, color: color || C.text, margin: "0 0 4px", letterSpacing: "-0.5px" }}>{value}</p>
       {sub && <p style={{ fontSize: 11, color: C.muted, margin: 0 }}>{sub}</p>}
     </div>
   );
@@ -38,7 +42,7 @@ function BarChart({ data }) {
     <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 80, padding: "0 4px" }}>
       {data.map((d) => (
         <div key={d.date} title={`${d.date}: ${fmt(d.amount)}`}
-          style={{ flex: 1, minWidth: 4, height: `${Math.max(4, (d.amount / max) * 100)}%`, background: `linear-gradient(to top, ${C.accent}, ${C.cyan})`, borderRadius: "2px 2px 0 0", opacity: 0.85 }} />
+          style={{ flex: 1, minWidth: 4, height: `${Math.max(4, (d.amount / max) * 100)}%`, background: C.accent, borderRadius: "2px 2px 0 0" }} />
       ))}
     </div>
   );
@@ -46,11 +50,11 @@ function BarChart({ data }) {
 
 function StatusBadge({ status }) {
   const colors = {
-    active:    { bg: "rgba(74,222,128,0.1)",  text: "#4ade80",  border: "rgba(74,222,128,0.25)" },
-    trial:     { bg: "rgba(6,182,212,0.1)",   text: "#06b6d4",  border: "rgba(6,182,212,0.25)" },
-    cancelled: { bg: "rgba(248,113,113,0.1)", text: "#f87171",  border: "rgba(248,113,113,0.25)" },
-    expired:   { bg: "rgba(156,163,175,0.1)", text: "#9ca3af",  border: "rgba(156,163,175,0.2)" },
-    free:      { bg: "rgba(255,255,255,0.04)",text: C.muted,    border: C.border },
+    active:    { bg: "#ECFDF3", text: "#067647", border: "#ABEFC6" },
+    trial:     { bg: "#F7E8DC", text: "#644231", border: "#D9C4B6" },
+    cancelled: { bg: "#FEF3F2", text: "#B42318", border: "#FECDCA" },
+    expired:   { bg: "#F4F1EE", text: "#75675F", border: "#EBDDD2" },
+    free:      { bg: "#FFF8F3", text: C.muted,   border: C.border },
   };
   const s = colors[status] || colors.free;
   return (
@@ -106,15 +110,13 @@ export default function AdminPage() {
     : "First month";
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "'Inter', sans-serif", padding: "0 0 60px" }}>
+    <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "var(--font-geist), var(--font-inter), system-ui, sans-serif", padding: "0 0 60px" }}>
       {/* Header */}
       <div style={{ borderBottom: `1px solid ${C.border}`, padding: "16px 32px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 10, background: "linear-gradient(135deg,#7c3aed,#06b6d4)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ fontSize: 14, fontWeight: 900, color: "white" }}>I</span>
-          </div>
+          <IntellixyBrainIcon size={32} />
           <div>
-            <p style={{ fontSize: 14, fontWeight: 800, color: C.text, margin: 0 }}>Intellixy Admin</p>
+            <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>Intellixy Admin</p>
             <p style={{ fontSize: 10, color: C.muted, margin: 0 }}>{user?.email}</p>
           </div>
         </div>
@@ -124,7 +126,7 @@ export default function AdminPage() {
       </div>
 
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "32px 24px" }}>
-        <h1 style={{ fontSize: 24, fontWeight: 900, color: C.text, margin: "0 0 8px", letterSpacing: "-0.4px" }}>Dashboard</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 700, color: C.text, margin: "0 0 8px", letterSpacing: "-0.4px" }}>Dashboard</h1>
         <p style={{ fontSize: 13, color: C.muted, margin: "0 0 32px" }}>
           {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
         </p>
@@ -229,7 +231,7 @@ export default function AdminPage() {
         </div>
 
         {/* Coupon quick-add hint */}
-        <div style={{ background: "rgba(124,58,237,0.06)", border: "1px solid rgba(124,58,237,0.2)", borderRadius: 14, padding: "16px 20px" }}>
+        <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: "16px 20px" }}>
           <p style={{ fontSize: 12, fontWeight: 700, color: C.text, margin: "0 0 6px" }}>Create Coupons via SQL</p>
           <pre style={{ fontSize: 11, color: C.muted, margin: 0, fontFamily: "monospace", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
 {`-- 50% off coupon (100 uses, expires Dec 2025):

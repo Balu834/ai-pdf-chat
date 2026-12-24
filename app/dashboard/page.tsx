@@ -922,6 +922,20 @@ export default function DashboardPage() {
     localStorage.setItem("lp-theme", next ? "dark" : "light");
   };
 
+  /* A visitor who signed in from a shared chat ("Unlock full chat" on /share/[id])
+     goes back to that chat once. Only a /share/<id> path saved in the last 30 minutes counts. */
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("ix_return_share");
+      if (!raw) return;
+      localStorage.removeItem("ix_return_share");
+      const { path, at } = JSON.parse(raw);
+      if (typeof path === "string" && /^\/share\/[0-9a-f-]{36}$/i.test(path) && Date.now() - at < 30 * 60 * 1000) {
+        router.replace(path);
+      }
+    } catch { /* nothing saved, or not readable */ }
+  }, [router]);
+
   /* Date/greeting — client-only to avoid SSR/hydration mismatch */
   useEffect(() => {
     const h = new Date().getHours();
