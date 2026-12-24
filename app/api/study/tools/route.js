@@ -177,8 +177,13 @@ export async function POST(req) {
     const { data: chunks } = await admin.from("document_chunks").select("content, page_number").eq("document_id", documentId).limit(600);
     if (!chunks?.length) return NextResponse.json({ error: "This document has no readable text yet." }, { status: 400 });
 
+    const answerLang = normaliseLang(lang);
     const system = PROMPTS[kind] +
-      languageInstruction(normaliseLang(lang)).replace("Keep any section headers and emoji exactly as instructed above.", "Keep the JSON keys in English.");
+      languageInstruction(answerLang).replace("Keep any section headers and emoji exactly as instructed above.", "Keep the JSON keys in English.") +
+      // The backup model sometimes leaves slide text in English and only speaks in the language asked for.
+      (kind === "lesson" && answerLang !== "en"
+        ? ` In this lesson the title, every heading and every point are written in ${answerLang === "te" ? "Telugu" : "Hindi"} script as well, never in English. Only numbers, formulas and units stay as they are.`
+        : "");
     const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: kind === "competency" || kind === "lesson" ? 5000 : 3000 });
     const result = clean(kind, raw);
     if (!result) return NextResponse.json({ error: "Couldn't make this from the document. Try another one." }, { status: 502 });
