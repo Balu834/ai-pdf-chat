@@ -46,11 +46,11 @@ const PROMPTS = {
     "page is from the [Page n] tag, or null.",
   lesson:
     "Teach this study material as a short spoken lesson, the way a good tutor explains a chapter to a school or entrance-exam student. Return ONLY JSON:\n" +
-    '{"title":"lesson title, max 8 words","slides":[{"heading":"slide heading, max 6 words","points":["a short point shown on the slide, max 10 words","..."],"say":"what the teacher says for this slide: 3 to 5 short sentences","page":12}]}\n' +
+    '{"title":"lesson title, max 8 words","slides":[{"heading":"slide heading, max 6 words","page":12,"points":["a short point shown on the slide, max 10 words","..."],"say":"what the teacher says for this slide: 3 to 5 short sentences"}]}\n' +
     "Use 5 to 7 slides in the order of the material. The first slide says what the lesson covers and the last slide is a quick recap. Each slide has 2 to 4 points, and say has at least 3 full sentences on every slide, the recap too. " +
     "Write title, heading, points and say all in the answer language; where the answer language is not English, use the word a school textbook in that language uses for each term. " +
     "say is read aloud by a voice: write plain spoken sentences with no symbols, bullets or markdown, and say formulas in words, for example \"force equals mass times acceleration\". " +
-    "Explain each idea simply, with one everyday example where it helps. Only teach what is in the material. page is from the [Page n] tag, or null.",
+    "Explain each idea simply, with one everyday example where it helps. Only teach what is in the material. Every slide has page: the number in the [Page n] tag of the part of the material that slide teaches.",
 };
 
 function pickContext(chunks, maxChars) {

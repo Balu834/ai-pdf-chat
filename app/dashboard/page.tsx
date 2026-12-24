@@ -1563,7 +1563,7 @@ export default function DashboardPage() {
         <div className="ix-link-overlay" onClick={() => { if (!uploading) setLinkOpen(false); }}>
           <form className="ix-link-box" role="dialog" aria-modal="true" aria-labelledby="ix-link-title" onClick={e => e.stopPropagation()} onSubmit={handleAddLink}>
             <div className="ix-link-title" id="ix-link-title">Add a web page</div>
-            <p className="ix-link-note">Paste the link to a public page, such as a Wikipedia article or a notes page. Its text is saved as a document you can ask questions about.</p>
+            <p className="ix-link-note">Paste the link to a public page, such as a Wikipedia article or a notes page. Its text is saved as a document you can ask questions about. A link to a public YouTube lesson works too: AI writes study notes from the video.</p>
             <input
               className="ix-link-input" type="url" inputMode="url" required autoFocus
               placeholder="https://" aria-label="Web page link"
@@ -1574,7 +1574,7 @@ export default function DashboardPage() {
               <button type="button" className="ix-btn-secondary" onClick={() => setLinkOpen(false)} disabled={uploading}>Cancel</button>
               <button type="submit" className="ix-btn-primary" disabled={uploading || !linkUrl.trim()}>{uploading ? "Reading the page…" : "Add page"}</button>
             </div>
-            <p className="ix-link-small">Pages that need a sign-in cannot be added this way.</p>
+            <p className="ix-link-small">Pages that need a sign-in cannot be added this way. A video can take up to a minute, and some videos cannot be read.</p>
           </form>
         </div>
       )}
