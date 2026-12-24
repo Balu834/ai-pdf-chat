@@ -255,19 +255,19 @@
 .hm-trust h3 { margin: 22px 0 8px; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--hm-ink); }
 .hm-trust p { margin: 0; font-size: 16px; line-height: 24px; color: var(--hm-body); }
 
-/* Pricing: three columns, the middle one lifted on a white card */
-.hm-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; max-width: 1120px; margin: 0 auto; }
-.hm-plan { margin-top: 46px; padding: 34px 32px 32px; text-align: center; }
+/* Pricing: four columns, Pro lifted on a white card */
+.hm-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; align-items: start; margin: 0 auto; }
+.hm-plan { margin-top: 46px; padding: 34px 24px 32px; text-align: center; }
 .hm-plan-main { margin-top: 0; padding: 0 0 32px; overflow: hidden; border-radius: 16px; background: #fff; border: 1px solid var(--hm-edge); box-shadow: 0 20px 24px -4px rgba(16,24,40,.08), 0 8px 8px -4px rgba(16,24,40,.03); }
 .hm-plan-strip { margin: 0 0 34px; padding: 12px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hm-espresso); background: var(--hm-sand); }
-.hm-plan-main > :not(.hm-plan-strip) { margin-left: 32px; margin-right: 32px; }
+.hm-plan-main > :not(.hm-plan-strip) { margin-left: 24px; margin-right: 24px; }
 .hm-plan-name { margin: 0 0 8px; font-size: 20px; line-height: 30px; font-weight: 600; color: var(--hm-ink); }
 .hm-plan-price { margin: 0; font-size: 48px; line-height: 60px; font-weight: 600; letter-spacing: -0.02em; color: var(--hm-ink); }
 .hm-plan-price.sm { font-size: 30px; }
 .hm-plan-per { margin: 4px 0 32px; min-height: 24px; font-size: 16px; line-height: 24px; color: var(--hm-body); }
 .hm-plan ul { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 16px; text-align: left; }
 .hm-plan li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 24px; color: var(--hm-ink); }
-.hm-plan-main .hm-btn { width: calc(100% - 64px); }
+.hm-plan-main .hm-btn { width: calc(100% - 48px); }
 .hm-note { margin: 40px 0 0; text-align: center; font-size: 16px; line-height: 24px; color: var(--hm-body); }
 
 /* FAQ: plain rows with a plus */
@@ -301,6 +301,10 @@
 .lp-page.hm .lp-footer-bottom { border-top-color: var(--hm-line); }
 
 /* ── Smaller screens ─────────────────────────────────────────────────────── */
+@media (max-width: 1180px) { /* four plan cards no longer fit side by side: two rows of two */
+  .hm-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; }
+  .hm-plan:nth-child(n+3) { margin-top: 0; }
+}
 @media (max-width: 1000px) {
   .lp-page.hm .lp-nav-brand { margin-right: 12px; }
   .lp-page.hm .lp-nav-links { gap: 2px; }
