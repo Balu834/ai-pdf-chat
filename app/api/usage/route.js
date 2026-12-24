@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { checkPdfLimit, checkQuestionLimit, FREE_PLAN } from "@/lib/limits";
-import { getUserPlan, isProActive } from "@/lib/user-plan";
+import { getUserPlan, isProActive, planRowActive, getTeamCover } from "@/lib/user-plan";
 import { getCredits } from "@/lib/credits";
 
 export async function GET() {
@@ -21,10 +21,14 @@ export async function GET() {
       getCredits(user.id),
     ]);
 
+    // Unlimited through someone else's Team plan, not a plan of their own
+    const teamCover = proActive && !planRowActive(planData) ? await getTeamCover(user.id) : null;
+
     return NextResponse.json({
       email: user.email,
       plan: planData.plan,
       is_pro_active: proActive,
+      team_cover: teamCover ? { workspace: teamCover.workspaceName } : null,
       pro_expires_at: planData.pro_expires_at ?? null,
       subscription_status: planData.subscription_status ?? "inactive",
       pdfs: {

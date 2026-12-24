@@ -38,6 +38,11 @@ export default function InvitePage() {
       .finally(() => setLoading(false));
   }, [token]);
 
+  // The sign-in page always ends on the dashboard, which sends the visitor back here once
+  function rememberInvite() {
+    try { localStorage.setItem("ix_return_share", JSON.stringify({ path: `/invite/${token}`, at: Date.now() })); } catch {}
+  }
+
   async function handleAccept() {
     setJoining(true);
     try {
@@ -47,6 +52,7 @@ export default function InvitePage() {
       if (!res.ok) {
         if (res.status === 401) {
           // Redirect to login, preserve token in returnUrl
+          rememberInvite();
           router.push(`/login?returnUrl=/invite/${token}`);
           return;
         }
@@ -120,7 +126,7 @@ export default function InvitePage() {
 
             <p className="pp-fine">
               You need an Intellixy account to join.
-              {" "}<a href="/login" className="pp-link">Sign in</a>
+              {" "}<a href="/login" onClick={rememberInvite} className="pp-link">Sign in</a>
             </p>
             <p className="pp-fine">
               Expires {new Date(meta.expiresAt).toLocaleDateString()}

@@ -12,6 +12,7 @@
  */
 
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { getTeamCover } from "@/lib/user-plan";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -84,6 +85,16 @@ function getAdminClient(): SupabaseClient {
  * NOT 403, so paid users are never denied access due to infrastructure issues.
  */
 export async function getSubscription(userId: string): Promise<Subscription> {
+  const own = await getOwnSubscription(userId);
+  if (own.isPro) return own;
+
+  // Not paying themselves: a member of a workspace on the Team plan is covered by its owner.
+  const cover = await getTeamCover(userId);
+  return cover ? { ...own, plan: "team", status: "active", isPro: true } : own;
+}
+
+/** The user's own plan, without looking at a team's plan. */
+async function getOwnSubscription(userId: string): Promise<Subscription> {
   const db = getAdminClient();
 
   const { data, error } = await db

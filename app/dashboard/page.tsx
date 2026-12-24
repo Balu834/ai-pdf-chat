@@ -10,7 +10,7 @@ import {
   Search, Bell, Sparkles, Sun, Moon,
   ChevronRight, MoreHorizontal, ExternalLink, Trash2, Download,
   ArrowUpRight, Zap, Shield, Clock, TrendingUp, BookOpen,
-  FileSearch, CheckCircle2, Upload, Users,
+  FileSearch, CheckCircle2, Upload, Users, Check,
   CreditCard, Bookmark, Settings, Menu,
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
@@ -20,6 +20,7 @@ import OAuthSignupTracker from "@/app/components/OAuthSignupTracker";
 import ErrorBoundary from "@/app/components/ErrorBoundary";
 import Sidebar, { type DashTab } from "@/app/components/dashboard/Sidebar";
 import WorkspaceTab from "@/app/components/dashboard/WorkspaceTab";
+import { TEAM_SEATS } from "@/lib/team-seats";
 import { CountUp, FillBar, DocCover, Reveal } from "@/app/components/dashboard/StatAnim";
 import { NoteWall } from "@/app/components/landing/hm/NoteWall";
 import StudyBoard from "@/app/components/dashboard/StudyBoard";
@@ -76,7 +77,7 @@ const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transi
    TAB CONTENT — rendered for every tab except "overview"
    ════════════════════════════════════════════════════════════════════════════ */
 function TabContent({
-  tab, user, docs, plan, planTier, subscriptionCancelled, usage, uploading, deleting,
+  tab, user, docs, plan, planTier, teamCover, subscriptionCancelled, usage, uploading, deleting,
   menuOpenId, setMenuOpenId, handleOpenDoc, handleDownloadDoc, handleDeleteDoc, onUpload,
   inviteCopied, handleCopyInvite, onTabChange, onUpgrade,
 }: {
@@ -85,6 +86,7 @@ function TabContent({
   docs: { id: string; file_name: string; file_url: string; created_at: string }[];
   plan: "free" | "pro";
   planTier: "free" | "pro" | "team";
+  teamCover: string | null;
   subscriptionCancelled: boolean;
   usage: { pdfs: number; questions: number; maxPdfs: number; maxQuestions: number; loading: boolean };
   uploading: boolean;
@@ -231,48 +233,95 @@ function TabContent({
 
   /* ── Billing tab ───────────────────────────────────────────── */
   if (tab === "billing") {
+    // One answer for "which plan is this account on": an older paid account can have plan "pro" with no tier saved
+    const tier = planTier !== "free" ? planTier : plan === "pro" ? "pro" : "free";
     return (
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <div className="ix-doc-section-head">
           <div className="ix-section-title"><CreditCard size={16} /> Billing</div>
         </div>
-        <div className="ix-banner" style={{ flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
+        {/* Current plan, with what is used so far on the free plan */}
+        <div className="ix-bill-now">
           <div className="ix-banner-left">
             <div className="ix-banner-icon"><Shield size={20} /></div>
             <div>
-              <div className="ix-banner-title">Current plan: {planTier === "team" ? "Team" : planTier === "pro" ? "Pro" : "Free"}</div>
+              <div className="ix-banner-title">Current plan: {tier === "team" ? "Team" : tier === "pro" ? "Pro" : "Free"}</div>
               <div className="ix-banner-sub">
-                {plan === "pro"
-                  ? planTier === "team"
-                    ? "Team workspace + unlimited PDFs and questions for your whole team."
-                    : "You have unlimited documents and questions."
-                  : `${usage.pdfs}/${usage.maxPdfs} PDFs used · ${usage.questions}/${usage.maxQuestions} questions used.`}
+                {teamCover
+                  ? `Your workspace "${teamCover}" is on the Team plan, so you have unlimited PDFs and questions.`
+                  : tier === "team"
+                  ? `Unlimited PDFs and questions for you and the people in your workspace, up to ${TEAM_SEATS} people.`
+                  : tier === "pro"
+                    ? "You have unlimited documents and questions."
+                    : "Free for life. Upgrade when you need more."}
               </div>
             </div>
           </div>
-          {plan === "free" && (
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button className="ix-banner-cta" onClick={() => onUpgrade("pro")} style={{ border: "none", cursor: "pointer" }}>
-                <ArrowUpRight size={14} /> Upgrade to Pro — ₹299/month
-              </button>
-              <button className="ix-banner-cta alt" onClick={() => onUpgrade("team")} style={{ cursor: "pointer" }}>
-                <Users size={14} /> Upgrade to Team — ₹999/month
-              </button>
+          {tier === "free" ? (
+            <div className="ix-bill-meters">
+              {[
+                { label: "PDFs", used: usage.pdfs, max: usage.maxPdfs },
+                { label: "Questions", used: usage.questions, max: usage.maxQuestions },
+              ].map((m) => (
+                <div key={m.label} className="ix-bill-meter">
+                  <div className="ix-bill-meter-top"><span>{m.label}</span><strong>{m.used} of {m.max} used</strong></div>
+                  <div className="ix-bill-track" role="progressbar" aria-label={`${m.label} used`} aria-valuemin={0} aria-valuemax={m.max} aria-valuenow={Math.min(m.used, m.max)}>
+                    <motion.div className="ix-bill-fill" initial={{ width: 0 }} animate={{ width: `${m.max ? Math.min(100, (m.used / m.max) * 100) : 0}%` }} transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} />
+                  </div>
+                </div>
+              ))}
             </div>
-          )}
-          {plan === "pro" && planTier === "pro" && (
-            <button className="ix-banner-cta alt" onClick={() => onUpgrade("team")} style={{ cursor: "pointer" }}>
-              <Users size={14} /> Upgrade to Team — ₹999/month
+          ) : teamCover ? (
+            <button className="ix-banner-cta alt" onClick={() => onTabChange("members")} style={{ cursor: "pointer" }}>
+              <Users size={14} /> See your workspace
+            </button>
+          ) : (
+            <button className="ix-banner-cta alt" onClick={() => onTabChange("settings")} style={{ cursor: "pointer" }}>
+              <Settings size={14} /> Manage or cancel in Settings
             </button>
           )}
         </div>
+
+        {/* The three plans. Limits match lib/limits.js and lib/subscription.ts; prices match handleUpgrade. */}
+        <div className="ix-bill-plans">
+          {([
+            { id: "free", name: "Free", price: "₹0", per: "forever", items: ["10 PDFs, up to 100 pages each", "50 questions", "5 flashcard sets and quizzes", "Page numbers on every answer"] },
+            { id: "pro", name: "Pro", price: "₹299", per: "per month", strip: "For daily study", items: ["Unlimited PDFs, up to 500 pages each", "Unlimited questions", "Unlimited flashcards and quizzes", "Page numbers on every answer"] },
+            { id: "team", name: "Team", price: "₹999", per: "per month", items: [`Everything in Pro for up to ${TEAM_SEATS} people`, "Team workspace: invite people with a link", "Member and Admin roles, activity log"], soon: "Shared documents: coming soon" },
+          ] as const).map((p, i) => {
+            const current = tier === p.id;
+            const canBuy = p.id !== "free" && !current && !(tier === "team" && p.id === "pro");
+            return (
+              <motion.div key={p.id} className={`ix-bill-plan${p.id === "pro" ? " main" : ""}${current ? " current" : ""}`}
+                initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.08 + i * 0.07 }}>
+                {"strip" in p && <p className="ix-bill-strip">{p.strip}</p>}
+                <div className="ix-bill-plan-body">
+                  <p className="ix-bill-name">{p.name}{current && <span className="ix-bill-tag">{teamCover ? "Your team's plan" : "Your plan"}</span>}</p>
+                  <p className="ix-bill-price">{p.price}<span>{p.per}</span></p>
+                  <ul>
+                    {p.items.map((it) => <li key={it}><Check size={15} aria-hidden /> {it}</li>)}
+                    {"soon" in p && <li className="soon"><Clock size={15} aria-hidden /> {p.soon}</li>}
+                  </ul>
+                  {canBuy ? (
+                    <button className={`ix-banner-cta${p.id === "pro" ? "" : " alt"}`} onClick={() => onUpgrade(p.id as "pro" | "team")} style={{ cursor: "pointer" }}>
+                      {p.id === "pro" ? <ArrowUpRight size={14} /> : <Users size={14} />} Upgrade to {p.name}
+                    </button>
+                  ) : (
+                    <p className="ix-bill-here">{current ? (teamCover ? "Paid by your workspace owner" : "You are on this plan") : "Included in your plan"}</p>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+        <p className="ix-bill-fine">Payments are handled by Razorpay. You can cancel a paid plan any time in Settings.</p>
       </motion.div>
     );
   }
 
   /* ── Members tab ───────────────────────────────────────────── */
   if (tab === "members") {
-    return <WorkspaceTab userId={user?.id ?? ""} />;
+    return <WorkspaceTab userId={user?.id ?? ""} onUpgrade={() => onUpgrade("team")} />;
   }
 
   /* ── Conversations tab ─────────────────────────────────────── */
@@ -320,7 +369,7 @@ function TabContent({
 
   /* ── Settings tab ───────────────────────────────────────────── */
   if (tab === "settings") {
-    return <SettingsPanel user={user} plan={plan} planTier={planTier} subscriptionCancelled={subscriptionCancelled} onUpgrade={onUpgrade} usage={usage} />;
+    return <SettingsPanel user={user} plan={plan} planTier={planTier} teamCover={teamCover} subscriptionCancelled={subscriptionCancelled} onUpgrade={onUpgrade} usage={usage} />;
   }
 
   return null;
@@ -569,10 +618,11 @@ function PlannerTab() {
 /* ════════════════════════════════════════════════════════════════════════════
    SETTINGS PANEL
    ════════════════════════════════════════════════════════════════════════════ */
-function SettingsPanel({ user, plan, planTier, subscriptionCancelled, onUpgrade, usage }: {
+function SettingsPanel({ user, plan, planTier, teamCover, subscriptionCancelled, onUpgrade, usage }: {
   user: User | null;
   plan: "free" | "pro";
   planTier: "free" | "pro" | "team";
+  teamCover: string | null;
   subscriptionCancelled: boolean;
   onUpgrade: (tier?: "pro" | "team") => void;
   usage: { pdfs: number; questions: number; maxPdfs: number; maxQuestions: number; loading: boolean };
@@ -710,7 +760,7 @@ function SettingsPanel({ user, plan, planTier, subscriptionCancelled, onUpgrade,
               {subscriptionCancelled && <span style={{ marginLeft: 8, fontSize: 11, color: "var(--text-tertiary)", fontWeight: 400 }}>(cancels at period end)</span>}
             </p>
             <p style={{ fontSize: 12, color: "var(--text-tertiary)", margin: "3px 0 0" }}>
-              {planTier === "team" ? "Team workspace — unlimited everything." : planTier === "pro" ? "Unlimited documents and questions." : "10 PDFs · 50 questions, free for life."}
+              {teamCover ? `Through your workspace "${teamCover}". Unlimited documents and questions.` : planTier === "team" ? `Unlimited documents and questions for up to ${TEAM_SEATS} people in your workspace.` : planTier === "pro" ? "Unlimited documents and questions." : "10 PDFs · 50 questions, free for life."}
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -723,7 +773,7 @@ function SettingsPanel({ user, plan, planTier, subscriptionCancelled, onUpgrade,
                   <ArrowUpRight size={13} /> Go Team
                 </button>
               </>
-            ) : !subscriptionCancelled ? (
+            ) : teamCover ? null : !subscriptionCancelled ? (
               <button
                 style={{ padding: "8px 16px", borderRadius: 9, border: "1px solid rgba(239,68,68,0.3)", background: "none",
                   color: "var(--red)", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
@@ -850,8 +900,12 @@ export default function DashboardPage() {
   const [loading,               setLoading]              = useState(true);
   const [docs,                  setDocs]                 = useState<Doc[]>([]);
   const [docsLoaded,            setDocsLoaded]           = useState(false);
-  const [plan,                  setPlan]                 = useState<"free" | "pro">("free");
-  const [planTier,              setPlanTier]             = useState<"free" | "pro" | "team">("free");
+  const [ownPlan,               setPlan]                 = useState<"free" | "pro">("free");
+  const [ownTier,               setPlanTier]             = useState<"free" | "pro" | "team">("free");
+  // Name of the workspace whose Team plan covers this account, when the account has no paid plan of its own
+  const [teamCover,             setTeamCover]            = useState<string | null>(null);
+  const plan:     "free" | "pro"          = teamCover ? "pro"  : ownPlan;
+  const planTier: "free" | "pro" | "team" = teamCover ? "team" : ownTier;
   const [proExpiresAt,          setProExpiresAt]         = useState<string | null>(null);
   const [graceUntil,            setGraceUntil]           = useState<string | null>(null);
   const [isTrial,               setIsTrial]              = useState(false);
@@ -922,15 +976,16 @@ export default function DashboardPage() {
     localStorage.setItem("lp-theme", next ? "dark" : "light");
   };
 
-  /* A visitor who signed in from a shared chat ("Unlock full chat" on /share/[id])
-     goes back to that chat once. Only a /share/<id> path saved in the last 30 minutes counts. */
+  /* A visitor who signed in from a shared chat ("Unlock full chat" on /share/[id]) or from a
+     workspace invite (/invite/[token]) goes back to it once. Only those two kinds of path,
+     saved in the last 30 minutes, count. */
   useEffect(() => {
     try {
       const raw = localStorage.getItem("ix_return_share");
       if (!raw) return;
       localStorage.removeItem("ix_return_share");
       const { path, at } = JSON.parse(raw);
-      if (typeof path === "string" && /^\/share\/[0-9a-f-]{36}$/i.test(path) && Date.now() - at < 30 * 60 * 1000) {
+      if (typeof path === "string" && /^\/(share\/[0-9a-f-]{36}|invite\/[0-9a-f]{48})$/i.test(path) && Date.now() - at < 30 * 60 * 1000) {
         router.replace(path);
       }
     } catch { /* nothing saved, or not readable */ }
@@ -990,6 +1045,7 @@ export default function DashboardPage() {
     const viewParam = params.get("view");
     if (viewParam) window.history.replaceState({}, "", "/dashboard");
     if (viewParam === "billing") setActiveTab("billing");
+    if (viewParam === "team") setActiveTab("members"); // where a new member lands after accepting an invite
     const planParam = params.get("plan");
     if (planParam === "team" || planParam === "pro") {
       window.history.replaceState({}, "", "/dashboard");
@@ -1108,8 +1164,13 @@ export default function DashboardPage() {
           (data.pro_expires_at && new Date(data.pro_expires_at) > now) ||
           (data.grace_until    && new Date(data.grace_until)    > now)
         ));
-        setPlan(isActive ? "pro" : "free");
-        if (isActive && (data.plan === "pro" || data.plan === "team")) setPlanTier(data.plan as "pro" | "team");
+        const cover: string | null = data.team_cover?.workspace ?? null;
+        setTeamCover(cover);
+        // Covered by a team: the account's own plan stays what it is (fetchPlan reads it)
+        if (!cover) {
+          setPlan(isActive ? "pro" : "free");
+          if (isActive && (data.plan === "pro" || data.plan === "team")) setPlanTier(data.plan as "pro" | "team");
+        }
         setProExpiresAt(data.pro_expires_at ?? null);
         if (isActive) {
           setUsage({ pdfs: 0, questions: 0, maxPdfs: Infinity, maxQuestions: Infinity, loading: false });
@@ -1605,6 +1666,7 @@ export default function DashboardPage() {
                 handleDownloadDoc={handleDownloadDoc}
                 plan={plan}
                 planTier={planTier}
+                teamCover={teamCover}
                 subscriptionCancelled={subscriptionCancelled}
                 usage={usage}
                 uploading={uploading}
