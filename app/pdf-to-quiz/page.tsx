@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "../landing.css";
+import "../hm.css";
 import "../seo.css";
 import ToolPage from "@/app/components/seo/ToolPage";
 import { getToolPage } from "@/lib/seo-pages";
