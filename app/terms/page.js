@@ -1,4 +1,5 @@
 import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
+import { TEAM_SEATS } from "@/lib/team-seats";
 
 export const metadata = {
   title: "Terms of Service — Intellixy",
@@ -59,14 +60,15 @@ export default function Terms() {
           <li style={S.li}>Notify us immediately at <a href="mailto:support@originutech.in" style={S.a}>support@originutech.in</a> if you suspect unauthorized access.</li>
         </ul>
 
-        <h2 style={S.h2}>4. Free and Pro Plans</h2>
+        <h2 style={S.h2}>4. Free, Pro and Team Plans</h2>
         <p style={S.p}><strong style={{ color: "#101828" }}>Free Plan:</strong> Includes 10 PDF uploads and 50 AI questions in total. Free forever.</p>
         <p style={S.p}><strong style={{ color: "#101828" }}>Pro Plan:</strong> ₹299/month. Includes unlimited PDFs, unlimited questions, PDF comparison, and priority support. Billed monthly. Cancel anytime.</p>
+        <p style={S.p}><strong style={{ color: "#101828" }}>Team Plan:</strong> ₹999/month. One plan covers up to {TEAM_SEATS} people in one workspace, the owner included. Each of them gets unlimited PDFs and unlimited questions, and members can share PDFs with the workspace. Billed monthly to the owner. Cancel anytime. When the plan ends, or a person leaves the workspace, that person goes back to their own plan.</p>
 
         <h2 style={S.h2}>5. Payments and Billing</h2>
         <ul style={S.ul}>
           <li style={S.li}>Payments are processed securely by Razorpay.</li>
-          <li style={S.li}>Pro subscriptions are billed monthly on the date of purchase.</li>
+          <li style={S.li}>Pro and Team subscriptions are billed monthly on the date of purchase.</li>
           <li style={S.li}>You can cancel your subscription at any time. Access continues until the end of the billing period.</li>
           <li style={S.li}>We reserve the right to change pricing with 30 days notice.</li>
         </ul>
