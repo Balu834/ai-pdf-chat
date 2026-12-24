@@ -13,6 +13,8 @@
  * Email is always best-effort: a failed send must never block signup or payment.
  */
 
+import { TEAM_SEATS } from "@/lib/team-seats";
+
 const FROM = process.env.EMAIL_FROM || "Intellixy <noreply@intellixy.vercel.app>";
 
 async function sendEmail(payload: {
@@ -88,8 +90,11 @@ export async function sendWelcomeEmail(to: string, name?: string): Promise<void>
 export async function sendPaymentSuccessEmail(
   to:          string,
   amountPaise: number,
-  expiresAt:   string
+  expiresAt:   string,
+  tier:        "pro" | "team" = "pro"
 ): Promise<void> {
+  const team     = tier === "team";
+  const planName = team ? "Team" : "Pro";
   const amount  = `₹${(amountPaise / 100).toFixed(0)}`;
   const expDate = new Date(expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
@@ -97,7 +102,7 @@ export async function sendPaymentSuccessEmail(
 
   await sendEmail({
     to,
-    subject: "You're now Pro! ⚡ Intellixy",
+    subject: team ? "You're now on Team! ⚡ Intellixy" : "You're now Pro! ⚡ Intellixy",
     html: `
       <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#09090f;color:#f0f0f8;border-radius:16px;">
         <div style="text-align:center;margin-bottom:28px;">
@@ -106,14 +111,15 @@ export async function sendPaymentSuccessEmail(
         <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:12px;padding:14px 18px;margin-bottom:24px;text-align:center;">
           <span style="font-size:13px;font-weight:700;color:#4ade80;">✓ Payment of ${amount} received</span>
         </div>
-        <h1 style="font-size:22px;font-weight:800;margin:0 0 12px;color:#f0f0f8;">You're now on Pro 🎉</h1>
-        <p style="color:#a0a0b8;line-height:1.7;margin:0 0 20px;">Unlimited PDF uploads, unlimited questions, and all Pro features are now unlocked on your account.</p>
+        <h1 style="font-size:22px;font-weight:800;margin:0 0 12px;color:#f0f0f8;">You're now on ${planName} 🎉</h1>
+        <p style="color:#a0a0b8;line-height:1.7;margin:0 0 20px;">${team ? `Unlimited PDF uploads and unlimited questions are now unlocked for you and the people in your workspace, up to ${TEAM_SEATS} people in all.` : "Unlimited PDF uploads, unlimited questions, and all Pro features are now unlocked on your account."}</p>
         <div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.25);border-radius:12px;padding:18px 20px;margin-bottom:24px;">
-          <p style="margin:0 0 8px;font-weight:700;color:#c4b5fd;font-size:14px;">Your Pro plan:</p>
+          <p style="margin:0 0 8px;font-weight:700;color:#c4b5fd;font-size:14px;">Your ${planName} plan:</p>
           <ul style="margin:0;padding:0 0 0 18px;color:#a0a0b8;font-size:13px;line-height:1.9;">
             <li>Unlimited PDF uploads</li>
             <li>Unlimited AI questions</li>
-            <li>Priority access to new features</li>
+            ${team ? `<li>One workspace for up to ${TEAM_SEATS} people</li>
+            <li>PDFs shared with your team</li>` : "<li>Priority access to new features</li>"}
             <li>Current period ends: <strong style="color:#f0f0f8;">${expDate}</strong></li>
           </ul>
         </div>

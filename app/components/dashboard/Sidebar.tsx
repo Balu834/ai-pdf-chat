@@ -28,6 +28,7 @@ export type DashTab =
 export interface SidebarProps {
   user: User | null;
   plan: "free" | "pro";
+  planTier?: "free" | "pro" | "team";
   docsCount: number;
   usage: Usage;
   uploading: boolean;
@@ -71,6 +72,7 @@ const NAV: { label: string; items: { icon: React.ElementType; text: string; tab:
 export default function Sidebar({
   user,
   plan,
+  planTier,
   docsCount,
   usage,
   uploading,
@@ -117,7 +119,7 @@ export default function Sidebar({
           <IntellixyBrainIcon size={28} />
         </Link>
         <span className="ds-logo-name">Intellixy</span>
-        <span className={`ds-plan-badge ${plan}`}>{plan === "pro" ? "Pro" : "Free"}</span>
+        <span className={`ds-plan-badge ${plan}`}>{plan !== "pro" ? "Free" : planTier === "team" ? "Team" : "Pro"}</span>
       </div>
 
       {/* ── Nav ───────────────────────────────────────────────────────── */}
@@ -177,7 +179,7 @@ export default function Sidebar({
         {/* Usage meters */}
         <div className="ds-usage">
           <div className="ds-usage-head">
-            <span>{plan === "pro" ? "Pro plan" : "Free plan"}</span>
+            <span>{plan !== "pro" ? "Free plan" : planTier === "team" ? "Team plan" : "Pro plan"}</span>
             {plan === "free" && (
               <button className="ds-usage-upgrade" type="button" onClick={() => onTabChange("billing")}>Upgrade ↑</button>
             )}

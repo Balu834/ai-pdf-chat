@@ -1668,6 +1668,7 @@ export default function DashboardPage() {
         <Sidebar
           user={user}
           plan={plan}
+          planTier={planTier}
           docsCount={docs.length}
           usage={usage}
           uploading={uploading}
@@ -1827,7 +1828,7 @@ export default function DashboardPage() {
                   {qLeft === 0 ? (
                     <>No free questions left — <button className="ix-hero-upgrade-link" onClick={() => handleUpgrade("pro")}>upgrade to continue →</button></>
                   ) : (
-                    <>You have <strong>{qLeft === Infinity ? "unlimited" : qLeft} question{qLeft !== 1 ? "s" : ""}</strong> left on the Free plan.</>
+                    <>You have <strong>{qLeft === Infinity ? "unlimited" : qLeft} question{qLeft !== 1 ? "s" : ""}</strong>{qLeft === Infinity ? ` on the ${planTier === "team" ? "Team" : "Pro"} plan.` : " left on the Free plan."}</>
                   )}
                 </p>
                 <div className="ix-hero-btns">

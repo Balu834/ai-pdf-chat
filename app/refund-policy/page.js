@@ -1,4 +1,5 @@
 import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
+import { TEAM_SEATS } from "@/lib/team-seats";
 
 export const metadata = {
   title: "Refund Policy — Intellixy",
@@ -34,11 +35,11 @@ export default function RefundPolicy() {
 
       <div style={S.body}>
         <h1 style={S.h1}>Refund & Cancellation Policy</h1>
-        <p style={S.meta}>Last updated: April 2026 &nbsp;·&nbsp; Effective immediately</p>
+        <p style={S.meta}>Last updated: December 2026 &nbsp;·&nbsp; Effective immediately</p>
 
         <div style={S.box}>
           <p style={{ fontSize: 14, color: "#475467", margin: 0, lineHeight: 1.7 }}>
-            <strong style={{ color: "#101828" }}>Summary:</strong> We offer a 7-day refund for first-time Pro subscribers if you are not satisfied. Cancellations stop future billing immediately. Contact us within 7 days at{" "}
+            <strong style={{ color: "#101828" }}>Summary:</strong> We offer a 7-day refund for first-time Pro and Team subscribers if you are not satisfied. Cancellations stop future billing immediately. Contact us within 7 days at{" "}
             <a href="mailto:support@originutech.in" style={S.a}>support@originutech.in</a>.
           </p>
         </div>
@@ -47,13 +48,14 @@ export default function RefundPolicy() {
 
         <h2 style={S.h2}>1. Subscription Model</h2>
         <p style={S.p}>
-          Intellixy Pro is a monthly subscription at ₹299/month, processed via Razorpay. Your subscription renews automatically each month on the date of your original purchase.
+          Intellixy Pro (₹299/month) and Intellixy Team (₹999/month, for up to {TEAM_SEATS} people) are monthly subscriptions, processed via Razorpay. Your subscription renews automatically each month on the date of your original purchase.
         </p>
 
         <h2 style={S.h2}>2. Cancellation Policy</h2>
         <ul style={S.ul}>
-          <li style={S.li}>You may cancel your Pro subscription at any time.</li>
-          <li style={S.li}>After cancellation, you will retain Pro access until the end of the current billing period.</li>
+          <li style={S.li}>You may cancel your Pro or Team subscription at any time.</li>
+          <li style={S.li}>After cancellation, you will retain your paid access until the end of the current billing period.</li>
+          <li style={S.li}>A Team plan is paid for and cancelled by the workspace owner, and any refund goes to the owner.</li>
           <li style={S.li}>No charges will be made after cancellation.</li>
           <li style={S.li}>To cancel, email us at <a href="mailto:support@originutech.in" style={S.a}>support@originutech.in</a> with your registered email.</li>
         </ul>

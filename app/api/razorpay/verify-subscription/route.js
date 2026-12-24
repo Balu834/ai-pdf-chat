@@ -113,7 +113,7 @@ export async function POST(request) {
 
     // Send confirmation email (non-blocking)
     if (userEmail) {
-      sendPaymentSuccessEmail(userEmail, resolvedAmount, proExpiresAt).catch((e) =>
+      sendPaymentSuccessEmail(userEmail, resolvedAmount, proExpiresAt, resolvedTier).catch((e) =>
         console.warn("[verify-subscription] email send failed (non-fatal):", e.message)
       );
     }
