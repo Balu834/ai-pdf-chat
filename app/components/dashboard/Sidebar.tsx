@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { IntellixyBrainIcon } from "@/app/components/IntellixyBrainIcon";
 import {
   LayoutDashboard, FileText, MessageCircle, BarChart2,
@@ -135,6 +136,14 @@ export default function Sidebar({
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onTabChange(item.tab)}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="ds-nav-pill"
+                      className="ds-nav-pill"
+                      transition={{ type: "spring", stiffness: 480, damping: 38 }}
+                      aria-hidden
+                    />
+                  )}
                   <Icon size={15} aria-hidden />
                   <span>{item.text}</span>
                   {item.badge === "count" && (
@@ -170,7 +179,7 @@ export default function Sidebar({
           <div className="ds-usage-head">
             <span>{plan === "pro" ? "Pro plan" : "Free plan"}</span>
             {plan === "free" && (
-              <button className="ds-usage-upgrade" type="button">Upgrade ↑</button>
+              <button className="ds-usage-upgrade" type="button" onClick={() => onTabChange("billing")}>Upgrade ↑</button>
             )}
           </div>
 

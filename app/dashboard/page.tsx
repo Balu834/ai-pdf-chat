@@ -11,7 +11,7 @@ import {
   ChevronRight, MoreHorizontal, ExternalLink, Trash2, Download,
   ArrowUpRight, Zap, Shield, Clock, TrendingUp, BookOpen,
   FileSearch, CheckCircle2, Upload, Users,
-  CreditCard, Bookmark, Settings,
+  CreditCard, Bookmark, Settings, Menu,
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import type { User } from "@supabase/supabase-js";
@@ -20,7 +20,8 @@ import OAuthSignupTracker from "@/app/components/OAuthSignupTracker";
 import ErrorBoundary from "@/app/components/ErrorBoundary";
 import Sidebar, { type DashTab } from "@/app/components/dashboard/Sidebar";
 import WorkspaceTab from "@/app/components/dashboard/WorkspaceTab";
-import { CountUp, FillBar, DocCover } from "@/app/components/dashboard/StatAnim";
+import { CountUp, FillBar, DocCover, Reveal } from "@/app/components/dashboard/StatAnim";
+import { NoteWall } from "@/app/components/landing/hm/NoteWall";
 import StudyBoard from "@/app/components/dashboard/StudyBoard";
 import ChapterTools from "@/app/components/dashboard/ChapterTools";
 import { Events } from "@/lib/analytics";
@@ -123,8 +124,8 @@ function TabContent({
         </div>
         {allDocs.length === 0 ? (
           <div style={{ textAlign: "center", padding: "52px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-            <div style={{ width: 72, height: 72, borderRadius: 20, background: "linear-gradient(135deg,rgba(245,158,11,0.12),rgba(249,115,22,0.10))", border: "1.5px solid rgba(245,158,11,0.22)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <FileText size={32} style={{ color: "#F59E0B" }} />
+            <div style={{ width: 72, height: 72, borderRadius: 20, background: "var(--brand-bg)", border: "1.5px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <FileText size={32} style={{ color: "var(--accent)" }} />
             </div>
             <div>
               <p style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 700, color: "var(--text)" }}>Upload your first PDF</p>
@@ -254,13 +255,13 @@ function TabContent({
               <button className="ix-banner-cta" onClick={() => onUpgrade("pro")} style={{ border: "none", cursor: "pointer" }}>
                 <ArrowUpRight size={14} /> Upgrade to Pro — ₹299/month
               </button>
-              <button className="ix-banner-cta" onClick={() => onUpgrade("team")} style={{ border: "none", cursor: "pointer", background: "linear-gradient(135deg,#7C3AED,#4F46E5)" }}>
+              <button className="ix-banner-cta alt" onClick={() => onUpgrade("team")} style={{ cursor: "pointer" }}>
                 <Users size={14} /> Upgrade to Team — ₹999/month
               </button>
             </div>
           )}
           {plan === "pro" && planTier === "pro" && (
-            <button className="ix-banner-cta" onClick={() => onUpgrade("team")} style={{ border: "none", cursor: "pointer", background: "linear-gradient(135deg,#7C3AED,#4F46E5)" }}>
+            <button className="ix-banner-cta alt" onClick={() => onUpgrade("team")} style={{ cursor: "pointer" }}>
               <Users size={14} /> Upgrade to Team — ₹999/month
             </button>
           )}
@@ -660,7 +661,7 @@ function SettingsPanel({ user, plan, planTier, subscriptionCancelled, onUpgrade,
             value={displayName}
             onChange={e => setDisplayName(e.target.value)}
             placeholder="Your name"
-            onFocus={e => (e.target.style.borderColor = "rgba(245,185,66,0.6)")}
+            onFocus={e => (e.target.style.borderColor = "var(--accent)")}
             onBlur={e => (e.target.style.borderColor = "var(--border)")}
           />
         </div>
@@ -791,7 +792,7 @@ function SettingsPanel({ user, plan, planTier, subscriptionCancelled, onUpgrade,
                 <p style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", margin: "0 0 6px" }}>Topics you explore</p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {memory.topics.map((t, i) => (
-                    <span key={i} style={{ fontSize: 12, padding: "3px 10px", borderRadius: 20, background: "rgba(245,185,66,0.1)", color: "var(--accent)", border: "1px solid rgba(245,185,66,0.2)" }}>{t}</span>
+                    <span key={i} style={{ fontSize: 12, padding: "3px 10px", borderRadius: 20, background: "var(--brand-bg)", color: "var(--accent)", border: "1px solid var(--border)" }}>{t}</span>
                   ))}
                 </div>
               </div>
@@ -865,6 +866,7 @@ export default function DashboardPage() {
   const [darkMode,     setDarkMode]     = useState(false);
   const [activeTab,    setActiveTab]    = useState<DashTab>("overview");
   const [cmdOpen,      setCmdOpen]      = useState(false);
+  const [navOpen,      setNavOpen]      = useState(false); // side menu, phones only
   const [cmdQuery,     setCmdQuery]     = useState("");
   const [cmdIdx,       setCmdIdx]       = useState(0);
   const [glowPos,      setGlowPos]      = useState({ x: 100, y: 100 });
@@ -1294,7 +1296,7 @@ export default function DashboardPage() {
           name:  user?.user_metadata?.full_name ?? "",
           email: user?.email ?? "",
         },
-        theme: { color: "#F5B942" },
+        theme: { color: "#644231" },
         handler: async (response: { razorpay_payment_id: string; razorpay_subscription_id: string; razorpay_signature: string }) => {
           try {
             const verifyRes = await fetch("/api/razorpay/verify-subscription", {
@@ -1360,35 +1362,35 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className={`ds-dash${darkMode ? " dark" : ""}`}>
+    <div className={`ds-dash${darkMode ? " dark" : ""}${navOpen ? " nav-open" : ""}`}>
       <Suspense fallback={null}><OAuthSignupTracker /></Suspense>
 
       {/* ── ONBOARDING MODAL ─────────────────────────────────────────────── */}
       {showOnboarding && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.45)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <div style={{ background: "#FFFFFF", borderRadius: 20, padding: "32px 28px", maxWidth: 420, width: "100%", boxShadow: "0 24px 80px rgba(0,0,0,0.18)" }}>
+        <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(47,31,24,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div style={{ background: "#FFFFFF", borderRadius: 16, padding: "32px 28px", maxWidth: 420, width: "100%", border: "1px solid #EBDDD2" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#F59E0B" }}>Getting Started</span>
-              <span style={{ fontSize: 12, color: "#9AA0A6" }}>{onboardStep + 1} / {ONBOARD_STEPS.length}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#644231" }}>Getting Started</span>
+              <span style={{ fontSize: 12, color: "#75675F" }}>{onboardStep + 1} / {ONBOARD_STEPS.length}</span>
             </div>
             <div style={{ textAlign: "center", padding: "8px 0 24px" }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>{ONBOARD_STEPS[onboardStep].icon}</div>
-              <h3 style={{ margin: "0 0 10px", fontSize: 20, fontWeight: 800, color: "#0A0A0A", letterSpacing: "-0.3px" }}>{ONBOARD_STEPS[onboardStep].title}</h3>
-              <p style={{ margin: 0, fontSize: 14, color: "#5F6368", lineHeight: 1.65 }}>{ONBOARD_STEPS[onboardStep].desc}</p>
+              <h3 style={{ margin: "0 0 10px", fontSize: 20, fontWeight: 600, color: "#472A1F", letterSpacing: "-0.3px" }}>{ONBOARD_STEPS[onboardStep].title}</h3>
+              <p style={{ margin: 0, fontSize: 14, color: "#475467", lineHeight: 1.65 }}>{ONBOARD_STEPS[onboardStep].desc}</p>
             </div>
             <div style={{ display: "flex", gap: 6, justifyContent: "center", marginBottom: 20 }}>
               {ONBOARD_STEPS.map((_, i) => (
-                <div key={i} style={{ width: i === onboardStep ? 20 : 6, height: 6, borderRadius: 999, background: i === onboardStep ? "#F59E0B" : "#EAEAEA", transition: "all 0.2s" }} />
+                <div key={i} style={{ width: i === onboardStep ? 20 : 6, height: 6, borderRadius: 999, background: i === onboardStep ? "#644231" : "#EBDDD2", transition: "all 0.2s" }} />
               ))}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               {onboardStep > 0 && (
-                <button onClick={() => setOnboardStep(s => s - 1)} style={{ flex: 1, padding: "10px", borderRadius: 10, border: "1px solid #EAEAEA", background: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#5F6368" }}>Back</button>
+                <button onClick={() => setOnboardStep(s => s - 1)} style={{ flex: 1, padding: "10px", borderRadius: 8, border: "1px solid #D9C4B6", background: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#472A1F" }}>Back</button>
               )}
               <button onClick={() => {
                 if (onboardStep < ONBOARD_STEPS.length - 1) { setOnboardStep(s => s + 1); }
                 else { try { localStorage.setItem("ix_onboarded", "1"); } catch {} setShowOnboarding(false); }
-              }} style={{ flex: 2, padding: "10px", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#F59E0B,#F97316)", fontSize: 13, fontWeight: 700, cursor: "pointer", color: "#0A0A0A" }}>
+              }} style={{ flex: 2, padding: "10px", borderRadius: 8, border: "none", background: "#644231", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#FFFFFF" }}>
                 {onboardStep < ONBOARD_STEPS.length - 1 ? "Next →" : "Get Started 🚀"}
               </button>
             </div>
@@ -1494,8 +1496,9 @@ export default function DashboardPage() {
           uploadError={uploadError}
           onUpload={() => { setUploadError(null); fileInputRef.current?.click(); }}
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={(tab) => { setActiveTab(tab); setNavOpen(false); }}
         />
+        <div className="ds-nav-scrim" onClick={() => setNavOpen(false)} aria-hidden />
 
         {/* ── MAIN ────────────────────────────────────────────────────── */}
         <div className="ds-main">
@@ -1503,6 +1506,9 @@ export default function DashboardPage() {
           {/* ── TOPBAR ────────────────────────────────────────────────── */}
           <header className="ds-topbar">
             <div className="ds-topbar-left">
+              <button className="ds-menu-btn" aria-label="Open menu" onClick={() => setNavOpen(true)}>
+                <Menu size={18} />
+              </button>
               <div className="ds-breadcrumb">
                 <Link href="/">Intellixy</Link>
                 <ChevronRight size={12} className="ds-breadcrumb-sep" />
@@ -1522,7 +1528,7 @@ export default function DashboardPage() {
                 <Sparkles size={13} />
                 AI Assistant
               </button>
-              <button className="ds-bell" aria-label="Toggle theme" onClick={toggleDark} style={{ color: darkMode ? "#F5B942" : undefined }}>
+              <button className="ds-bell" aria-label="Toggle theme" onClick={toggleDark} style={{ color: darkMode ? "var(--mark)" : undefined }}>
                 {darkMode ? <Sun size={15} /> : <Moon size={15} />}
               </button>
               <div style={{ position: "relative" }}>
@@ -1553,7 +1559,7 @@ export default function DashboardPage() {
                     ) : alerts.map(a => (
                       <div key={a.id} style={{
                         padding: "10px 16px", borderBottom: "1px solid var(--border)",
-                        background: a.read ? "transparent" : "rgba(245,185,66,0.04)",
+                        background: a.read ? "transparent" : "var(--accent-pale)",
                         display: "flex", gap: 10, alignItems: "flex-start",
                       }}>
                         {!a.read && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--accent)", flexShrink: 0, marginTop: 5 }} />}
@@ -1578,6 +1584,7 @@ export default function DashboardPage() {
             {/* ── NON-OVERVIEW TABS ────────────────────────────────── */}
             {activeTab !== "overview" && (
               <TabContent
+                key={activeTab}
                 tab={activeTab}
                 user={user}
                 docs={docs}
@@ -1610,13 +1617,26 @@ export default function DashboardPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
+              <NoteWall className="hm-wall-sm" />
+              <div className="ix-hero-shade" aria-hidden />
               <div className="ix-hero-left">
                 <div className="ix-hero-eyebrow">
                   <span className="ix-hero-live-dot" />
                   {todayLabel}
                 </div>
-                <div className="ix-hero-greeting">
-                  {greeting},&nbsp;<em>{userName}.</em>
+                <div className="ix-hero-greeting" aria-label={`${greeting}, ${userName}.`}>
+                  {[...`${greeting},`.split(" "), userName + "."].map((word, i, all) => (
+                    <motion.span
+                      key={i}
+                      className="ix-hero-word"
+                      aria-hidden
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45, delay: 0.15 + i * 0.09, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {i === all.length - 1 ? <em>{word}</em> : word + " "}
+                    </motion.span>
+                  ))}
                 </div>
                 <p className="ix-hero-sub">
                   {!docsLoaded
@@ -1723,11 +1743,11 @@ export default function DashboardPage() {
             </motion.div>
 
             {/* ── 2b. STUDY TOOLS: streak, daily quiz, weekly report, answer language ── */}
-            <StudyBoard docs={docs} onOpenDoc={(d) => router.push(`/viewer?url=${encodeURIComponent(d.file_url)}`)} />
-            <ChapterTools docs={docs} />
+            <Reveal><StudyBoard docs={docs} onOpenDoc={(d) => router.push(`/viewer?url=${encodeURIComponent(d.file_url)}`)} /></Reveal>
+            <Reveal><ChapterTools docs={docs} /></Reveal>
 
             {/* ── 3. RECENT DOCUMENTS ───────────────────────────────── */}
-            <div>
+            <Reveal>
               <div className="ix-doc-section-head">
                 <div className="ix-section-title"><BookOpen size={16} /> Recent Documents</div>
                 <button className="ix-section-action" onClick={() => setActiveTab("documents")}>View all →</button>
@@ -1854,10 +1874,10 @@ export default function DashboardPage() {
                   </div>
                 </motion.div>
               )}
-            </div>
+            </Reveal>
 
             {/* ── 7. SMART TEMPLATES ────────────────────────────────── */}
-            <div>
+            <Reveal>
               <div className="ix-doc-section-head">
                 <div className="ix-section-title"><Zap size={16} /> Quick Start Templates</div>
               </div>
@@ -1878,15 +1898,11 @@ export default function DashboardPage() {
                   </motion.div>
                 ))}
               </motion.div>
-            </div>
+            </Reveal>
 
             {/* ── 8. INVITE / UPGRADE BANNER ────────────────────────── */}
-            <motion.div
-              className="ix-banner"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <Reveal>
+            <div className="ix-banner">
               <div className="ix-banner-glow" />
               <div className="ix-banner-left">
                 <div className="ix-banner-icon">
@@ -1906,7 +1922,8 @@ export default function DashboardPage() {
               <button className={`ix-banner-cta${inviteCopied ? " copied" : ""}`} onClick={handleCopyInvite}>
                 {inviteCopied ? <><CheckCircle2 size={14} /> Copied!</> : <><Upload size={14} /> Copy invite link</>}
               </button>
-            </motion.div>
+            </div>
+            </Reveal>
 
             </>)}
 

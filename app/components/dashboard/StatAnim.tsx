@@ -14,6 +14,22 @@ export function CountUp({ value, duration = 0.9 }: { value: number; duration?: n
   return <>{Number.isFinite(value) ? n : "∞"}</>;
 }
 
+/** Brings a section in the first time it scrolls into view. */
+export function Reveal({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <>{children}</>;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -48px 0px" }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 /** Thin progress bar that fills smoothly to `pct` (0-100). */
 export function FillBar({ pct, delay = 0.2 }: { pct: number; delay?: number }) {
   const p = Math.max(0, Math.min(100, pct || 0));
