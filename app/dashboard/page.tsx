@@ -16,6 +16,7 @@ import {
 import { supabase } from "@/lib/supabaseClient";
 import type { User } from "@supabase/supabase-js";
 import { reportError } from "@/lib/reportError";
+import { prepareUpload, UPLOAD_ACCEPT } from "@/lib/to-pdf";
 import OAuthSignupTracker from "@/app/components/OAuthSignupTracker";
 import ErrorBoundary from "@/app/components/ErrorBoundary";
 import Sidebar, { type DashTab } from "@/app/components/dashboard/Sidebar";
@@ -126,7 +127,7 @@ function TabContent({
         <div className="ix-doc-section-head">
           <div className="ix-section-title"><FileText size={16} /> All Documents ({allDocs.length})</div>
           <button className="ix-btn-primary" onClick={onUpload} disabled={uploading} style={{ padding: "7px 14px", fontSize: 12 }}>
-            <Upload size={13} /> {uploading ? "Uploading…" : "Upload PDF"}
+            <Upload size={13} /> {uploading ? "Uploading…" : "Upload file"}
           </button>
         </div>
         {allDocs.length === 0 ? (
@@ -146,7 +147,7 @@ function TabContent({
               ))}
             </div>
             <button className="ix-btn-primary" onClick={onUpload} disabled={uploading} style={{ padding: "10px 24px", fontSize: 13.5 }}>
-              <Upload size={14} /> {uploading ? "Uploading…" : "Upload your first PDF"}
+              <Upload size={14} /> {uploading ? "Uploading…" : "Upload your first file"}
             </button>
           </div>
         ) : (
@@ -1282,13 +1283,23 @@ export default function DashboardPage() {
   }
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const picked = Array.from(e.target.files ?? []);
     if (fileInputRef.current) fileInputRef.current.value = "";
-    if (!file) return;
-    if (file.type !== "application/pdf") { setUploadError("Only PDF files are supported."); return; }
+    if (!picked.length) return;
     setUploading(true); setUploadError(null);
+    let file: File;
     const formData = new FormData();
-    formData.append("file", file);
+    try {
+      // Photos, Word files and text files are turned into a PDF here, in the browser.
+      const ready = await prepareUpload(picked);
+      file = ready.file;
+      formData.append("file", file);
+      if (ready.pagesText) formData.append("pages_text", ready.pagesText);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Could not read this file.");
+      setUploading(false);
+      return;
+    }
     try {
       const res = await fetch("/api/upload", { method: "POST", body: formData, credentials: "include" });
       const data = await res.json();
@@ -1474,7 +1485,7 @@ export default function DashboardPage() {
      RENDER
   ════════════════════════════════════════════════════════════════════════ */
   const ONBOARD_STEPS = [
-    { icon: "📄", title: "Upload a PDF", desc: "Click 'Upload PDF' to add any document — research papers, contracts, textbooks, anything." },
+    { icon: "📄", title: "Upload your notes", desc: "Click 'Upload file' to add a PDF, photos of your notes, or a Word or text file." },
     { icon: "💬", title: "Ask questions", desc: "Type any question about your document. Get instant, cited answers from the exact pages." },
     { icon: "🚀", title: "Explore more", desc: "Use Flashcards, Quiz, Insights and Tutor to go deeper. All powered by AI." },
   ];
@@ -1517,7 +1528,7 @@ export default function DashboardPage() {
       )}
 
       {/* Hidden file input */}
-      <input ref={fileInputRef} type="file" accept="application/pdf" style={{ display: "none" }} onChange={handleFileSelect} />
+      <input ref={fileInputRef} type="file" accept={UPLOAD_ACCEPT} multiple style={{ display: "none" }} onChange={handleFileSelect} />
 
       {/* ── TOAST ───────────────────────────────────────────────────────── */}
       {toastShow && (
@@ -1777,7 +1788,7 @@ export default function DashboardPage() {
                     disabled={uploading}
                   >
                     <Upload size={14} />
-                    {uploading ? "Uploading…" : "Upload PDF"}
+                    {uploading ? "Uploading…" : "Upload file"}
                   </button>
                   <button
                     className="ix-btn-secondary"
@@ -1877,10 +1888,10 @@ export default function DashboardPage() {
                 <div className="ix-doc-card" style={{ padding: "28px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
                   <div>
                     <div className="ix-doc-name" style={{ marginBottom: 4 }}>No documents yet</div>
-                    <div className="ix-doc-summary">Upload a PDF and ask anything about it. Every answer cites the page it came from.</div>
+                    <div className="ix-doc-summary">Upload a PDF, photos of your notes, or a Word or text file, and ask anything about it. Every answer cites the page it came from.</div>
                   </div>
                   <button className="ix-btn-primary" onClick={() => { if (!uploading) { setUploadError(null); fileInputRef.current?.click(); } }} disabled={uploading}>
-                    <Upload size={14} /> {uploading ? "Uploading…" : "Upload your first PDF"}
+                    <Upload size={14} /> {uploading ? "Uploading…" : "Upload your first file"}
                   </button>
                 </div>
               )}

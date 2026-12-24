@@ -167,7 +167,7 @@ export default function Sidebar({
           type="button"
         >
           <Upload size={13} aria-hidden />
-          {uploading ? "Uploading…" : "Upload PDF"}
+          {uploading ? "Uploading…" : "Upload file"}
         </button>
 
         {uploadError && (

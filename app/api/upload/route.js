@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import pdf from "pdf-parse";
+import { parsePdfWithPages, chunkByPage } from "@/lib/pdf-pages";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { getOpenAI } from "@/lib/openai-client";
@@ -10,47 +10,6 @@ import { looksScanned, ocrAvailable, ocrPdf } from "@/lib/gemini-ocr";
 
 // Scanned PDFs are read with Gemini, which can take a while for long files.
 export const maxDuration = 60;
-
-const CHUNK_SIZE = 800;
-const CHUNK_OVERLAP = 100;
-
-// Split a single page's text into overlapping chunks, keeping page_number
-function splitPageIntoChunks(pageText, pageNumber) {
-  const sentences = pageText.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [pageText];
-  const chunks = [];
-  let current = "";
-
-  for (const sentence of sentences) {
-    if ((current + sentence).length > CHUNK_SIZE && current.length > 50) {
-      chunks.push({ content: current.trim(), page_number: pageNumber });
-      const words = current.split(" ");
-      current = words.slice(-Math.floor(CHUNK_OVERLAP / 5)).join(" ") + " " + sentence;
-    } else {
-      current += sentence;
-    }
-  }
-  if (current.trim().length > 50) chunks.push({ content: current.trim(), page_number: pageNumber });
-  return chunks;
-}
-
-// pdf-parse uses \f (form feed, char 12) as page separator
-function chunkByPage(pdfData) {
-  const pageChunks = [];
-  const pages = pdfData.text.split("\f");
-  const hasPageSeparators = pages.length > 1;
-  pages.forEach((pageText, idx) => {
-    const pageNumber = idx + 1;
-    const cleaned = pageText.replace(/\s+/g, " ").trim();
-    if (cleaned.length < 30) return; // skip blank/near-blank pages
-    pageChunks.push(...splitPageIntoChunks(cleaned, pageNumber));
-  });
-  // Fallback ONLY when no \f separators were present — not when pages are all short (image-heavy)
-  if (!hasPageSeparators && pageChunks.length === 0 && pdfData.text.trim().length > 30) {
-    const cleaned = pdfData.text.replace(/\s+/g, " ").trim();
-    pageChunks.push(...splitPageIntoChunks(cleaned, 1));
-  }
-  return pageChunks;
-}
 
 async function embedChunks(openai, contents) {
   const response = await openai.embeddings.create({
@@ -111,6 +70,8 @@ export async function POST(req) {
     }
 
     const file = formData.get("file");
+    // Exact page text for a PDF the browser made from a Word or text file (lib/to-pdf.js)
+    const pagesText = formData.get("pages_text");
     if (!file) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
@@ -122,7 +83,7 @@ export async function POST(req) {
     const buffer = Buffer.from(await file.arrayBuffer());
     let pdfData;
     try {
-      pdfData = await pdf(buffer);
+      pdfData = await parsePdfWithPages(buffer);
     } catch (parseErr) {
       // Log the real reason. Every parse failure used to return the same
       // message with the cause discarded, so a corrupt file, an encrypted
@@ -218,14 +179,18 @@ export async function POST(req) {
 
         // Scanned / image-only PDFs have little or no stored text: read them with Gemini.
         let sourceText = pdfData.text;
-        if (looksScanned(sourceText, pdfData.numpages) && ocrAvailable()) {
-          console.log("[UPLOAD] Little text found, reading the PDF with Gemini OCR");
-          const ocrText = await ocrPdf(buffer, pdfData.numpages);
-          if (ocrText) sourceText = ocrText;
+        if (looksScanned(sourceText, pdfData.numpages)) {
+          if (typeof pagesText === "string" && pagesText.trim()) {
+            sourceText = pagesText.slice(0, 400_000);
+          } else if (ocrAvailable()) {
+            console.log("[UPLOAD] Little text found, reading the PDF with Gemini OCR");
+            const ocrText = await ocrPdf(buffer, pdfData.numpages);
+            if (ocrText) sourceText = ocrText;
+          }
         }
 
         if (sourceText.trim()) {
-          const pageChunks = chunkByPage({ text: sourceText });
+          const pageChunks = chunkByPage(sourceText);
           console.log("[UPLOAD] Chunks created:", pageChunks.length, "across", pdfData.numpages, "pages");
           const allEmbeddings = [];
           for (let i = 0; i < pageChunks.length; i += 100) {
