@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./chapter-tools.css";
+import { VOICE_TAG, findVoice, spokenParts } from "@/lib/device-voice";
 
 interface Doc { id: string; file_name: string; file_url: string; created_at: string }
 type Kind = "mindmap" | "formulas" | "questions" | "competency" | "lesson";
@@ -347,23 +348,7 @@ function CompetencySet({ c, showKey }: { c: Competency; showKey: boolean }) {
 /* ── Main component ──────────────────────────────────────── */
 // ── Audio lesson: slides read aloud with the device's own voice ─────────────
 
-const VOICE_TAG: Record<string, string> = { en: "en-IN", te: "te-IN", hi: "hi-IN" };
 const VOICE_NAME: Record<string, string> = { te: "Telugu", hi: "Hindi" };
-
-// undefined: the device has not listed its voices; null: it has, and none speaks this language.
-function findVoice(lang: string): SpeechSynthesisVoice | null | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return undefined;
-  const want = lang === "te" || lang === "hi" ? lang : "en";
-  const tag = (v: SpeechSynthesisVoice) => v.lang.replace("_", "-").toLowerCase();
-  return voices.find(v => tag(v) === `${want}-in`) || voices.find(v => tag(v).startsWith(want)) || null;
-}
-
-// One sentence at a time: some browsers stop part-way through a long passage.
-// A symbol that slipped into the spoken text is said as a word, not skipped.
-const spokenParts = (text: string) => text
-  .replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/=/g, " equals ").replace(/²/g, " squared").replace(/[*#_|•]/g, " ").replace(/ {2,}/g, " ")
-  .replace(/([.!?।])\s+/g, "$1\n").split("\n").map(s => s.trim()).filter(Boolean);
 
 function LessonPlayer({ lesson, lang }: { lesson: Lesson; lang: string }) {
   const [at, setAt] = useState(0);

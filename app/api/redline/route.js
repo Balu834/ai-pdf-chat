@@ -15,7 +15,7 @@ async function getFullText(supabase, fileUrl) {
     if (!pathMatch) return null;
     const { data: blob, error } = await supabase.storage.from("pdfs").download(pathMatch[1]);
     if (error || !blob) return null;
-    const pdfParse = (await import("pdf-parse")).default;
+    const pdfParse = (await import("@/lib/pdf-pages")).readPdf;
     const buf = Buffer.from(await blob.arrayBuffer());
     const pdfData = await pdfParse(buf);
     return pdfData.text.replace(/\s+/g, " ").trim().slice(0, MAX_PER_DOC) || null;
