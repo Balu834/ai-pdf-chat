@@ -81,7 +81,9 @@ export async function POST(req) {
         {
           role: "system",
           content:
-            "You are a contract redlining expert. Compare two document versions and identify clause-level changes.\n\n" +
+            "You are a contract redlining expert. Compare two document versions and identify clause-level changes.\n" +
+            "DOCUMENT 1 is always the old version and DOCUMENT 2 is always the new version, even if their names or titles suggest otherwise. " +
+            "\"added\" means the text is only in document 2; \"removed\" means it is only in document 1. Word the summary and notes the same way round.\n\n" +
             "Return JSON:\n" +
             "{\n" +
             '  "summary": "One sentence describing the overall nature of changes",\n' +
@@ -114,13 +116,16 @@ export async function POST(req) {
     });
 
     const parsed = JSON.parse(completion.choices[0].message.content);
+    // The model sometimes swaps the two labels: the side that has the text decides
+    const changes = (parsed.changes ?? []).map((c) =>
+      !c.doc1_text === !c.doc2_text ? c : { ...c, type: c.doc1_text ? "removed" : "added" });
     const tooLong = text1?.length > MAX_PER_DOC || text2?.length > MAX_PER_DOC;
 
     return NextResponse.json({
       doc1: doc1.file_name,
       doc2: doc2.file_name,
       summary: (parsed.summary ?? "") + (tooLong ? " Note: only the first 40,000 characters of each document were compared." : ""),
-      changes: parsed.changes ?? [],
+      changes,
     });
   } catch (err) {
     console.error("[redline]", err.message);
