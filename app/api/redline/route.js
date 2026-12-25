@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { findReadableDocuments } from "@/lib/document-access";
@@ -58,10 +58,9 @@ export async function POST(req) {
       return NextResponse.json({ error: "Could not extract text from either document" }, { status: 400 });
     }
 
-    const completion = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+    const completion = await createAnswer({
       temperature: 0,
-      max_tokens: 1600,
+      maxTokens: 1600,
       response_format: { type: "json_object" },
       messages: [
         {

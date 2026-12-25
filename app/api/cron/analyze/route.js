@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { getAdminClient } from "@/lib/admin-client";
 
 function adminClient() {
@@ -52,10 +52,9 @@ async function buildUserContext(supabase, userId) {
 }
 
 async function runGptAnalysis(context, docCount) {
-  const completion = await getOpenAI().chat.completions.create({
-    model: "gpt-4o-mini",
+  const completion = await createAnswer({
     temperature: 0.2,
-    max_tokens: 600,
+    maxTokens: 600,
     response_format: { type: "json_object" },
     messages: [
       {

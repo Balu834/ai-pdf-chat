@@ -32,8 +32,7 @@ function isExtractionRequest(message) {
 }
 
 async function extractStructured(context, message) {
-  const completion = await getOpenAI().chat.completions.create({
-    model: "gpt-4o-mini",
+  const completion = await createAnswer({
     temperature: 0,
     response_format: { type: "json_object" },
     messages: [

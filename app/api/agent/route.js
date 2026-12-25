@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { createClient } from "@/lib/supabase-server-client";
 import { checkQuestionLimit, recordQuestion, FREE_PLAN } from "@/lib/limits";
 import { createJob } from "@/lib/platform-jobs";
@@ -109,13 +110,12 @@ export async function POST(req) {
             rounds++;
             emit({ t: "think" });
 
-            const decision = await getOpenAI().chat.completions.create({
-              model:       "gpt-4o-mini",
+            const decision = await createAnswer({
               messages:    msgs,
               tools:       TOOL_DEFINITIONS,
               tool_choice: "auto",
               temperature: 0.3,
-              max_tokens:  MAX_TOKENS_TOOL,
+              maxTokens:   MAX_TOKENS_TOOL,
             });
 
             const choice  = decision.choices[0];
@@ -191,8 +191,8 @@ export async function POST(req) {
             msgs.push({ role: "user", content: "Please provide your final answer now." });
           }
 
-          const finalStream = await getOpenAI().chat.completions.create({
-            model: "gpt-4o-mini", messages: msgs, stream: true, temperature: 0.4, max_tokens: MAX_TOKENS_REPLY,
+          const finalStream = await createAnswer({
+            messages: msgs, stream: true, temperature: 0.4, maxTokens: MAX_TOKENS_REPLY,
           });
 
           for await (const chunk of finalStream) {
