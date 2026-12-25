@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
 
 export const maxDuration = 60;
@@ -91,10 +92,9 @@ export async function POST(req) {
       return NextResponse.json({ error: "Could not read document content" }, { status: 400 });
     }
 
-    const completion = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+    const completion = await createAnswer({
       temperature: 0.1,
-      max_tokens: 1200,
+      maxTokens: 1200,
       response_format: { type: "json_object" },
       messages: [
         {

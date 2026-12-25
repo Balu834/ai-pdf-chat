@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { findReadableDocuments } from "@/lib/document-access";
@@ -95,10 +96,9 @@ export async function POST(req) {
       `---\n\n` +
       `TASK: ${question?.trim() || "Compare these documents. Highlight key similarities and differences."}`;
 
-    const completion = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+    const completion = await createAnswer({
       temperature: 0.2,
-      max_tokens: 1400,
+      maxTokens: 1400,
       messages: [
         {
           role: "system",

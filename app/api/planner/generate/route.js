@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
-import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 
 export const maxDuration = 60;
 
@@ -22,10 +22,10 @@ export async function POST(req) {
 
     const subjectList = subjects.map((s, i) => `${i + 1}. ${s.name}${s.chapters ? ` (${s.chapters} chapters)` : ""}`).join("\n");
 
-    const completion = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+    const completion = await createAnswer({
       temperature: 0.3,
-      max_tokens: 3000,
+      // an 8-week plan from the answer model runs to about 3000 tokens; a cut-off plan cannot be read
+      maxTokens: 5000,
       response_format: { type: "json_object" },
       messages: [
         {

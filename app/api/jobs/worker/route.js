@@ -5,7 +5,7 @@ import { sendEmail } from "@/lib/integrations/gmail";
 import { createCalendarEvent } from "@/lib/integrations/google-calendar";
 import { sendSlackMessage } from "@/lib/integrations/slack";
 import { createNotionPage } from "@/lib/integrations/notion";
-import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 
 
 // POST /api/jobs/worker — process pending platform_jobs
@@ -127,8 +127,8 @@ function resolveTemplates(args, stepResults) {
 }
 
 async function doAISummarize({ text, maxTokens = 400 }) {
-  const res = await getOpenAI().chat.completions.create({
-    model: "gpt-4o-mini", temperature: 0.2, max_tokens: maxTokens,
+  const res = await createAnswer({
+    temperature: 0.2, maxTokens,
     messages: [
       { role: "system", content: "Summarize the following in plain prose, no markdown." },
       { role: "user",   content: text },

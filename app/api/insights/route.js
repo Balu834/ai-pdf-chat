@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { getAdminClient } from "@/lib/admin-client";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
 
@@ -104,10 +105,9 @@ export async function POST(req) {
     }
 
     // Generate insights with OpenAI
-    const completion = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+    const completion = await createAnswer({
       temperature: 0.2,
-      max_tokens: 700,
+      maxTokens: 700,
       response_format: { type: "json_object" },
       messages: [
         {

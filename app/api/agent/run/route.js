@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { createClient } from "@/lib/supabase-server-client";
 
 
@@ -108,10 +108,9 @@ export async function POST(req) {
     const docNames = validContexts.map((d) => d.name);
 
     // ── Call GPT for cross-document synthesis ─────────────────────────
-    const completion = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+    const completion = await createAnswer({
       temperature: 0.2,
-      max_tokens: 1200,
+      maxTokens: 1200,
       response_format: { type: "json_object" },
       messages: [
         {

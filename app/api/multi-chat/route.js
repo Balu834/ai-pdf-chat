@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { findReadableDocuments } from "@/lib/document-access";
 import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { checkQuestionLimit, recordQuestion } from "@/lib/limits";
 
 const SSE_HEADERS = {
@@ -18,7 +19,7 @@ ${context}
 
 ─── RESPONSE FORMAT RULES ───
 📄 **Answer:**
-Answer the question using information found across all provided documents.
+Answer the question using information found across all provided documents. Never leave this part empty.
 
 💡 **Key Details:**
 • Specific values, comparisons, or facts — formatted as "Label: **Value**"
@@ -131,11 +132,10 @@ export async function POST(req) {
       }
     } catch { /* non-fatal */ }
 
-    const stream = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+    const stream = await createAnswer({
       stream: true,
       temperature: 0.2,
-      max_tokens: 1200,
+      maxTokens: 1200,
       messages: [
         { role: "system", content: MULTI_SYSTEM(context) },
         ...previousMessages,

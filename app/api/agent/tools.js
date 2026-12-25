@@ -2,6 +2,8 @@
 // Definitions follow OpenAI function-calling schema.
 // Executors receive (args, ctx) where ctx = { supabase, openai, fileUrl, userId }.
 
+import { createAnswer } from "@/lib/answer-model";
+
 const TOP_K   = 5;
 const MAX_CTX = 5000;
 
@@ -106,7 +108,7 @@ function execGetDatetime({ timezone = "UTC" }) {
 }
 
 // ── 5. summarize_document ─────────────────────────────────────────────────────
-async function execSummarizeDocument({ aspect = "" }, { supabase, openai, fileUrl }) {
+async function execSummarizeDocument({ aspect = "" }, { supabase, fileUrl }) {
   if (!fileUrl) return "No document is loaded.";
 
   const { data: doc } = await supabase
@@ -128,8 +130,8 @@ async function execSummarizeDocument({ aspect = "" }, { supabase, openai, fileUr
     ctx += c.content + "\n\n";
   }
 
-  const res = await openai.chat.completions.create({
-    model: "gpt-4o-mini", temperature: 0.2, max_tokens: 500,
+  const res = await createAnswer({
+    temperature: 0.2, maxTokens: 500,
     messages: [
       { role: "system", content: "You are a document summariser. Write in plain prose, no markdown." },
       { role: "user",   content: `Summarise this document${aspect ? ` focusing on ${aspect}` : ""}.\n\nDOCUMENT:\n${ctx}` },

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
-import { getOpenAI } from "@/lib/openai-client";
+import { createAnswer } from "@/lib/answer-model";
 import { isProActive } from "@/lib/user-plan";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
 
@@ -142,12 +142,10 @@ export async function POST(req) {
 
     if (!context) return NextResponse.json({ error: "Could not extract document content." }, { status: 400 });
 
-    const openai = getOpenAI();
-    const stream = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+    const stream = await createAnswer({
       stream: true,
       temperature: 0.3,
-      max_tokens: 800,
+      maxTokens: 800,
       messages: [
         { role: "system", content: PROMPTS[type] },
         { role: "user", content: `DOCUMENT CONTENT:\n\n${context}` },
