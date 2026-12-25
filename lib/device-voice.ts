@@ -12,9 +12,9 @@ export function findVoice(lang: string): SpeechSynthesisVoice | null | undefined
 }
 
 // One sentence at a time: some browsers stop part-way through a long passage.
-// A symbol that slipped into the spoken text is said as a word, not skipped.
+// A symbol that slipped into the spoken text is said as a word, not skipped. An emoji is skipped: some voices read out its name.
 export const spokenParts = (text: string) => text
-  .replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/=/g, " equals ").replace(/²/g, " squared").replace(/[*#_|•]/g, " ").replace(/ {2,}/g, " ")
+  .replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/=/g, " equals ").replace(/²/g, " squared").replace(/[*#_|•]/g, " ").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, " ").replace(/ {2,}/g, " ")
   .replace(/([.!?।])\s+/g, "$1\n").split("\n").map(s => s.trim()).filter(Boolean);
 
 let run = 0;                                     // bumped to cancel whatever is being read
@@ -57,7 +57,7 @@ export function speakText(text: string, onDone?: () => void): boolean {
     u.lang = voice ? voice.lang.replace("_", "-") : VOICE_TAG[lang] || "en-IN";
     u.rate = 0.95;
     u.onend = () => part(k + 1);
-    u.onerror = () => { if (mine === run) stopSpeaking(); };
+    u.onerror = () => setTimeout(() => { if (mine === run) stopSpeaking(); }, 0); // not at once: a browser that refuses to speak says so inside speak(), before the caller knows the reading began
     speaking = u;
     synth.speak(u);
   };
