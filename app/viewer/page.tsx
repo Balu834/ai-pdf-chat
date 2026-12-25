@@ -7,6 +7,7 @@ import "./viewer.css";
 import { reportError } from "@/lib/reportError";
 import ErrorBoundary from "@/app/components/ErrorBoundary";
 import SolvePaper from "@/app/components/viewer/SolvePaper";
+import { speakText, stopSpeaking } from "@/lib/device-voice";
 
 const PdfViewer = dynamic(() => import("@/app/components/PdfViewer"), {
   ssr: false,
@@ -301,7 +302,12 @@ function ViewerContent() {
   const [copiedId,  setCopiedId]  = useState<number | null>(null);
   const [playingId, setPlayingId] = useState<number | null>(null);
   const [sharedId,  setSharedId]  = useState<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Reading aloud uses the device's own voice: load its voice list now, and stop reading when this screen closes.
+  useEffect(() => {
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    return stopSpeaking;
+  }, []);
 
   const shareMessage = async (id: number, text: string) => {
     if (currentDoc) {
@@ -539,22 +545,8 @@ function ViewerContent() {
       if (!res.ok || data.error) throw new Error(data.error ?? "Failed");
       const lexiMsg: TutorMsg = { role: "lexi", text: data.text ?? "" };
       setTutorMsgs(prev => [...prev, lexiMsg]);
-      // Auto-TTS
-      if (tutorAutoTTS && data.text) {
-        fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: data.text, voice: "nova", model: "tts-1" }),
-          credentials: "include",
-        }).then(async r => {
-          if (!r.ok) return;
-          const blob = await r.blob();
-          const url = URL.createObjectURL(blob);
-          const audio = new Audio(url);
-          audio.onended = () => URL.revokeObjectURL(url);
-          audio.play().catch(() => {});
-        }).catch(() => {});
-      }
+      // Auto-speak
+      if (tutorAutoTTS && data.text) speakText(data.text);
     } catch {
       setTutorMsgs(prev => [...prev, { role: "lexi", text: "Sorry, I couldn't respond. Please try again." }]);
     } finally {
@@ -688,34 +680,10 @@ function ViewerContent() {
     }).catch(() => {});
   }, []);
 
-  const playTTS = useCallback(async (id: number, text: string) => {
-    if (playingId === id) {
-      audioRef.current?.pause();
-      audioRef.current = null;
-      setPlayingId(null);
-      return;
-    }
-    audioRef.current?.pause();
-    audioRef.current = null;
-    setPlayingId(id);
-    try {
-      const res = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, voice: "nova", model: "tts-1-hd" }),
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error("TTS failed");
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      audio.onended = () => { setPlayingId(null); URL.revokeObjectURL(url); };
-      audio.onerror = () => { setPlayingId(null); URL.revokeObjectURL(url); };
-      await audio.play();
-    } catch {
-      setPlayingId(null);
-    }
+  const playTTS = useCallback((id: number, text: string) => {
+    if (playingId === id) { stopSpeaking(); return; } // its onDone clears playingId
+    if (speakText(text, () => setPlayingId(null))) setPlayingId(id);
+    else setChatError("This device cannot read this aloud. Check that it has a voice for the answer's language in its text-to-speech settings.");
   }, [playingId]);
 
   const send = useCallback(async (question?: string) => {
@@ -1309,8 +1277,8 @@ function ViewerContent() {
                           <button
                             className={`ch-action-btn${playingId === msg.id ? " ch-action-playing" : ""}`}
                             onClick={() => playTTS(msg.id, body)}
-                            title={playingId === msg.id ? "Stop playback" : "Play HD voice"}
-                            aria-label={playingId === msg.id ? "Stop playback" : "Play HD voice"}
+                            title={playingId === msg.id ? "Stop playback" : "Read aloud"}
+                            aria-label={playingId === msg.id ? "Stop playback" : "Read aloud"}
                           >
                             {playingId === msg.id ? (
                               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
@@ -1324,7 +1292,7 @@ function ViewerContent() {
                                 <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
                               </svg>
                             )}
-                            <span>{playingId === msg.id ? "Stop" : "HD Voice"}</span>
+                            <span>{playingId === msg.id ? "Stop" : "Listen"}</span>
                           </button>
                           <button
                             className={`ch-action-btn${sharedId === msg.id ? " ch-action-copied" : ""}`}

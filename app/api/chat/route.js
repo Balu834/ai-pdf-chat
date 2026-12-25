@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import pdf from "pdf-parse";
+import { readPdf } from "@/lib/pdf-pages";
 import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
 import { checkQuestionLimit, recordQuestion, FREE_PLAN } from "@/lib/limits";
@@ -470,7 +470,7 @@ export async function POST(req) {
 
     let pdfData;
     try {
-      pdfData = await pdf(pdfBuffer);
+      pdfData = await readPdf(pdfBuffer);
     } catch (parseErr) {
       console.error("[CHAT] pdf-parse error:", parseErr.message);
       return NextResponse.json({ error: "Failed to parse PDF. The file may be corrupted or password-protected." }, { status: 400 });

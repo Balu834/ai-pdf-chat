@@ -131,7 +131,7 @@ export async function POST(req) {
         if (dlError) console.warn("[SUMMARIZE] Storage download failed:", dlError.message);
         if (blob) {
           const buf = Buffer.from(await blob.arrayBuffer());
-          const pdf = (await import("pdf-parse")).default;
+          const pdf = (await import("@/lib/pdf-pages")).readPdf;
           const data = await pdf(buf);
           context = data.text.replace(/\s+/g, " ").trim().slice(0, 14000);
         }

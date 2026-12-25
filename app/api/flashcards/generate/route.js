@@ -43,7 +43,7 @@ export async function POST(req) {
         if (pathMatch) {
           const { data: blob } = await source.storage.from("pdfs").download(pathMatch[1]);
           if (blob) {
-            const pdfParse = (await import("pdf-parse")).default;
+            const pdfParse = (await import("@/lib/pdf-pages")).readPdf;
             const buf = Buffer.from(await blob.arrayBuffer());
             const pdfData = await pdfParse(buf);
             context = pdfData.text.replace(/\s+/g, " ").trim().slice(0, 9000);
