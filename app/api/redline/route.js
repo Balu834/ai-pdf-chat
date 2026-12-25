@@ -24,6 +24,19 @@ async function getFullText(supabase, fileUrl) {
   }
 }
 
+// A text file, Word file, photo or web page is stored as pictures of its
+// pages, so that PDF holds no words. They are in the text saved at upload,
+// read here in order. Call only with a document the user may read.
+async function getSavedText(documentId) {
+  const { data: chunks } = await getAdminClient()
+    .from("document_chunks")
+    .select("content")
+    .eq("document_id", documentId)
+    .order("id", { ascending: true })
+    .limit(80);
+  return (chunks || []).map((c) => c.content).join(" ").replace(/\s+/g, " ").trim().slice(0, MAX_PER_DOC) || null;
+}
+
 export async function POST(req) {
   try {
     const supabase = await createClient();
@@ -50,8 +63,8 @@ export async function POST(req) {
 
     // Download full text of both documents (not RAG — redline needs complete coverage)
     const [text1, text2] = await Promise.all([
-      getFullText(doc1.shared ? getAdminClient() : supabase, doc1.file_url),
-      getFullText(doc2.shared ? getAdminClient() : supabase, doc2.file_url),
+      getFullText(doc1.shared ? getAdminClient() : supabase, doc1.file_url).then((t) => t || getSavedText(doc1.id)),
+      getFullText(doc2.shared ? getAdminClient() : supabase, doc2.file_url).then((t) => t || getSavedText(doc2.id)),
     ]);
 
     if (!text1 && !text2) {
