@@ -157,6 +157,9 @@ Always structure your response using these emoji section headers. Include only t
 // The model ends its reply with a "PAGES: 2, 5" line (prompt rule 8). The last
 // PAGES_HOLD characters of the stream are held back so that line is never shown.
 const PAGES_HOLD = 80;
+// Sent after the newest question. Earlier answers are stored without their PAGES
+// line, and in a longer chat the model copied them and left the line out.
+const PAGES_REMINDER = "\n\n(End your reply with the PAGES line from rule 8, even though earlier replies do not show it.)";
 // At the start of a line (bold markers allowed), or after a space on the answer's last line.
 const PAGES_LINE = /(?:(?:^|\n)[ \t]*\*{0,2}|[ \t]+)PAGES[ \t]*:[ \t]*\*{0,2}[ \t]*([0-9,\s]*|none\.?)[ \t]*\*{0,2}\s*$/i;
 
@@ -180,16 +183,17 @@ async function streamOpenAI(context, message, {
   const systemContent = STRUCTURED_SYSTEM(context, intent, memory) + languageInstruction(normaliseLang(lang));
 
   const needsConversion = lower.includes("in number") || lower.includes("convert") || lower.includes("amount");
-  const userContent = message + (needsConversion ? "\n\nNote: Convert any written amounts to numeric form." : "");
+  const userContent = message + (needsConversion ? "\n\nNote: Convert any written amounts to numeric form." : "") + PAGES_REMINDER;
 
+  const messages = [
+    { role: "system", content: systemContent },
+    ...previousMessages,
+    { role: "user", content: userContent },
+  ];
   const stream = await createAnswer({
     stream: true,
     stream_options: { include_usage: true },
-    messages: [
-      { role: "system", content: systemContent },
-      ...previousMessages,
-      { role: "user", content: userContent },
-    ],
+    messages,
     effort: intent === "solve" ? SOLVE_EFFORT : "none",
     maxTokens: intent === "solve" || normaliseLang(lang) !== "en" ? 1800 : 1024,
   });
@@ -221,13 +225,31 @@ async function streamOpenAI(context, message, {
             completionTokens = chunk.usage.completion_tokens ?? 0;
           }
         }
-        const cited = takePagesLine(fullResponse, validPages);
+        let cited = takePagesLine(fullResponse, validPages);
         if (cited) {
           held = held.slice(0, Math.max(0, held.length - cited.length)).trimEnd();
           fullResponse = fullResponse.slice(0, fullResponse.length - cited.length).trimEnd();
         }
         if (held) controller.enqueue(encoder.encode(sseChunk(held)));
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+        // Left out, or cut off by the length limit: ask once for the line alone.
+        if (!cited && fullResponse && validPages.length > 0) {
+          try {
+            const retry = await createAnswer({
+              messages: [
+                ...messages,
+                { role: "assistant", content: fullResponse },
+                { role: "user", content: "Write only the PAGES line from rule 8 for your last reply." },
+              ],
+              maxTokens: 30,
+            });
+            cited = takePagesLine(retry.choices[0].message.content ?? "", validPages);
+            promptTokens     += retry.usage?.prompt_tokens     ?? 0;
+            completionTokens += retry.usage?.completion_tokens ?? 0;
+          } catch (err) {
+            console.warn("[CHAT] Page lookup failed (non-fatal):", err.message);
+          }
+        }
         const pages = cited ? cited.pages : sourcePages;
         if (pages.length > 0) {
           controller.enqueue(
