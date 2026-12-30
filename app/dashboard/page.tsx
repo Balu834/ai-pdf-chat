@@ -27,6 +27,7 @@ import { NoteWall } from "@/app/components/landing/hm/NoteWall";
 import StudyBoard from "@/app/components/dashboard/StudyBoard";
 import ChapterTools from "@/app/components/dashboard/ChapterTools";
 import { Events } from "@/lib/analytics";
+import { STORAGE_KEY, SENT_KEY } from "@/lib/signup-source.mjs";
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 interface Doc {
@@ -1079,6 +1080,17 @@ export default function DashboardPage() {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ref_code: pendingRef }), credentials: "include",
           }).then(r => r.json()).then(result => { if (result?.ok) fetchUsage(); }).catch(() => {});
+        }
+      } catch {}
+      // Where this visitor came from: the one word the first visit kept (app/components/FirstTouch.js).
+      // Told to the server once a browser. Nobody waits for the answer and nothing is shown.
+      try {
+        const word = localStorage.getItem(STORAGE_KEY);
+        if (word && !localStorage.getItem(SENT_KEY)) {
+          fetch("/api/signup-source", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ source: word }), credentials: "include",
+          }).then(r => { if (r.ok) localStorage.setItem(SENT_KEY, "1"); }).catch(() => {});
         }
       } catch {}
     }

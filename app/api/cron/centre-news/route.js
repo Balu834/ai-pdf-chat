@@ -10,7 +10,10 @@ import { hourlyNews } from "@/lib/centre-news.mjs";
  * Tells the owner's command centre what happened to each account
  * (lib/centre-news.mjs):
  *
- *   signed_up  every row of profiles, with its email and the phone of user_plans
+ *   signed_up  every row of profiles, with its email, the phone of user_plans and, when the
+ *              account has one, the word that says where it came from (first_touch).
+ *              An account younger than 10 minutes without that word waits, with all
+ *              its news, for the next run.
  *   works      the account's first question that got an answer (messages, role "user")
  *   paid       every captured row of payments
  *   left       an account that paid, whose subscription is cancelled, expired or completed,

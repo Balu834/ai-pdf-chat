@@ -51,6 +51,7 @@ export default function PrivacyPolicy() {
           <li style={S.li}><strong style={{ color: "#101828" }}>Usage data</strong> — pages visited, features used, questions asked, and timestamps.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Payment information</strong> — processed securely by Razorpay. We do not store card details on our servers.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Device/browser data</strong> — IP address, browser type, and operating system for security and analytics.</li>
+          <li style={S.li}>We keep one word about how you found us, for example google or instagram.</li>
         </ul>
 
         <h2 style={S.h2}>2. How We Use Your Information</h2>
