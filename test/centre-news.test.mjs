@@ -340,3 +340,45 @@ test("the time of leaving is the end of the period paid for; without one, the la
 test("a sign-up time the database does not hold is told as the time of the run, not as 1970", () => {
   assert.equal(newsOf({ profile: { id: "u-a", created_at: null } }, PRICES, NOW)[0].at, "2026-12-30T12:00:00.000Z");
 });
+
+test("where an account came from goes along with signed_up as first_touch, and only when it is a word of the list", async (t) => {
+  const tables = sample();
+  tables.profiles[0].signup_source = "instagram";
+  tables.profiles[1].signup_source = null;
+  // The check in the database would not let this in; if it ever stood there, it would not be told.
+  tables.profiles[2].signup_source = "tiktok";
+
+  const { news, reads } = await run(t, CONFIG, { db: fakeDb(tables) });
+  assert.deepEqual(news, EXPECTED.map((piece) => (piece.id === "signed_up:u-asha" ? { ...piece, first_touch: "instagram" } : piece)));
+  assert.equal(reads.find((q) => q.table === "profiles").columns, "id, email, created_at, signup_source");
+});
+
+test("an account younger than 10 minutes without a word is left out with all its news, and the next run tells it", async (t) => {
+  const MINUTE = 60 * 1000;
+  const young = () => {
+    const tables = sample();
+    tables.profiles.push({ id: "u-hema", email: "hema@example.test", full_name: "Hema Sample", created_at: new Date(NOW - 9 * MINUTE).toISOString() });
+    tables.payments.push({ user_id: "u-hema", payment_id: "pay_H1", subscription_id: null, amount: 29900, status: "captured", created_at: new Date(NOW - 2 * MINUTE).toISOString() });
+    tables.messages.push({ user_id: "u-hema", role: "user", message: "A question about the private notes", created_at: new Date(NOW - 5 * MINUTE).toISOString() });
+    return tables;
+  };
+  const ofHema = (news) => news.filter((piece) => piece.account === "u-hema").map((piece) => piece.id);
+
+  // Nine minutes old, no word yet: nothing of it is told, and its messages are not even read.
+  const early = await run(t, CONFIG, { db: fakeDb(young()) });
+  assert.deepEqual(early.news, EXPECTED);
+  assert.ok(!early.reads.some((q) => q.filters.user_id === "u-hema"));
+
+  // Ten minutes old: told, whether the word has come or not.
+  const due = await run(t, CONFIG, { db: fakeDb(young()), now: NOW + MINUTE });
+  assert.deepEqual(ofHema(due.news), ["signed_up:u-hema", "works:u-hema", "paid:pay_H1"]);
+  assert.ok(!("first_touch" in due.news.find((piece) => piece.id === "signed_up:u-hema")));
+
+  // The word is there: told at once, with the word on the very first telling.
+  const tables = young();
+  tables.profiles.at(-1).signup_source = "google";
+  const atOnce = await run(t, CONFIG, { db: fakeDb(tables) });
+  assert.deepEqual(ofHema(atOnce.news), ["signed_up:u-hema", "works:u-hema", "paid:pay_H1"]);
+  assert.equal(atOnce.news.find((piece) => piece.id === "signed_up:u-hema").first_touch, "google");
+  assert.deepEqual(atOnce.news.filter((piece) => piece.account !== "u-hema"), EXPECTED);
+});
