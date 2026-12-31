@@ -180,8 +180,8 @@ export default function Page() {
               <ol className="hm-steps">
                 <li>
                   <span className="hm-num" aria-hidden>1</span>
-                  <h3>Upload a PDF</h3>
-                  <p>A chapter of notes, a textbook or a question paper. Up to 100 pages each on the Free plan.</p>
+                  <h3>Add your notes</h3>
+                  <p>A PDF, photos of your notes, a Word or text file, or a link to a web page. Up to 100 pages each on the Free plan.</p>
                 </li>
                 <li>
                   <span className="hm-num" aria-hidden>2</span>
@@ -301,7 +301,7 @@ export default function Page() {
               <div>
                 <span className="hm-round" aria-hidden><LockKeyhole size={22} strokeWidth={1.8} /></span>
                 <h3>Your notes stay yours</h3>
-                <p>Documents are private to your account, encrypted in transit and at rest, and never used to train AI models.</p>
+                <p>Documents are private to your account, and encrypted in transit and at rest. AI services from OpenAI and Google read the text to answer you. We never use it to train AI models.</p>
               </div>
               <div>
                 <span className="hm-round" aria-hidden><MessagesSquare size={22} strokeWidth={1.8} /></span>
