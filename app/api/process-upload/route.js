@@ -5,7 +5,7 @@ import { getOpenAI } from "@/lib/openai-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { checkUploadLimit, LIMITS, recordPdfUpload } from "@/lib/subscription";
 import { uploadLimiter } from "@/lib/rate-limit";
-import { looksScanned, ocrAvailable, ocrPdf } from "@/lib/gemini-ocr";
+import { looksScanned, ocrPdf } from "@/lib/scan-reader";
 
 export const maxDuration = 60;
 
@@ -300,10 +300,10 @@ export async function POST(req) {
         );
         rawText = parsed.text; // keep \f page separators for page-aware chunking
         console.log(`[PROCESS-UPLOAD] Extracted text: ${rawText.length} chars, pages: ${parsed.numpages}`);
-        // Scanned / image-only PDF: read the pages with Gemini instead.
-        if (looksScanned(rawText, parsed.numpages) && ocrAvailable()) {
-          console.log("[PROCESS-UPLOAD] Little text found, reading the PDF with Gemini OCR");
-          const ocrText = await ocrPdf(pdfBuffer, parsed.numpages);
+        // Scanned / image-only PDF: read the pages as pictures instead.
+        if (looksScanned(rawText, parsed.numpages)) {
+          console.log("[PROCESS-UPLOAD] Little text found, reading the PDF as a scan");
+          const { text: ocrText } = await ocrPdf(pdfBuffer, parsed.numpages);
           if (ocrText) rawText = ocrText;
         }
       } catch (parseErr) {

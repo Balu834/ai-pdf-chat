@@ -69,7 +69,7 @@ export default function PrivacyPolicy() {
           Files you upload are stored in Supabase secure cloud storage. Documents are private and accessible only to your account, or to your Team workspace if you share them there.
         </p>
         <p style={S.p}>
-          To answer your questions and make study tools, the content of your documents is sent to AI services from two companies. Google (Gemini) reads scanned pages, photos and YouTube links, and solves question papers. OpenAI writes everything else: the answers, quizzes, lessons and other study tools.
+          To answer your questions and make study tools, the content of your documents is sent to AI services from two companies. OpenAI reads scanned pages and photos, and writes the answers, quizzes, lessons and other study tools. Google (Gemini) reads YouTube links and solves question papers.
         </p>
         <p style={S.p}>
           We do not use your documents to train AI models. By default, OpenAI does not train its models on content sent through its API. Google may use the content it receives to improve its products and AI models, and people at Google may read parts of it. Please do not upload documents with personal or secret details.

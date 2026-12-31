@@ -6,10 +6,10 @@ import { getOpenAI } from "@/lib/openai-client";
 import { checkUploadLimit, LIMITS } from "@/lib/subscription";
 import { uploadLimiter } from "@/lib/rate-limit";
 import { logger, reqCtx } from "@/lib/logger";
-import { looksScanned, ocrAvailable, ocrPdf } from "@/lib/gemini-ocr";
+import { looksScanned, ocrPdf } from "@/lib/scan-reader";
 
-// Scanned PDFs are read with Gemini, which can take a while for long files.
-export const maxDuration = 60;
+// Reading a long scan can take up to 90 seconds, before its text is stored.
+export const maxDuration = 120;
 
 async function embedChunks(openai, contents) {
   const response = await openai.embeddings.create({
@@ -169,6 +169,7 @@ export async function POST(req) {
     }
 
     const docRecord = { id: docId };
+    let unreadPages = 0;
 
     // ── Embeddings (blocking — Vercel kills background tasks after response) ──
     if (process.env.OPENAI_API_KEY) {
@@ -177,15 +178,16 @@ export async function POST(req) {
         // pdfData + buffer already parsed above — reuse, no second read
         console.log("[UPLOAD] Extracted text length:", pdfData.text.length, "pages:", pdfData.numpages);
 
-        // Scanned / image-only PDFs have little or no stored text: read them with Gemini.
+        // Scanned / image-only PDFs have little or no stored text: read the pages as pictures.
         let sourceText = pdfData.text;
         if (looksScanned(sourceText, pdfData.numpages)) {
           if (typeof pagesText === "string" && pagesText.trim()) {
             sourceText = pagesText.slice(0, 400_000);
-          } else if (ocrAvailable()) {
-            console.log("[UPLOAD] Little text found, reading the PDF with Gemini OCR");
-            const ocrText = await ocrPdf(buffer, pdfData.numpages);
-            if (ocrText) sourceText = ocrText;
+          } else {
+            console.log("[UPLOAD] Little text found, reading the PDF as a scan");
+            const scan = await ocrPdf(buffer, pdfData.numpages);
+            if (scan.text) sourceText = scan.text;
+            unreadPages = scan.unread;
           }
         }
 
@@ -216,7 +218,7 @@ export async function POST(req) {
       }
     }
 
-    return NextResponse.json({ success: true, url: fileUrl, id: docRecord.id });
+    return NextResponse.json({ success: true, url: fileUrl, id: docRecord.id, unreadPages });
   } catch (err) {
     logger.error({ ...ctx, route: "api/upload", message: err.message ?? "Unhandled upload error", stack: err.stack, adminClient }).catch(() => {});
     return NextResponse.json({ error: "Upload failed. Our team has been alerted." }, { status: 500 });
