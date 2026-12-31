@@ -69,10 +69,10 @@ export default function PrivacyPolicy() {
           Files you upload are stored in Supabase secure cloud storage. Documents are private and accessible only to your account, or to your Team workspace if you share them there.
         </p>
         <p style={S.p}>
-          To answer your questions and make study tools, the content of your documents is sent to AI services from two companies. OpenAI reads scanned pages and photos, solves question papers, and writes the answers, quizzes, lessons and other study tools. Google (Gemini) only reads YouTube links.
+          To answer your questions and make study tools, the content of your documents is sent to one AI company, OpenAI. It reads scanned pages and photos, solves question papers, and writes the answers, quizzes, lessons and other study tools.
         </p>
         <p style={S.p}>
-          We do not use your documents to train AI models. By default, OpenAI does not train its models on content sent through its API. Google may use the content it receives to improve its products and AI models, and people at Google may read parts of it. Please do not upload documents with personal or secret details.
+          We do not use your documents to train AI models. By default, OpenAI does not train its models on content sent through its API. Please do not upload documents with personal or secret details.
         </p>
 
         <h2 style={S.h2}>4. Data Sharing</h2>
@@ -80,7 +80,7 @@ export default function PrivacyPolicy() {
         <ul style={S.ul}>
           <li style={S.li}><strong style={{ color: "#101828" }}>Supabase</strong> — database and storage provider.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>OpenAI</strong> — AI processing of document content.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Google</strong> — reading YouTube links (Gemini), and website statistics (Google Analytics).</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Google</strong> — website statistics (Google Analytics).</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Meta</strong> — website and advert statistics (Meta pixel).</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Razorpay</strong> — payment processing.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Vercel</strong> — hosting and deployment.</li>

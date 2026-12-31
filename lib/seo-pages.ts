@@ -24,7 +24,7 @@ const WHICH_PDFS_ANSWER =
   "Notes, textbook chapters, past papers, research papers, reports and contracts. Scanned pages are read too; short, clear scans work best. You can also add photos of your notes, Word (.docx) and text files, or a public web page by its link.";
 
 const PRIVACY_ANSWER =
-  "Your PDFs are private to your account and encrypted. To answer you and make study tools, the text is sent to AI services from OpenAI and Google. We never use it to train AI models, and our privacy policy says what each company may do with it. On Pro you can delete a document yourself at any time; on the free plan, email support@originutech.in and we delete it for you.";
+  "Your PDFs are private to your account and encrypted. To answer you and make study tools, the text is sent to OpenAI, an AI company. We never use it to train AI models, and by default OpenAI does not either. On Pro you can delete a document yourself at any time; on the free plan, email support@originutech.in and we delete it for you.";
 
 export const TOOL_PAGES: ToolPageContent[] = [
   {
