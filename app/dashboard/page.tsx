@@ -2059,7 +2059,7 @@ export default function DashboardPage() {
                       <div className="ix-pro-title">Unlock <em>unlimited</em> reading</div>
                       <p className="ix-pro-sub">No caps. Just you and your documents.</p>
                       <div className="ix-pro-feats">
-                        {["Unlimited documents", "Unlimited questions", "Priority processing", "Export to Notion & Docs"].map(f => (
+                        {["Unlimited documents", "Unlimited questions", "Unlimited flashcards and quizzes"].map(f => (
                           <div key={f} className="ix-pro-feat">{f}</div>
                         ))}
                       </div>
@@ -2107,17 +2107,17 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <div className="ix-banner-title">
-                    {plan === "free" ? "Invite friends, earn questions" : "Invite your team"}
+                    {plan === "free" ? "Share Intellixy with friends" : "Invite your team"}
                   </div>
                   <div className="ix-banner-sub">
                     {plan === "free"
-                      ? "For every reader you bring, we'll add 25 questions to your account."
+                      ? "Send them the link. They can start for free."
                       : "Share Intellixy with colleagues and analyse documents together."}
                   </div>
                 </div>
               </div>
               <button className={`ix-banner-cta${inviteCopied ? " copied" : ""}`} onClick={handleCopyInvite}>
-                {inviteCopied ? <><CheckCircle2 size={14} /> Copied!</> : <><Upload size={14} /> Copy invite link</>}
+                {inviteCopied ? <><CheckCircle2 size={14} /> Copied!</> : <><Upload size={14} /> {plan === "free" ? "Copy the link" : "Copy invite link"}</>}
               </button>
             </div>
             </Reveal>
