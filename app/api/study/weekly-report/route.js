@@ -56,7 +56,7 @@ export async function POST(req) {
       "Sort topics by count, highest first. examples are at most 2 of the student's own questions, shortened. Be specific and honest; do not invent questions." +
       languageInstruction(normaliseLang(lang)).replace("Keep any section headers and emoji exactly as instructed above.", "Keep the JSON keys in English.");
 
-    const result = await askJson(system, `QUESTIONS (${questions.length}):\n${list}`, { maxTokens: 1800 });
+    const result = await askJson(system, `QUESTIONS (${questions.length}):\n${list}`, { maxTokens: 1800, lang: normaliseLang(lang) });
     const topics = (result?.topics || [])
       .filter(t => t && typeof t.name === "string")
       .slice(0, 5)
