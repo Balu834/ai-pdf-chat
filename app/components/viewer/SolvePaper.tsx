@@ -2,8 +2,8 @@
 
 // "Solve this paper": step-by-step solutions to a question paper, one section
 // at a time, with a Continue button for long sections. Opened from the viewer
-// toolbar. Each solved batch is saved in the browser, so reopening the paper
-// shows the answers again without another AI call.
+// toolbar. The list of questions and each solved batch are saved in the browser,
+// so reopening the paper shows the answers again without another AI call.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./solve-paper.css";
@@ -18,6 +18,12 @@ interface Solved {
   answer: string;
   figure: boolean;
   note: string;
+}
+
+/** One line of the question list. The server makes it and gets it back with every request. */
+interface Listed {
+  no: number;
+  section: string;
 }
 
 interface SectionState {
@@ -49,8 +55,16 @@ function saveStore(docId: string, data: Record<string, SectionState>) {
   try { localStorage.setItem(storeKey(docId), JSON.stringify(data)); } catch { /* storage full: still shown on screen */ }
 }
 
+function loadList(docId: string): Listed[] | null {
+  try { return JSON.parse(localStorage.getItem(`${storeKey(docId)}_list`) || "null"); } catch { return null; }
+}
+function saveList(docId: string, list: Listed[]) {
+  try { localStorage.setItem(`${storeKey(docId)}_list`, JSON.stringify(list)); } catch { /* storage full */ }
+}
+
 export default function SolvePaper({ open, onClose, documentId, docName, lang, endpoint = "/api/study/solve-paper" }: Props) {
-  const [sections, setSections] = useState<string[] | null>(null);
+  const [list, setList] = useState<Listed[] | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [active, setActive] = useState<string | null>(null);
   const [solved, setSolved] = useState<Record<string, SectionState>>({});
   const [loading, setLoading] = useState(false);
@@ -58,13 +72,20 @@ export default function SolvePaper({ open, onClose, documentId, docName, lang, e
   const bodyRef = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
 
+  const sections = list && [...new Set(list.map(q => q.section))];
   const k = (s: string) => `${lang}:${s}`;
 
-  // Load saved answers and the section list when the sheet opens.
+  // Load saved answers and the question list when the sheet opens.
   useEffect(() => {
     if (!open || !documentId) return;
     setSolved(loadStore(documentId));
-    if (sections) return;
+    if (list) return;
+    const show = (questions: Listed[]) => {
+      setList(questions);
+      setActive(a => a ?? questions[0].section);
+    };
+    const saved = loadList(documentId);
+    if (saved?.length) { show(saved); return; }
     let cancelled = false;
     (async () => {
       try {
@@ -75,14 +96,14 @@ export default function SolvePaper({ open, onClose, documentId, docName, lang, e
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (!res.ok) throw new Error(data.error || "Couldn't open this paper.");
-        setSections(data.sections);
-        setActive(a => a ?? data.sections[0]);
+        saveList(documentId, data.questions);
+        show(data.questions);
       } catch (e) {
         if (!cancelled) setError((e as Error).message);
       }
     })();
     return () => { cancelled = true; };
-  }, [open, documentId, endpoint, sections]);
+  }, [open, documentId, endpoint, list, attempt]);
 
   const solve = useCallback(async (section: string) => {
     if (busy.current) return;
@@ -93,14 +114,14 @@ export default function SolvePaper({ open, onClose, documentId, docName, lang, e
     try {
       const res = await fetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
-        body: JSON.stringify({ documentId, section, after: prev?.nextAfter ?? 0, lang }),
+        body: JSON.stringify({ documentId, section, after: prev?.nextAfter ?? 0, lang, questions: list }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Couldn't solve this part right now.");
       setSolved(cur => {
         const before = cur[k(section)];
         const next: SectionState = {
-          title: before?.title || data.sectionTitle || sectionName(section),
+          title: before?.title || sectionName(section),
           questions: [...(before?.questions || []), ...data.questions],
           nextAfter: data.nextAfter,
           fromText: before?.fromText || data.fromText,
@@ -116,7 +137,7 @@ export default function SolvePaper({ open, onClose, documentId, docName, lang, e
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [solved, endpoint, documentId, lang]);
+  }, [solved, endpoint, documentId, lang, list]);
 
   // Start solving a section as soon as it is opened, if nothing is saved for it.
   useEffect(() => {
@@ -206,7 +227,7 @@ export default function SolvePaper({ open, onClose, documentId, docName, lang, e
           {error && (
             <div className="sp-error">
               {error}
-              {active && <button className="sp-btn sp-btn-quiet" onClick={() => { setError(null); solve(active); }}>Try again</button>}
+              <button className="sp-btn sp-btn-quiet" onClick={() => { setError(null); if (active) solve(active); else setAttempt(n => n + 1); }}>Try again</button>
             </div>
           )}
 
