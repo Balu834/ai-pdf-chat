@@ -29,7 +29,7 @@ export interface SidebarProps {
   user: User | null;
   plan: "free" | "pro";
   planTier?: "free" | "pro" | "team";
-  docsCount: number;
+  docsCount: number | null; // null until the documents are loaded
   usage: Usage;
   uploading: boolean;
   uploadError: string | null;
@@ -149,7 +149,7 @@ export default function Sidebar({
                   <Icon size={15} aria-hidden />
                   <span>{item.text}</span>
                   {item.badge === "count" && (
-                    <span className="ds-nav-badge">{docsCount || 0}</span>
+                    <span className="ds-nav-badge">{docsCount ?? "–"}</span>
                   )}
                 </button>
               );
