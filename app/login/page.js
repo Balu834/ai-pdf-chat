@@ -360,6 +360,16 @@ export default function LoginPage() {
                   : "Sign In"}
               </motion.button>
 
+              {/* Shown on "Sign in" too: Google makes a new account there as well */}
+              {!isForgot && (
+                <p className="lg-agree">
+                  By continuing, you agree to our{" "}
+                  <a href="/terms" target="_blank" rel="noopener">Terms</a> and{" "}
+                  <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.{" "}
+                  <b>If you are under 18, a parent or guardian must agree too.</b>
+                </p>
+              )}
+
               {/* Mode switcher */}
               <div className="lg-switch">
                 {isLogin && (

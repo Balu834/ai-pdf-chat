@@ -44,7 +44,7 @@ export default function Terms() {
 
         <h2 style={S.h2}>1. Acceptance of Terms</h2>
         <p style={S.p}>
-          By creating an account or using Intellixy, you confirm that you are at least 13 years old and agree to these Terms of Service and our Privacy Policy.
+          By creating an account or using Intellixy, you confirm that you are at least 13 years old and agree to these Terms of Service and our Privacy Policy. If you are under 18, you also confirm that a parent or guardian agrees.
         </p>
 
         <h2 style={S.h2}>2. Description of Service</h2>
