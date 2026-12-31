@@ -301,7 +301,7 @@ export default function Page() {
               <div>
                 <span className="hm-round" aria-hidden><LockKeyhole size={22} strokeWidth={1.8} /></span>
                 <h3>Your notes stay yours</h3>
-                <p>Documents are private to your account, and encrypted in transit and at rest. AI services from OpenAI and Google read the text to answer you. We never use it to train AI models.</p>
+                <p>Documents are private to your account, and encrypted in transit and at rest. OpenAI, an AI company, reads the text to answer you. We never use it to train AI models.</p>
               </div>
               <div>
                 <span className="hm-round" aria-hidden><MessagesSquare size={22} strokeWidth={1.8} /></span>

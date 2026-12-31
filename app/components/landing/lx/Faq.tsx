@@ -28,7 +28,7 @@ export const FAQS = [
   },
   {
     q: "Is my data private?",
-    a: "Your documents are private to your account and encrypted in transit and at rest. To answer your questions and make study tools, the text is sent to AI services from OpenAI and Google. We never use your documents to train AI models, and our privacy policy says what each company may do with the text. Email support@originutech.in to have your data deleted.",
+    a: "Your documents are private to your account and encrypted in transit and at rest. To answer your questions and make study tools, the text is sent to OpenAI, an AI company. We never use your documents to train AI models, and by default OpenAI does not either. Email support@originutech.in to have your data deleted.",
   },
 ];
 
