@@ -860,6 +860,7 @@ function ViewerContent() {
     <div className={`vw-root${darkMode ? " dark" : ""}`}>
       {currentDoc && (
         <SolvePaper
+          key={currentDoc.id}
           open={showSolve}
           onClose={() => setShowSolve(false)}
           documentId={currentDoc.id}
