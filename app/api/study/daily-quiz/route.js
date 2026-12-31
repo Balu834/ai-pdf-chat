@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
-import { askJson, languageInstruction, normaliseLang } from "@/lib/study-ai";
+import { askJson, languageInstruction, normaliseLang, optionIndex } from "@/lib/study-ai";
 import { studyLimiter } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
 // Five quick questions from one of the student's own documents.
-// Uses Gemini's free tier first, so it does not count against the
-// free plan's study-set limit.
+// It does not count against the free plan's study-set limit.
 export async function POST(req) {
   try {
     const supabase = await createClient();
@@ -53,19 +52,19 @@ export async function POST(req) {
       "You write short practice quizzes for Indian school, intermediate and entrance-exam students from their own study material. " +
       "Write exactly 5 multiple-choice questions using ONLY the material given. Mix recall and understanding. " +
       "Each question has exactly 4 options and one correct answer. Return ONLY JSON in this shape:\n" +
-      '{"questions":[{"question":"...","options":["...","...","...","..."],"answer_index":0,"explanation":"one or two sentences","page":12}]}\n' +
-      "answer_index is 0-3. page is the page number from the [Page n] tag the question came from, or null." +
+      '{"questions":[{"question":"...","options":["...","...","...","..."],"explanation":"one or two sentences that work out the answer","answer":"the right option, copied exactly from options","page":12}]}\n' +
+      "The 4 options are all different. page is the page number from the [Page n] tag the question came from, or null." +
       languageInstruction(normaliseLang(lang)).replace("Keep any section headers and emoji exactly as instructed above.", "Keep the JSON keys in English.");
 
-    const result = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${context}`, { maxTokens: 2500 });
+    const result = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${context}`, { maxTokens: 2500, effort: "low", lang: normaliseLang(lang) });
     const questions = (result?.questions || [])
       .filter(q => q && typeof q.question === "string" && Array.isArray(q.options) && q.options.length === 4
-        && Number.isInteger(q.answer_index) && q.answer_index >= 0 && q.answer_index < 4)
+        && optionIndex(q.options, q.answer) >= 0)
       .slice(0, 5)
       .map(q => ({
         question: q.question,
         options: q.options.map(String),
-        answer_index: q.answer_index,
+        answer_index: optionIndex(q.options, q.answer),
         explanation: typeof q.explanation === "string" ? q.explanation : "",
         page: Number.isInteger(q.page) ? q.page : null,
       }));
