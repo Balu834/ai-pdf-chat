@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { findReadableDocument } from "@/lib/document-access";
-import { askJson, languageInstruction, normaliseLang, optionIndex } from "@/lib/study-ai";
+import { askJson, languageInstruction, mixed, normaliseLang, optionIndex } from "@/lib/study-ai";
 import { studyLimiter } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
@@ -129,6 +129,7 @@ function cleanCompetency(r) {
   const mcq = arr(r.mcq)
     .filter(m => m && typeof m.q === "string" && arr(m.options).filter(o => typeof o === "string").length === 4 && optionIndex(m.options, m.answer) >= 0)
     .slice(0, 6)
+    .map(m => ({ ...m, options: mixed(m.options) }))
     .map(m => ({ q: clip(m.q, 400), options: m.options.map(o => clip(o, 160)), answer: optionIndex(m.options, m.answer), why: clip(m.why, 300), page: pageOf(m.page) }));
   const ar = arr(r.ar)
     .filter(a => a && typeof a.assertion === "string" && typeof a.reason === "string" && ["A", "B", "C", "D"].includes(String(a.answer).trim().toUpperCase()))

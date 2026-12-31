@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
-import { createAnswer, loadDocumentContext } from "@/lib/answer-model";
+import { createAnswer, FALLBACK_MODEL, loadDocumentContext } from "@/lib/answer-model";
 import { checkStudyLimit, recordStudySet, STUDY_LIMIT_MESSAGE } from "@/lib/limits";
 
 export const maxDuration = 60;
@@ -57,8 +57,11 @@ export async function POST(req) {
     }
 
     const completion = await createAnswer({
-      temperature: 0.3,
-      maxTokens: 3000,
+      // As in lib/study-ai.js: Telugu goes to the second model, and it thinks first to get sums right.
+      // It also writes every step in "working", which is not shown: cards without their steps were often wrong.
+      ...(/[\u0c00-\u0c7f]{3}/.test(context) ? { model: FALLBACK_MODEL } : {}),
+      effort: "low",
+      maxTokens: 4000,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -68,7 +71,7 @@ export async function POST(req) {
             `Return ONLY valid JSON:\n` +
             `{\n` +
             `  "flashcards": [\n` +
-            `    { "front": "Question or term", "back": "Answer or definition" }\n` +
+            `    { "front": "Question or term", "working": "For a sum: every step with its result. Otherwise empty", "back": "Answer or definition" }\n` +
             `  ]\n` +
             `}\n\n` +
             `Rules:\n` +
@@ -76,6 +79,8 @@ export async function POST(req) {
             `- Back: clear concise answer (1-3 sentences max)\n` +
             `- Cover different topics — don't repeat similar cards\n` +
             `- Use ONLY information from the document\n` +
+            `- When the back is the result of a sum, it also names the formula or the main step\n` +
+            `- Write in the language of the document\n` +
             `- Prioritize: definitions, key facts, important dates/numbers, cause-effect relationships`,
         },
         { role: "user", content: `DOCUMENT:\n${context}` },

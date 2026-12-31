@@ -2,13 +2,10 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
 import { createAnswer, FALLBACK_MODEL, loadDocumentContext } from "@/lib/answer-model";
-import { optionIndex } from "@/lib/study-ai";
+import { mixed, optionIndex } from "@/lib/study-ai";
 import { checkStudyLimit, recordStudySet, STUDY_LIMIT_MESSAGE } from "@/lib/limits";
 
 export const maxDuration = 60;
-
-const mixed = (options) =>
-  options.map(o => [Math.random(), String(o)]).sort((a, b) => a[0] - b[0]).map(([, o]) => o);
 
 export async function POST(req) {
   try {
