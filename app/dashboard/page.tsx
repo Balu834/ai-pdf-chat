@@ -1324,7 +1324,8 @@ export default function DashboardPage() {
       }
       if (user) await fetchDocs(user.id);
       await fetchUsage();
-      showToast(`${file.name} uploaded · ready to chat`);
+      if (data.unreadPages) showToast(`${file.name} uploaded · ${data.unreadPages} ${data.unreadPages === 1 ? "page" : "pages"} could not be read`, "err");
+      else showToast(`${file.name} uploaded · ready to chat`);
       return null;
     } catch {
       const msg = "Upload failed. Please check your connection.";

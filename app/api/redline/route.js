@@ -3,7 +3,7 @@ import { createAnswer } from "@/lib/answer-model";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { findReadableDocuments } from "@/lib/document-access";
-import { looksScanned } from "@/lib/gemini-ocr";
+import { looksScanned } from "@/lib/scan-reader";
 import { joinChunks, readPdf } from "@/lib/pdf-pages";
 
 export const maxDuration = 60;
