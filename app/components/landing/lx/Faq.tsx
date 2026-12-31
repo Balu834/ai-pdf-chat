@@ -15,8 +15,8 @@ export const FAQS = [
     a: "Yes. Pick English, Telugu or Hindi above the chat box or on your dashboard, and answers, the tutor and the daily quiz come in that language. Formulas and key terms stay in English. The tutor also has a Hinglish mode.",
   },
   {
-    q: "What kind of PDFs work?",
-    a: "Any PDF with selectable text, such as typed notes, e-books and exported study material. Scanned, image-only PDFs aren't supported yet.",
+    q: "What can I upload?",
+    a: "PDFs, photos of your notes (JPG, PNG or WebP), Word files (.docx) and text files. You can also add a public web page by its link. Scanned pages and photos are read too; short, clear ones work best.",
   },
   {
     q: "Does it work on a phone?",
@@ -28,7 +28,7 @@ export const FAQS = [
   },
   {
     q: "Is my data private?",
-    a: "Your documents are private to your account and encrypted in transit and at rest. To answer your questions, the relevant text is sent to OpenAI's API; we never use your documents to train AI models. Email support@originutech.in to have your data deleted.",
+    a: "Your documents are private to your account and encrypted in transit and at rest. To answer your questions and make study tools, the text is sent to AI services from OpenAI and Google. We never use your documents to train AI models, and our privacy policy says what each company may do with the text. Email support@originutech.in to have your data deleted.",
   },
 ];
 

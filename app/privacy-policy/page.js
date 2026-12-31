@@ -47,7 +47,7 @@ export default function PrivacyPolicy() {
         <p style={S.p}>We collect the following categories of information:</p>
         <ul style={S.ul}>
           <li style={S.li}><strong style={{ color: "#101828" }}>Account information</strong> — email address and password when you register.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Uploaded documents</strong> — PDF files you upload to use our service. These are stored securely and only accessible by you.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Uploaded documents</strong> — PDFs, photos, Word and text files, and web pages you add to use our service. These are stored securely and only accessible by you.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Usage data</strong> — pages visited, features used, questions asked, and timestamps.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Payment information</strong> — processed securely by Razorpay. We do not store card details on our servers.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Device/browser data</strong> — IP address, browser type, and operating system for security and analytics.</li>
@@ -66,7 +66,13 @@ export default function PrivacyPolicy() {
 
         <h2 style={S.h2}>3. Document Storage & AI Processing</h2>
         <p style={S.p}>
-          PDFs you upload are stored in Supabase secure cloud storage. Document content is sent to OpenAI's API solely for generating answers to your questions. We do not use your documents to train AI models. Documents are private and accessible only to your account.
+          Files you upload are stored in Supabase secure cloud storage. Documents are private and accessible only to your account, or to your Team workspace if you share them there.
+        </p>
+        <p style={S.p}>
+          To answer your questions and make study tools, the content of your documents is sent to AI services from two companies. Google (Gemini) reads scanned pages, photos and YouTube links, and makes some study tools, such as mind maps, formula sheets, the daily quiz and solved question papers. OpenAI writes the other answers.
+        </p>
+        <p style={S.p}>
+          We do not use your documents to train AI models. By default, OpenAI does not train its models on content sent through its API. Google may use the content it receives to improve its products and AI models, and people at Google may read parts of it. Please do not upload documents with personal or secret details.
         </p>
 
         <h2 style={S.h2}>4. Data Sharing</h2>
@@ -74,6 +80,8 @@ export default function PrivacyPolicy() {
         <ul style={S.ul}>
           <li style={S.li}><strong style={{ color: "#101828" }}>Supabase</strong> — database and storage provider.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>OpenAI</strong> — AI processing of document content.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Google</strong> — AI processing of document content (Gemini), and website statistics (Google Analytics).</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Meta</strong> — website and advert statistics (Meta pixel).</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Razorpay</strong> — payment processing.</li>
           <li style={S.li}><strong style={{ color: "#101828" }}>Vercel</strong> — hosting and deployment.</li>
           <li style={S.li}>Law enforcement, if required by applicable law.</li>
@@ -81,7 +89,7 @@ export default function PrivacyPolicy() {
 
         <h2 style={S.h2}>5. Data Retention</h2>
         <p style={S.p}>
-          We retain your account data and uploaded documents as long as your account is active. You may delete your documents at any time from the dashboard. Upon account deletion, all your data is permanently removed within 30 days.
+          We retain your account data and uploaded documents as long as your account is active. On the Pro and Team plans you can delete a document at any time from the dashboard. On the Free plan, email us and we delete it for you. Upon account deletion, all your data is permanently removed within 30 days.
         </p>
 
         <h2 style={S.h2}>6. Security</h2>
@@ -91,7 +99,7 @@ export default function PrivacyPolicy() {
 
         <h2 style={S.h2}>7. Cookies</h2>
         <p style={S.p}>
-          We use essential cookies for authentication session management. We do not use third-party advertising or tracking cookies.
+          We use essential cookies to keep you signed in. We also use Google Analytics and the Meta pixel, which set their own cookies. They show us how people find and use the website, and whether our adverts work. You can block or delete these cookies in your browser settings.
         </p>
 
         <h2 style={S.h2}>8. Your Rights</h2>
