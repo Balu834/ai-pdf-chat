@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
-import { createAnswer, loadDocumentContext } from "@/lib/answer-model";
+import { createAnswer, FALLBACK_MODEL, loadDocumentContext } from "@/lib/answer-model";
+import { optionIndex } from "@/lib/study-ai";
 import { checkStudyLimit, recordStudySet, STUDY_LIMIT_MESSAGE } from "@/lib/limits";
 
 export const maxDuration = 60;
+
+const mixed = (options) =>
+  options.map(o => [Math.random(), String(o)]).sort((a, b) => a[0] - b[0]).map(([, o]) => o);
 
 export async function POST(req) {
   try {
@@ -63,8 +67,12 @@ export async function POST(req) {
     }[difficulty] || "application and understanding questions";
 
     const completion = await createAnswer({
-      temperature: 0.4,
-      maxTokens: 2500,
+      // As in lib/study-ai.js: the usual model slips into other letters in Telugu.
+      ...(/[\u0c00-\u0c7f]{3}/.test(context) ? { model: FALLBACK_MODEL } : {}),
+      // It thinks, then works out the answer, and only then writes the options. When it wrote the
+      // options first, it often marked a wrong one in maths, or the right result was not among them.
+      effort: "low",
+      maxTokens: 4000,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -76,16 +84,17 @@ export async function POST(req) {
             `  "questions": [\n` +
             `    {\n` +
             `      "question": "Clear question text",\n` +
-            `      "options": ["A) option", "B) option", "C) option", "D) option"],\n` +
-            `      "answer": "A) correct option text",\n` +
-            `      "explanation": "Brief 1-2 sentence explanation of why this is correct",\n` +
+            `      "explanation": "Work out the answer in 1-2 short sentences",\n` +
+            `      "answer": "The right answer, short",\n` +
+            `      "options": ["the answer, copied exactly", "wrong option", "wrong option", "wrong option"],\n` +
             `      "topic": "Topic or concept being tested"\n` +
             `    }\n` +
             `  ]\n` +
             `}\n\n` +
             `Rules:\n` +
-            `- Every question must have exactly 4 options\n` +
-            `- Only one correct answer per question\n` +
+            `- Every question must have exactly 4 different options, without letters or numbers in front\n` +
+            `- Only one correct answer per question. No option may speak of other options, such as "all of the above"\n` +
+            `- Write in the language of the document\n` +
             `- Use ONLY information from the document\n` +
             `- Do not repeat questions\n` +
             `- Mix topics across the document`,
@@ -95,7 +104,12 @@ export async function POST(req) {
     });
 
     const parsed = JSON.parse(completion.choices[0].message.content);
-    const questions = (parsed.questions || []).slice(0, safeCount);
+    // The screen marks the option whose text is the answer, so a question without one is dropped.
+    // The model writes the right option first, so the order is mixed here.
+    const questions = (parsed.questions || [])
+      .filter(q => q && Array.isArray(q.options) && q.options.length === 4 && optionIndex(q.options, q.answer) >= 0)
+      .slice(0, safeCount)
+      .map(q => ({ ...q, options: mixed(q.options), answer: String(q.options[optionIndex(q.options, q.answer)]) }));
 
     if (questions.length === 0) {
       return NextResponse.json({ error: "Could not generate questions from this document" }, { status: 400 });
