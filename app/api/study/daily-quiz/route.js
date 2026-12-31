@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
-import { askJson, languageInstruction, normaliseLang, optionIndex } from "@/lib/study-ai";
+import { askJson, languageInstruction, mixed, normaliseLang, optionIndex } from "@/lib/study-ai";
 import { studyLimiter } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
@@ -61,9 +61,10 @@ export async function POST(req) {
       .filter(q => q && typeof q.question === "string" && Array.isArray(q.options) && q.options.length === 4
         && optionIndex(q.options, q.answer) >= 0)
       .slice(0, 5)
+      .map(q => ({ ...q, options: mixed(q.options) }))
       .map(q => ({
         question: q.question,
-        options: q.options.map(String),
+        options: q.options,
         answer_index: optionIndex(q.options, q.answer),
         explanation: typeof q.explanation === "string" ? q.explanation : "",
         page: Number.isInteger(q.page) ? q.page : null,
