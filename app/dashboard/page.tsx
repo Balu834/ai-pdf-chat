@@ -14,7 +14,8 @@ import {
   CreditCard, Bookmark, Settings, Menu, Link2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
-import type { User } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type User } from "@supabase/supabase-js";
+import { asUtc, readAgain } from "@/lib/dashboard-data";
 import { reportError } from "@/lib/reportError";
 import { prepareUpload, prepareLink, UPLOAD_ACCEPT } from "@/lib/to-pdf";
 import OAuthSignupTracker from "@/app/components/OAuthSignupTracker";
@@ -79,17 +80,33 @@ function timeAgo(iso: string) {
 const staggerContainer = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] } } };
 
+/** Shown in place of the documents when they could not be loaded, so that nobody takes them for lost. */
+function DocsFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="ix-doc-card" role="alert" style={{ padding: "28px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+      <div>
+        <div className="ix-doc-name" style={{ marginBottom: 4 }}>Your documents could not be loaded</div>
+        <div className="ix-doc-summary">They are safe. This can happen on a slow connection.</div>
+      </div>
+      <button className="ix-btn-primary" onClick={onRetry}>Try again</button>
+    </div>
+  );
+}
+
 /* ════════════════════════════════════════════════════════════════════════════
    TAB CONTENT — rendered for every tab except "overview"
    ════════════════════════════════════════════════════════════════════════════ */
 function TabContent({
-  tab, user, docs, sharedDocs, plan, planTier, teamCover, subscriptionCancelled, usage, uploading, deleting,
+  tab, user, docs, docsLoaded, docsFailed, onRetryDocs, sharedDocs, plan, planTier, teamCover, subscriptionCancelled, usage, uploading, deleting,
   menuOpenId, setMenuOpenId, handleOpenDoc, handleDownloadDoc, handleDeleteDoc, onUpload,
   inviteCopied, handleCopyInvite, onTabChange, onUpgrade,
 }: {
   tab: import("@/app/components/dashboard/Sidebar").DashTab;
   user: User | null;
   docs: { id: string; file_name: string; file_url: string; created_at: string }[];
+  docsLoaded: boolean;
+  docsFailed: boolean;
+  onRetryDocs: () => void;
   sharedDocs: SharedDoc[];
   plan: "free" | "pro";
   planTier: "free" | "pro" | "team";
@@ -126,12 +143,14 @@ function TabContent({
     return (
       <motion.div variants={staggerContainer} initial="hidden" animate="show" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <div className="ix-doc-section-head">
-          <div className="ix-section-title"><FileText size={16} /> All Documents ({allDocs.length})</div>
+          <div className="ix-section-title"><FileText size={16} /> All Documents{docsLoaded && ` (${allDocs.length})`}</div>
           <button className="ix-btn-primary" onClick={onUpload} disabled={uploading} style={{ padding: "7px 14px", fontSize: 12 }}>
             <Upload size={13} /> {uploading ? "Uploading…" : "Upload file"}
           </button>
         </div>
-        {allDocs.length === 0 ? (
+        {docsFailed ? <DocsFailed onRetry={onRetryDocs} /> : !docsLoaded ? (
+          <p className="ix-doc-summary">Loading your library…</p>
+        ) : allDocs.length === 0 ? (
           <div style={{ textAlign: "center", padding: "52px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
             <div style={{ width: 72, height: 72, borderRadius: 20, background: "var(--brand-bg)", border: "1.5px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <FileText size={32} style={{ color: "var(--accent)" }} />
@@ -240,7 +259,7 @@ function TabContent({
         </div>
         <div className="ix-stats-row">
           {[
-            { label: "Documents", val: String(docs.length || 0).padStart(2,"0"), sub: "Total uploaded" },
+            { label: "Documents", val: docsLoaded ? String(docs.length).padStart(2,"0") : "–", sub: "Total uploaded" },
             { label: "Questions", val: String(usage.questions).padStart(2,"0"), sub: "Asked so far" },
             { label: "Remaining", val: Math.max(0, (usage.maxQuestions||50) - usage.questions) === Infinity ? "∞" : String(Math.max(0,(usage.maxQuestions||50)-usage.questions)).padStart(2,"0"), sub: "Questions left" },
             { label: "Plan",      val: planTier === "team" ? "Team" : planTier === "pro" ? "Pro" : "Free", sub: usage.maxPdfs === Infinity ? "Unlimited" : `${usage.maxPdfs} PDF limit` },
@@ -940,6 +959,7 @@ export default function DashboardPage() {
   const [docs,                  setDocs]                 = useState<Doc[]>([]);
   const [sharedDocs,            setSharedDocs]           = useState<SharedDoc[]>([]);
   const [docsLoaded,            setDocsLoaded]           = useState(false);
+  const [docsFailed,            setDocsFailed]           = useState(false);
   const [ownPlan,               setPlan]                 = useState<"free" | "pro">("free");
   const [ownTier,               setPlanTier]             = useState<"free" | "pro" | "team">("free");
   // Name of the workspace whose Team plan covers this account, when the account has no paid plan of its own
@@ -1046,20 +1066,22 @@ export default function DashboardPage() {
     let started = false;
     // Render from the locally stored session straight away (no network round trip),
     // then confirm it with Supabase in the background. API routes verify auth server-side.
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) start(session.user);
-      supabase.auth.getUser().then(({ data: { user } }) => {
-        if (!user) { router.push("/login"); return; }
-        if (!started) start(user);
-      });
-    });
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      // The documents go first: this check holds the sign-in lock until its answer is here,
+      // and a read that waits for the lock longer than five seconds fails.
+      if (session?.user) await start(session.user);
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (user) start(user);
+      // No answer from the server says nothing about the person: they can stay.
+      else if (!started || !isAuthRetryableFetchError(error)) router.push("/login");
+    }).catch((err) => { if (!started) throw err; });
 
-    function start(user: User) {
+    async function start(user: User) {
       if (started) return;
       started = true;
       setUser(user);
       setLoading(false);
-      fetchDocs(user.id);
+      const documents = fetchDocs(user.id);
       // PDFs teammates shared with this user's Team workspace (empty for everyone else)
       fetch("/api/docs?only=shared", { credentials: "include" })
         .then(r => r.json())
@@ -1093,6 +1115,7 @@ export default function DashboardPage() {
           }).then(r => { if (r.ok) localStorage.setItem(SENT_KEY, "1"); }).catch(() => {});
         }
       } catch {}
+      return documents;
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1250,14 +1273,14 @@ export default function DashboardPage() {
   }
 
   const fetchDocs = useCallback(async (userId: string) => {
-    const { data, error } = await supabase
+    setDocsFailed(false);
+    const { data, error } = await readAgain(() => supabase
       .from("documents")
       .select("id, file_name, file_url, created_at")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }));
 
-    // Never swallow this error: an empty list here is indistinguishable, on
-    // screen, from a user who has uploaded nothing.
+    // Never show an error as an empty list: it looks as if the documents are gone.
     if (error) {
       console.error("[dashboard] fetchDocs failed:", error.message, {
         code: error.code,
@@ -1265,13 +1288,12 @@ export default function DashboardPage() {
         hint: error.hint,
         userId,
       });
-      setDocsLoaded(true);
-      return [];
+      setDocsFailed(true);
+      return;
     }
 
-    setDocs(data ?? []);
+    setDocs((data ?? []).map((d: Doc) => ({ ...d, created_at: asUtc(d.created_at) })));
     setDocsLoaded(true);
-    return data ?? [];
   }, []);
 
   /* ── Handlers ───────────────────────────────────────────────────────────── */
@@ -1682,7 +1704,7 @@ export default function DashboardPage() {
           user={user}
           plan={plan}
           planTier={planTier}
-          docsCount={docs.length}
+          docsCount={docsLoaded ? docs.length : null}
           usage={usage}
           uploading={uploading}
           uploadError={uploadError}
@@ -1780,6 +1802,9 @@ export default function DashboardPage() {
                 tab={activeTab}
                 user={user}
                 docs={docs}
+                docsLoaded={docsLoaded}
+                docsFailed={docsFailed && !docsLoaded}
+                onRetryDocs={() => { if (user) fetchDocs(user.id); }}
                 sharedDocs={sharedDocs}
                 handleDownloadDoc={handleDownloadDoc}
                 plan={plan}
@@ -1834,7 +1859,7 @@ export default function DashboardPage() {
                 </div>
                 <p className="ix-hero-sub">
                   {!docsLoaded
-                    ? <>Loading your library…{" "}</>
+                    ? docsFailed ? <>Your documents could not be loaded. They are safe.{" "}</> : <>Loading your library…{" "}</>
                     : docs.length === 0
                       ? <>Upload your first file to start asking questions.{" "}</>
                       : <>Your library has <strong>{docs.length} document{docs.length !== 1 ? "s" : ""}</strong> ready for inspection.{" "}</>}
@@ -1951,6 +1976,8 @@ export default function DashboardPage() {
                 <button className="ix-section-action" onClick={() => setActiveTab("documents")}>View all →</button>
               </div>
 
+              {docsFailed && !docsLoaded && <DocsFailed onRetry={() => { if (user) fetchDocs(user.id); }} />}
+
               {docsLoaded && recentDocs.length === 0 && (
                 <div className="ix-doc-card" style={{ padding: "28px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
                   <div>
@@ -1969,7 +1996,7 @@ export default function DashboardPage() {
                 initial="hidden"
                 animate="show"
               >
-                {!docsLoaded && [0, 1, 2].map(i => (
+                {!docsLoaded && !docsFailed && [0, 1, 2].map(i => (
                   <div key={`sk-${i}`} className="ix-doc-card ix-skeleton" aria-hidden="true">
                     <div className="ix-doc-thumb" />
                     <div className="ix-doc-body">
