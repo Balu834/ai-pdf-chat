@@ -4,11 +4,11 @@ import { createClient } from "@/lib/supabase-server-client";
 import { getOpenAI } from "@/lib/openai-client";
 import { checkQuestionLimit, recordQuestion, FREE_PLAN } from "@/lib/limits";
 import { chatLimiter } from "@/lib/rate-limit";
-import { languageInstruction, normaliseLang } from "@/lib/study-ai";
+import { languageInstruction, languageReminder, normaliseLang } from "@/lib/study-ai";
 import { logUsage } from "@/lib/credits";
 import { withErrorHandler } from "@/lib/with-error-handler";
 import { findReadableDocument, pdfSource } from "@/lib/document-access";
-import { createAnswer, loadWholeDocument } from "@/lib/answer-model";
+import { createAnswer, FALLBACK_MODEL, loadWholeDocument } from "@/lib/answer-model";
 
 const TOP_K = 12;
 const MAX_CONTEXT = 12000;
@@ -176,11 +176,14 @@ async function streamOpenAI(context, message, {
 } = {}) {
   const lower = message.toLowerCase();
   const intent = classifyIntent(message);
+  // The "In Hinglish" button asks for its own language, whatever "Answer in" says.
+  const answerLang = lower.includes("hinglish") ? "en" : normaliseLang(lang);
 
-  const systemContent = STRUCTURED_SYSTEM(context, intent, memory) + languageInstruction(normaliseLang(lang));
+  const systemContent = STRUCTURED_SYSTEM(context, intent, memory) + languageInstruction(answerLang);
 
   const needsConversion = lower.includes("in number") || lower.includes("convert") || lower.includes("amount");
-  const userContent = message + (needsConversion ? "\n\nNote: Convert any written amounts to numeric form." : "");
+  const userContent = message + (needsConversion ? "\n\nNote: Convert any written amounts to numeric form." : "") +
+    languageReminder(answerLang);
 
   const stream = await createAnswer({
     stream: true,
@@ -191,7 +194,9 @@ async function streamOpenAI(context, message, {
       { role: "user", content: userContent },
     ],
     effort: intent === "solve" ? SOLVE_EFFORT : "none",
-    maxTokens: intent === "solve" || normaliseLang(lang) !== "en" ? 1800 : 1024,
+    maxTokens: intent === "solve" || answerLang !== "en" ? 1800 : 1024,
+    // In longer Telugu texts the usual model slips into Tamil or Malayalam letters.
+    ...(answerLang === "te" && intent !== "solve" ? { model: FALLBACK_MODEL } : {}),
   });
 
   const encoder = new TextEncoder();

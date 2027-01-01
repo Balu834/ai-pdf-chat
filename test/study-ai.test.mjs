@@ -38,3 +38,18 @@ test("mixing keeps all four options, and the right one does not stay in its plac
 test("the study tools ask no other AI company", () => {
   assert.ok(!/gemini|generativelanguage/i.test(source));
 });
+
+test("the reminder names the chosen language, and English gets none", () => {
+  const languageReminder = take("languageReminder");
+  assert.match(languageReminder("te"), /Telugu/);
+  assert.match(languageReminder("hi"), /Hindi/);
+  assert.equal(languageReminder("en"), "");
+  assert.equal(languageReminder(undefined), "");
+});
+
+test("chat and tutor put the reminder after the student's question", () => {
+  for (const route of ["chat", "tutor/chat"]) {
+    const code = fs.readFileSync(new URL(`../app/api/${route}/route.js`, import.meta.url), "utf8");
+    assert.match(code, /message \+[^;]*languageReminder\(/, route);
+  }
+});
