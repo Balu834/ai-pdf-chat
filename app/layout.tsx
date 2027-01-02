@@ -11,6 +11,7 @@ import AnimatedBackground from "@/components/AnimatedBackground";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPopup from "@/components/InstallPopup";
 import GlobalErrorHandler from "@/app/components/GlobalErrorHandler";
+import FirstTouch from "@/app/components/FirstTouch";
 import MotionProvider from "@/components/MotionProvider";
 
 const inter = Inter({
@@ -131,6 +132,9 @@ export default function RootLayout({
         )}
 
         <GlobalErrorHandler />
+        {/* ── Where a new visitor came from: one word, kept in this browser.
+             It stands before the page, because pages tidy their address on load. ── */}
+        <FirstTouch />
         <AnimatedBackground />
         <MotionProvider>
           {children}

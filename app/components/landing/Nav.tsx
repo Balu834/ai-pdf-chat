@@ -49,7 +49,7 @@ export default function Nav() {
 
           <div className="lp-nav-actions">
             <Link href="/login" className="lp-btn-ghost">Sign in</Link>
-            <Link href="/login" className="lp-btn-green">Start free</Link>
+            <Link href="/login?mode=signup" className="lp-btn-green">Start free</Link>
           </div>
 
           <button
@@ -75,7 +75,7 @@ export default function Nav() {
           ))}
           <div className="lp-mobile-foot">
             <Link href="/login" className="lp-btn-ghost" style={{ textAlign: "center" }}>Sign in</Link>
-            <Link href="/login" className="lp-btn-green lp-btn-lg" style={{ justifyContent: "center" }}>
+            <Link href="/login?mode=signup" className="lp-btn-green lp-btn-lg" style={{ justifyContent: "center" }}>
               Start free
             </Link>
           </div>

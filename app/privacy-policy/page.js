@@ -36,87 +36,79 @@ export default function PrivacyPolicy() {
         <p style={S.meta}>Last updated: December 2026 &nbsp;·&nbsp; Effective immediately</p>
 
         <p style={S.p}>
-          Intellixy ("we", "our", or "us") operates the website{" "}
-          <a href="https://intellixy.originutech.in" style={S.a}>intellixy.originutech.in</a>.
-          This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our service.
+          This page says what Intellixy (<a href="https://intellixy.originutech.in" style={S.a}>intellixy.originutech.in</a>) collects, why, and who gets it.
         </p>
 
         <hr style={S.divider} />
 
-        <h2 style={S.h2}>1. Information We Collect</h2>
-        <p style={S.p}>We collect the following categories of information:</p>
+        <h2 style={S.h2}>1. What we collect</h2>
         <ul style={S.ul}>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Account information</strong> — email address and password when you register.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Uploaded documents</strong> — PDF files you upload to use our service. These are stored securely and only accessible by you.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Usage data</strong> — pages visited, features used, questions asked, and timestamps.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Payment information</strong> — processed securely by Razorpay. We do not store card details on our servers.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Device/browser data</strong> — IP address, browser type, and operating system for security and analytics.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Account</strong> — your email address and password, or your name, email address and picture if you use Google to sign in.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Documents</strong> — the files, photos and web pages you add.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Use</strong> — the questions you ask, the pages and features you use, and when.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Device</strong> — IP address, browser and operating system.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Payments</strong> — Razorpay handles them. We do not store card details.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>How you found us</strong> — one word, for example google or instagram.</li>
         </ul>
 
-        <h2 style={S.h2}>2. How We Use Your Information</h2>
+        <h2 style={S.h2}>2. Why we use it</h2>
+        <p style={S.p}>
+          To run Intellixy, answer your questions, take payments, send account emails, keep the service safe, make it better, and follow the law.
+        </p>
+
+        <h2 style={S.h2}>3. Your documents and AI</h2>
+        <p style={S.p}>
+          Your documents are private. Only your account can open them, or your Team workspace if you share them there.
+        </p>
+        <p style={S.p}>
+          To answer you and make study tools, we send your questions and the content of your documents to one AI company, OpenAI. We do not use your documents to train AI models. By default, OpenAI does not train its models on content sent through its API.
+        </p>
+        <p style={S.p}>
+          Please do not upload documents with personal or secret details.
+        </p>
+
+        <h2 style={S.h2}>4. Students under 18</h2>
+        <p style={S.p}>
+          You must be at least 13 to use Intellixy. If you are under 18, a parent or guardian must agree before you use it. A parent or guardian can email us to see or delete their child&apos;s data.
+        </p>
+
+        <h2 style={S.h2}>5. Who gets data</h2>
+        <p style={S.p}>
+          We do not sell your data. We share it only with:
+        </p>
         <ul style={S.ul}>
-          <li style={S.li}>To provide and operate the Intellixy service.</li>
-          <li style={S.li}>To process payments and manage your subscription.</li>
-          <li style={S.li}>To generate AI responses based on your uploaded documents.</li>
-          <li style={S.li}>To send transactional emails (account confirmation, password reset).</li>
-          <li style={S.li}>To monitor and improve performance, security, and reliability.</li>
-          <li style={S.li}>To comply with legal obligations.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Supabase</strong> — database and file storage.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>OpenAI</strong> — answers and study tools.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Google</strong> — sign-in and website statistics (Google Analytics).</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Meta</strong> — website and advert statistics (Meta pixel).</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Razorpay</strong> — payments.</li>
+          <li style={S.li}><strong style={{ color: "#101828" }}>Vercel</strong> — hosting.</li>
+          <li style={S.li}>The authorities, if the law requires it.</li>
         </ul>
 
-        <h2 style={S.h2}>3. Document Storage & AI Processing</h2>
+        <h2 style={S.h2}>6. Cookies</h2>
         <p style={S.p}>
-          PDFs you upload are stored in Supabase secure cloud storage. Document content is sent to OpenAI's API solely for generating answers to your questions. We do not use your documents to train AI models. Documents are private and accessible only to your account.
+          We use cookies to keep you signed in. Google Analytics and the Meta pixel set their own cookies. They show us how people find and use the website, and whether our adverts work. You can block or delete cookies in your browser settings.
         </p>
 
-        <h2 style={S.h2}>4. Data Sharing</h2>
-        <p style={S.p}>We do not sell your personal data. We share data only with:</p>
-        <ul style={S.ul}>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Supabase</strong> — database and storage provider.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>OpenAI</strong> — AI processing of document content.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Razorpay</strong> — payment processing.</li>
-          <li style={S.li}><strong style={{ color: "#101828" }}>Vercel</strong> — hosting and deployment.</li>
-          <li style={S.li}>Law enforcement, if required by applicable law.</li>
-        </ul>
-
-        <h2 style={S.h2}>5. Data Retention</h2>
+        <h2 style={S.h2}>7. Keeping and deleting</h2>
         <p style={S.p}>
-          We retain your account data and uploaded documents as long as your account is active. You may delete your documents at any time from the dashboard. Upon account deletion, all your data is permanently removed within 30 days.
+          We keep your data while your account is active. On the Pro and Team plans you can delete a document at any time from the dashboard. On the Free plan, email us and we delete it for you. When your account is deleted, all your data is removed within 30 days.
         </p>
 
-        <h2 style={S.h2}>6. Security</h2>
+        <h2 style={S.h2}>8. Security</h2>
         <p style={S.p}>
-          We implement industry-standard security measures including HTTPS encryption, secure cloud storage, and access controls. However, no method of transmission over the internet is 100% secure.
+          We use HTTPS, secure cloud storage and access controls. No website is 100% secure.
         </p>
 
-        <h2 style={S.h2}>7. Cookies</h2>
+        <h2 style={S.h2}>9. Your rights and contact</h2>
         <p style={S.p}>
-          We use essential cookies for authentication session management. We do not use third-party advertising or tracking cookies.
+          You can ask to see, export, correct or delete your data, and to stop emails you do not need. Email us at <a href="mailto:support@originutech.in" style={S.a}>support@originutech.in</a>.
         </p>
 
-        <h2 style={S.h2}>8. Your Rights</h2>
-        <ul style={S.ul}>
-          <li style={S.li}>Access or export your personal data.</li>
-          <li style={S.li}>Correct inaccurate data.</li>
-          <li style={S.li}>Request deletion of your account and data.</li>
-          <li style={S.li}>Opt out of non-essential communications.</li>
-        </ul>
-        <p style={S.p}>To exercise these rights, email us at <a href="mailto:support@originutech.in" style={S.a}>support@originutech.in</a>.</p>
-
-        <h2 style={S.h2}>9. Children's Privacy</h2>
+        <h2 style={S.h2}>10. Changes</h2>
         <p style={S.p}>
-          Intellixy is not directed to children under 13. We do not knowingly collect personal information from children.
-        </p>
-
-        <h2 style={S.h2}>10. Changes to This Policy</h2>
-        <p style={S.p}>
-          We may update this Privacy Policy. We will notify you of significant changes by posting the new policy on this page with an updated date.
-        </p>
-
-        <h2 style={S.h2}>11. Contact Us</h2>
-        <p style={S.p}>
-          For privacy-related questions, contact us at:<br />
-          📧 <a href="mailto:support@originutech.in" style={S.a}>support@originutech.in</a><br />
-          🌐 <a href="https://intellixy.originutech.in" style={S.a}>intellixy.originutech.in</a>
+          If this policy changes, we put the new text and date on this page.
         </p>
       </div>
     </div>

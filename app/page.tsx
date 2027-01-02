@@ -62,7 +62,7 @@ export default function Page() {
               <h2 className="hm-h2 hm-h2-xl">Your PDF on one side. Your doubt, answered, on the other.</h2>
               <p className="hm-sub">
                 Every answer shows the page it came from.
-                <Link href="/login" className="hm-link">Start free <ArrowRight size={18} aria-hidden /></Link>
+                <Link href="/login?mode=signup" className="hm-link">Start free <ArrowRight size={18} aria-hidden /></Link>
               </p>
             </div>
             <div className="hm-frame">
@@ -166,7 +166,7 @@ export default function Page() {
             <p>Upload one PDF and ask your first doubt. It&apos;s free.</p>
             <div className="hm-btns">
               <a href="#pricing" className="hm-btn hm-btn-light">View pricing</a>
-              <Link href="/login" className="hm-btn hm-btn-brown">Start free</Link>
+              <Link href="/login?mode=signup" className="hm-btn hm-btn-brown">Start free</Link>
             </div>
           </div>
         </section>
@@ -180,8 +180,8 @@ export default function Page() {
               <ol className="hm-steps">
                 <li>
                   <span className="hm-num" aria-hidden>1</span>
-                  <h3>Upload a PDF</h3>
-                  <p>A chapter of notes, a textbook or a question paper. Up to 100 pages each on the Free plan.</p>
+                  <h3>Add your notes</h3>
+                  <p>A PDF, photos of your notes, a Word or text file, or a link to a web page. Up to 100 pages each on the Free plan.</p>
                 </li>
                 <li>
                   <span className="hm-num" aria-hidden>2</span>
@@ -301,7 +301,7 @@ export default function Page() {
               <div>
                 <span className="hm-round" aria-hidden><LockKeyhole size={22} strokeWidth={1.8} /></span>
                 <h3>Your notes stay yours</h3>
-                <p>Documents are private to your account, encrypted in transit and at rest, and never used to train AI models.</p>
+                <p>Documents are private to your account, and encrypted in transit and at rest. OpenAI, an AI company, reads the text to answer you. We never use it to train AI models.</p>
               </div>
               <div>
                 <span className="hm-round" aria-hidden><MessagesSquare size={22} strokeWidth={1.8} /></span>
@@ -330,7 +330,7 @@ export default function Page() {
                   <li><Check /> 50 questions</li>
                   <li><Check /> Page numbers on every answer</li>
                 </ul>
-                <Link href="/login" className="hm-btn hm-btn-brown hm-btn-block">Start free</Link>
+                <Link href="/login?mode=signup" className="hm-btn hm-btn-brown hm-btn-block">Start free</Link>
               </div>
               <div className="hm-plan hm-plan-main">
                 <p className="hm-plan-strip">For daily study</p>
@@ -393,7 +393,7 @@ export default function Page() {
             <h2>Try it on tonight&apos;s chapter</h2>
             <p>Upload one PDF and ask your first doubt. It&apos;s free.</p>
             <div className="hm-btns center">
-              <Link href="/login" className="hm-btn hm-btn-brown">Start free <ArrowRight size={18} aria-hidden /></Link>
+              <Link href="/login?mode=signup" className="hm-btn hm-btn-brown">Start free <ArrowRight size={18} aria-hidden /></Link>
               <a href="#institutes" className="hm-btn hm-btn-light">For institutes</a>
             </div>
           </div>

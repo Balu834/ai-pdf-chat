@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
 import { getAdminClient } from "@/lib/admin-client";
 import { findReadableDocument } from "@/lib/document-access";
-import { askJson, languageInstruction, normaliseLang } from "@/lib/study-ai";
+import { askJson, languageInstruction, mixed, normaliseLang, optionIndex } from "@/lib/study-ai";
 import { studyLimiter } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
@@ -15,7 +15,7 @@ export const maxDuration = 60;
 //                and reason, case-based, think and explain) with an answer key
 //   lesson    – a short spoken lesson as slides; the browser reads it aloud
 //               with the device's own voice, so the voice costs nothing
-// One AI call each (Gemini first). The browser caches results, so opening the
+// One AI call each. The browser caches results, so opening the
 // same tool again costs nothing on the server.
 
 const PROMPTS = {
@@ -36,11 +36,11 @@ const PROMPTS = {
     "type is one of short, long, numerical. Answers must come only from the material. page is from the [Page n] tag, or null.",
   competency:
     "Write a CBSE-style competency-based question set on this study material, the kind that tests whether a student can use the ideas in new, real-life situations rather than recall them. Return ONLY JSON:\n" +
-    '{"title":"chapter or topic name","mcq":[{"q":"a question set in a real-life situation","options":["a","b","c","d"],"answer":1,"why":"one line on why that option is right","page":12}],' +
-    '"ar":[{"assertion":"a statement","reason":"a statement","answer":"A","why":"one line","page":12}],' +
+    '{"title":"chapter or topic name","mcq":[{"q":"a question set in a real-life situation","options":["a","b","c","d"],"why":"one line that works out why that option is right","answer":"the right option, copied exactly from options","page":12}],' +
+    '"ar":[{"assertion":"a statement","reason":"a statement","why":"one line that says whether each statement is true and whether R explains A","answer":"A","page":12}],' +
     '"cases":[{"title":"short case title","passage":"a 3 to 5 sentence real-life or experimental situation","page":12,"parts":[{"q":"sub-question","marks":1,"answer":"the expected answer"}]}],' +
     '"explain":[{"q":"a question that asks the student to explain, justify or apply an idea","marks":3,"points":["marking point 1","marking point 2","marking point 3"],"page":12}]}\n' +
-    "Write exactly 5 mcq (1 mark each, 4 options, answer is the 0-based index of the right option), 3 ar, 2 cases with 3 parts each (marks 1, 1 and 2) and 2 explain questions (3 marks, one marking point per mark). " +
+    "Write exactly 5 mcq (1 mark each, 4 different options), 3 ar, 2 cases with 3 parts each (marks 1, 1 and 2) and 2 explain questions (3 marks, one marking point per mark). " +
     "For ar, answer is A if both are true and R explains A, B if both are true but R does not explain A, C if A is true and R is false, D if A is false and R is true. Use at least two different letters, and keep these letters in English. " +
     "Situations should be everyday Indian ones (home, farm, market, school, travel) or simple experiments, and every answer must come only from the material. " +
     "page is from the [Page n] tag, or null.",
@@ -127,9 +127,10 @@ const arr = (x) => (Array.isArray(x) ? x : []);
 
 function cleanCompetency(r) {
   const mcq = arr(r.mcq)
-    .filter(m => m && typeof m.q === "string" && arr(m.options).filter(o => typeof o === "string").length === 4 && Number.isInteger(m.answer) && m.answer >= 0 && m.answer <= 3)
+    .filter(m => m && typeof m.q === "string" && arr(m.options).filter(o => typeof o === "string").length === 4 && optionIndex(m.options, m.answer) >= 0)
     .slice(0, 6)
-    .map(m => ({ q: clip(m.q, 400), options: m.options.map(o => clip(o, 160)), answer: m.answer, why: clip(m.why, 300), page: pageOf(m.page) }));
+    .map(m => ({ ...m, options: mixed(m.options) }))
+    .map(m => ({ q: clip(m.q, 400), options: m.options.map(o => clip(o, 160)), answer: optionIndex(m.options, m.answer), why: clip(m.why, 300), page: pageOf(m.page) }));
   const ar = arr(r.ar)
     .filter(a => a && typeof a.assertion === "string" && typeof a.reason === "string" && ["A", "B", "C", "D"].includes(String(a.answer).trim().toUpperCase()))
     .slice(0, 4)
@@ -180,11 +181,13 @@ export async function POST(req) {
     const answerLang = normaliseLang(lang);
     const system = PROMPTS[kind] +
       languageInstruction(answerLang).replace("Keep any section headers and emoji exactly as instructed above.", "Keep the JSON keys in English.") +
-      // The backup model sometimes leaves slide text in English and only speaks in the language asked for.
+      // The model sometimes leaves slide text in English and only speaks in the language asked for.
       (kind === "lesson" && answerLang !== "en"
         ? ` In this lesson the title, every heading and every point are written in ${answerLang === "te" ? "Telugu" : "Hindi"} script as well, never in English. Only numbers, formulas and units stay as they are.`
         : "");
-    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: kind === "competency" || kind === "lesson" ? 5000 : 3000 });
+    // These two hold sums with worked answers, so the model thinks before it writes them.
+    const effort = kind === "questions" || kind === "competency" ? "low" : "none";
+    const raw = await askJson(system, `STUDY MATERIAL from "${doc.file_name}":\n\n${pickContext(chunks, 16000)}`, { maxTokens: kind === "competency" || kind === "lesson" ? 5000 : 3000, effort, lang: answerLang });
     const result = clean(kind, raw);
     if (!result) return NextResponse.json({ error: "Couldn't make this from the document. Try another one." }, { status: 502 });
 

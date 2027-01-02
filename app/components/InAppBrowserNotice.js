@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { STORAGE_KEY, carryWord } from "@/lib/signup-source.mjs";
 
 // Google blocks sign-in inside the built-in browsers of apps like Instagram and
 // Facebook ("disallowed_useragent"). People who tap our link in those apps see
@@ -25,6 +26,9 @@ export function detectInAppBrowser() {
 
 // Android: an intent link opens the same page in Chrome.
 export function chromeIntentUrl(href) {
+  // Chrome starts with empty storage: the one word about where this visitor
+  // came from (lib/signup-source.mjs) goes along in the address.
+  try { href = carryWord(href, localStorage.getItem(STORAGE_KEY)); } catch {}
   const u = new URL(href);
   return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(href)};end`;
 }

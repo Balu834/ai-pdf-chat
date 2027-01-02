@@ -20,6 +20,10 @@
     {
       "path": "/api/cron/check-meta-ads",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/centre-news",
+      "schedule": "7 * * * *"
     }
   ]
 }

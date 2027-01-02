@@ -21,10 +21,10 @@ const FREE_PLAN_ANSWER =
   "Yes, to start. The free plan gives you 10 PDFs of up to 100 pages each, 50 questions and 5 flashcard sets or quizzes, with no card needed. Pro is ₹299 a month with no limits and PDFs of up to 500 pages.";
 
 const WHICH_PDFS_ANSWER =
-  "Any PDF with selectable text: notes, textbook chapters, past papers, research papers, reports and contracts. Scanned, image-only PDFs aren't supported yet.";
+  "Notes, textbook chapters, past papers, research papers, reports and contracts. Scanned pages are read too; short, clear scans work best. You can also add photos of your notes, Word (.docx) and text files, or a public web page by its link.";
 
 const PRIVACY_ANSWER =
-  "Your PDFs are private to your account and encrypted. To answer, the relevant text is sent to OpenAI's API, and it is never used to train AI models. You can delete a document at any time.";
+  "Your PDFs are private to your account and encrypted. To answer you and make study tools, the text is sent to OpenAI, an AI company. We never use it to train AI models, and by default OpenAI does not either. On Pro you can delete a document yourself at any time; on the free plan, email support@originutech.in and we delete it for you.";
 
 export const TOOL_PAGES: ToolPageContent[] = [
   {
@@ -37,7 +37,7 @@ export const TOOL_PAGES: ToolPageContent[] = [
     h1: "Chat with your PDF and see the page every answer came from",
     sub: "Upload notes, a textbook chapter, a research paper or a contract. Ask a question in plain English and get an answer with page references you can click to check.",
     steps: [
-      { title: "Upload a PDF", text: "Drop in any PDF with selectable text. Intellixy reads it in seconds and makes every page searchable." },
+      { title: "Upload a PDF", text: "Drop in your PDF, typed or a clear scan. Intellixy reads it and makes every page searchable." },
       { title: "Ask your question", text: "Type it the way you'd ask a friend, such as \"What are the three causes this chapter gives?\" Hinglish questions work too." },
       { title: "Check the page", text: "Each answer lists the pages it used. Click one to open that page and read it yourself." },
     ],
@@ -71,7 +71,7 @@ export const TOOL_PAGES: ToolPageContent[] = [
     h1: "Summarize any PDF, then ask about the parts that matter",
     sub: "Get the main points of a long PDF in seconds. Pick the kind of summary you need, then ask follow-up questions and see the page each answer came from.",
     steps: [
-      { title: "Upload a PDF", text: "A chapter, a research paper, a report or a policy. Any PDF with selectable text works." },
+      { title: "Upload a PDF", text: "A chapter, a research paper, a report or a policy, typed or a clear scan." },
       { title: "Pick a summary", text: "Choose Summary, Key Insights, Action Items or Explain Simply." },
       { title: "Ask follow-ups", text: "Want more on one point? Ask, and the answer shows the page it came from." },
     ],
@@ -105,7 +105,7 @@ export const TOOL_PAGES: ToolPageContent[] = [
     h1: "Turn any PDF into an MCQ quiz",
     sub: "Upload a chapter or your notes and get multiple-choice questions made from that PDF, each with the right answer and a short explanation.",
     steps: [
-      { title: "Upload a PDF", text: "A textbook chapter, your notes or any study material with selectable text." },
+      { title: "Upload a PDF", text: "A textbook chapter, your notes or other study material, typed or a clear scan." },
       { title: "Choose the quiz", text: "Pick 5, 10 or 15 questions and a level: easy, medium or hard." },
       { title: "Test yourself", text: "Answer each question, then see the right answer and why it's right." },
     ],
@@ -139,7 +139,7 @@ export const TOOL_PAGES: ToolPageContent[] = [
     h1: "Turn any PDF into flashcards in one click",
     sub: "Upload a chapter or your notes and get a set of question-and-answer flashcards made from it. Review them, and the ones you find hard come back sooner.",
     steps: [
-      { title: "Upload a PDF", text: "A chapter, your notes or a past paper. Any PDF with selectable text works." },
+      { title: "Upload a PDF", text: "A chapter, your notes or a past paper, typed or a clear scan." },
       { title: "Make the cards", text: "Pick 10, 15 or 20 cards and Intellixy writes them from your PDF." },
       { title: "Review", text: "Flip each card and rate it Again, Hard or Good. Cards you know well come back later, hard ones sooner." },
     ],

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server-client";
-import { languageInstruction, normaliseLang } from "@/lib/study-ai";
+import { languageInstruction, languageReminder, normaliseLang } from "@/lib/study-ai";
 import { findReadableDocument } from "@/lib/document-access";
 import { createAnswer, loadDocumentContext } from "@/lib/answer-model";
 
@@ -64,7 +64,7 @@ export async function POST(req) {
     const messages = [
       { role: "system", content: systemPrompt + contextMsg },
       ...history.slice(-6),
-      { role: "user", content: message },
+      { role: "user", content: message + (mode === "hinglish" ? "" : languageReminder(normaliseLang(lang))) },
     ];
 
     const completion = await createAnswer({

@@ -76,6 +76,9 @@
 .hm-hero-copy { width: 100%; padding: 0 24px; margin-top: 22px; text-align: center; }
 .hm-hero-line { margin: 0 0 14px; font-size: clamp(19px, 2vw, 30px); line-height: 1.27; font-weight: 600; letter-spacing: 0; color: var(--hm-beige); }
 .hm-hero-ask { margin: 0; min-height: 1.2em; font-size: clamp(34px, 4.1vw, 60px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+/* Only where the menu bar hides its own "Start free" (900px and below). */
+.hm-btn.hm-hero-start { display: none; margin-top: 22px; padding: 13px 34px; color: var(--hm-espresso); background: var(--hm-cream); }
+.hm-btn.hm-hero-start:hover { background: #fff; }
 
 /* ── Cream panel that rises over the bottom of the first screen ──────────── */
 .hm-lead { position: relative; z-index: 2; padding: 78px 0 76px; background: var(--hm-cream); }
@@ -322,6 +325,7 @@
 @media (max-width: 900px) { /* the menu bar's links no longer fit: use the menu button */
   .lp-page.hm .lp-nav-links, .lp-page.hm .lp-nav-actions { display: none; }
   .lp-page.hm .lp-nav-burger { display: flex; }
+  .hm-btn.hm-hero-start { display: inline-flex; }
 }
 @media (max-width: 720px) {
   .hm-wrap { padding: 0 20px; }
