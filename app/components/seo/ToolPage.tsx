@@ -17,7 +17,7 @@ export default function ToolPage({ page }: { page: ToolPageContent }) {
             <h1 className="tp-h1">{page.h1}</h1>
             <p className="hm-sub">{page.sub}</p>
             <div className="hm-btns center">
-              <Link href="/login" className="hm-btn hm-btn-brown">
+              <Link href="/login?mode=signup" className="hm-btn hm-btn-brown">
                 Try Intellixy free <ArrowRight size={18} aria-hidden />
               </Link>
             </div>
@@ -91,7 +91,7 @@ export default function ToolPage({ page }: { page: ToolPageContent }) {
           <div className="hm-wrap">
             <h2>Try it on your own PDF</h2>
             <div className="hm-btns center">
-              <Link href="/login" className="hm-btn hm-btn-brown">
+              <Link href="/login?mode=signup" className="hm-btn hm-btn-brown">
                 Try Intellixy free <ArrowRight size={18} aria-hidden />
               </Link>
             </div>
