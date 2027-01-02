@@ -68,6 +68,9 @@ export default function LoginPage() {
       setMode("signup");
     }
 
+    // "Start free" links open the sign-up form; "Sign in" links open /login as before.
+    if (params.get("mode") === "signup") setMode("signup");
+
     try {
       setHasPendingRef(!!sessionStorage.getItem("pendingRefCode"));
     } catch {}
